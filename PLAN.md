@@ -105,4 +105,4 @@ Nguồn: [TuTienGioi](https://github.com/WilliamPham0702/TuTienGioi), `main` t�
 - Luật cơ bản: `SS-02` (Linh Căn, Tu Vi, đột phá), `SS-15` (chống spam, mất kết nối), `SS-14` (màn hình), `DECISION_LOG.md`.
 - Code để tham khảo khi làm B2–B3: `packages/core`; branch `chatgpt/phase1b-realms-pills-2026-11-27` (chưa vào `main`) có phần tự đột phá. Còn lẫn Tâm Ma, vũ khí, pháp bảo và chưa được chạy test trong lần rà soát này, nên chỉ lấy phần cần.
 - Hình trong `poc/` là hình thử nghiệm, chưa đánh giá chất lượng.
-- Công nghệ sử dụng cho V2: chọn khi bắt đầu B1.
+- Công nghệ [CŨ, quyết định D-005]: Phaser 4 + TypeScript (hình ảnh), Node.js + TypeScript (luật game và cầu nối LIVE), SQLite chạy trên máy tính (lưu tiến trình), đưa lên LIVE qua OBS Browser Source.
