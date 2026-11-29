@@ -108,7 +108,8 @@ export const WORLD = {
 export const DUEL = {
   searchRadius: 420,
   meetDistance: 90,
-  pairEvery: 1, // giây giữa các lần ghép cặp; không có cooldown (GDD 6.2)
+  pairEvery: 1, // giây giữa các lần ghép cặp
+  cooldown: 12, // [PO 29/11] giây đi dạo sau mỗi trận/lần hồi phục trước khi bị ghép trận tiếp, để bản đồ bớt đông
 } as const;
 
 /** [PROPOSED OPEN-08..] Boss chung, một con mỗi lần (GDD). */
@@ -144,3 +145,9 @@ export const SKILLS = [
   { name: 'Thiên Kiếp Lôi', color: 0xff6b6b },
   { name: 'Tiên Quang Liên Hoa', color: 0xfffbe0 },
 ] as const;
+
+/**
+ * [PO 2026-11-29] Khu Tu Luyện: nơi người chơi mới xuất hiện; HP = 0 (PvP hoặc Boss) thì biến về đây, ngồi luyện công
+ * hồi HP đến đầy rồi mới đi ra. Đặt ở vòng pháp trận phía dưới bên trái bản đồ (hệ 1920x1080).
+ */
+export const ZONE = { cx: 780, cy: 792, rx: 170, ry: 58, regenMul: 1.5, newcomerSit: 2.5, seatDx: 32, seatDy: 20 } as const;

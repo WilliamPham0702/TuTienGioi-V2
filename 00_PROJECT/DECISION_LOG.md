@@ -94,3 +94,7 @@ Bản ghi các quyết định PO đưa ra trong cuộc hội thoại ngày 2026
 | ID | Topic | Decision / status | Owner | Date |
 |---|---|---|---|---|
 | D-033 | Bản đồ Vertical Slice | PO chọn hướng **Claude vẽ lại toàn bộ bản đồ bằng vector tách lớp** để nước chảy, thác, mây trôi, hoa rơi và cây rung chuyển động được. Bản tranh AI chỉ còn là tham chiếu phong cách; phần "nền tạm" của D-032 không còn dùng. D-031 (cho phép asset AI cho bản đồ/cảnh nền) vẫn còn hiệu lực. Nguồn: `Assets/World Map/vector/`. | Product Owner | 2026-11-29 |
+
+| ID | Topic | Decision / status | Owner | Date |
+|---|---|---|---|---|
+| D-034 | Khu Tu Luyện | PO yêu cầu: có một **Khu Tu Luyện** trên bản đồ, là nơi người chơi mới xuất hiện trước khi đi nơi khác. Máu về 0 (thua PvP, bị Boss đánh gục) thì **dịch chuyển về khu này, ngồi luyện công hồi máu dần tới đầy rồi mới đi ra**. Thay cho dòng GDD "người thua về điểm xuất phát". Thêm: nghỉ 12 giây (lệch ngẫu nhiên) sau mỗi trận/lần hồi trước khi được ghép trận tiếp để bản đồ bớt đông (`DUEL.cooldown`, số đề xuất). Người đang ngồi tu luyện không hiện tên/cảnh giới. | Product Owner | 2026-11-29 |
