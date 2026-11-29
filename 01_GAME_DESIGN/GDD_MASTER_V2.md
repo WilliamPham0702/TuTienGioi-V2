@@ -90,6 +90,8 @@
 
 **CONFIRMED.** Môi trường chủ yếu phục vụ cảnh quan và chuyển động; không thiết kế tương tác địa hình phức tạp, thu thập tài nguyên hoặc bí mật môi trường.
 
+**CONFIRMED — PO 2026-11-29 (chiều):** tạm dùng **ảnh nền gốc** `Assets/World Map/world_map_hires.png` cho bản chạy thử (thay bản vẽ vector). Vùng cấm đi vào (xác định từ ảnh bằng `tools/build_walkgrid.py`): ao hồ, nhà chòi/cổng/lầu, đài phun nước, vách đá, thác và cầu bắc qua vực, lan can. Nhân vật chỉ đi trên nền đá lát. Kích thước nhân vật theo **phối cảnh**: xa (phía trên) nhỏ hơn, gần (phía dưới) lớn hơn, nhỏ vừa tỉ lệ với kiến trúc.
+
 ### 2.3 Nhân vật
 
 **CONFIRMED.**
@@ -98,6 +100,7 @@
 - Trang phục tự động nâng cấp khi đột phá mỗi Đại Cảnh.
 - Tên nhân vật lấy từ TikTok display name và cập nhật ngay khi tên hiển thị thay đổi.
 - TikTok User ID là định danh duy nhất; display name có thể trùng.
+**Tiên khí (CONFIRMED — PO 2026-11-29 chiều, thể hiện):** mọi nhân vật có vòng linh khí dưới chân và linh quang bay quanh người; cảnh giới càng cao càng nhiều linh quang, vòng khí sáng và rộng hơn. Từ **Kim Đan trở lên** nhân vật đứng **lơ lửng trên mặt đất**, càng cao càng cao hơn mặt đất. Ngồi tu luyện thì linh khí màu xanh ngọc. Thế giới có linh quang trôi lên, cánh hoa đào rơi và sương mỏng trên vực để tạo không khí tiên cảnh.
 - Người chơi lần đầu xuất hiện có diện mạo bình thường, tên và cảnh giới; không có cinematic hoặc hiệu ứng chào sân đặc biệt.
 
 ### 2.4 Di chuyển và va chạm
@@ -251,7 +254,7 @@ Công thức trên cần được chuẩn hóa đơn vị và giới hạn kết
 **CONFIRMED.**
 1. Nhân vật AI tự tìm đối thủ hợp lệ.
 2. Chỉ bắt đầu PvP khi HP của nhân vật đầy.
-3. Chọn ngẫu nhiên một đối thủ hợp lệ. **CONFIRMED — PO 2026-11-29 (chiều):** đối thủ hợp lệ là người HP đầy, đang đi dạo (chưa trong trận/Boss/hồi phục), có Tiểu Cảnh **bằng hoặc lệch ±1 Tiểu Cảnh** so với mình (so theo chỉ số Tiểu Cảnh liên tục: Sơ/Trung/Hậu/Viên Mãn nối tiếp qua các Đại Cảnh). Không giới hạn khoảng cách. Không có đối thủ hợp lệ thì tiếp tục đi dạo. **SUPERSEDED:** quy tắc cũ “không ưu tiên người có cảnh giới yếu hơn/mạnh hơn, mọi người đều hợp lệ”.
+3. Chọn ngẫu nhiên một đối thủ hợp lệ. **CONFIRMED — PO 2026-11-29 (chiều, thay luật ±1 Tiểu Cảnh):** đối thủ hợp lệ là người HP đầy, đang đi dạo (chưa trong trận/Boss/hồi phục) và **cùng một Đại Cảnh** với mình (ví dụ Trúc Cơ Sơ Kỳ có thể gặp Trúc Cơ Viên Mãn nhưng không gặp Kim Đan). Không ai đánh người thấp hơn hoặc cao hơn cả một Đại Cảnh. Không giới hạn khoảng cách; không có đối thủ hợp lệ thì tiếp tục đi dạo. **SUPERSEDED:** “±1 Tiểu Cảnh” (cùng ngày) và “mọi người đều hợp lệ”.
 4. Khi tìm được đối thủ, di chuyển trực tiếp đến đối thủ rồi bắt đầu chiến đấu.
 5. Chiến đấu tại vị trí hiện tại; không teleport đến đấu trường hoặc tự căn chỉnh vị trí.
 6. PvP 1v1; không có nhiều người cùng tấn công một nhân vật trong cùng trận.
@@ -269,14 +272,14 @@ Công thức trên cần được chuẩn hóa đơn vị và giới hạn kết
 - Người thua HP = 0 **dịch chuyển về Khu Tu Luyện** để hồi phục (xem 6.5). **SUPERSEDED:** “trở về điểm xuất phát”.
 - Khi hồi phục đạt 100% HP tại Khu Tu Luyện, nhân vật đi ra và tiếp tục khám phá, tìm đối thủ.
 - Sau mỗi trận (thắng hoặc thua) và sau mỗi lần hồi phục, nhân vật đi dạo một lúc trước khi bị ghép trận tiếp: **TUNABLE** `DUEL.cooldown` = 4 giây (lệch ngẫu nhiên 0,6–1,8 lần) để bản đồ bớt đông. **SUPERSEDED:** “có thể tái đấu ngay, không cooldown”.
-- Kết quả hiển thị người thắng, người thua và Tu Vi tăng/giảm.
+- Kết quả hiển thị người thắng, người thua và Tu Vi tăng/giảm, kèm **thông báo trên bảng tin: “A đã thắng B trong trận đấu pháp (+N Tu Vi)”** (**CONFIRMED — PO 2026-11-29 chiều**, xem 10.4).
 
 **SUPERSEDED:** quy tắc cũ “Tu Vi tích lũy không bao giờ giảm” được điều chỉnh bởi mức phạt PvP 5%; các nguồn Tu Vi khác không tự làm giảm Tu Vi.
 
 ### 6.5 Khu Tu Luyện và phân tán trên bản đồ
 
 **CONFIRMED — PO 2026-11-29.**
-- Bản đồ có một **Khu Tu Luyện** đặt ở rìa bản đồ (đáy bên phải), tách khỏi khu trung tâm; khu trung tâm là nơi diễn ra PvP và đánh Boss.
+- Bản đồ có một **Khu Tu Luyện** đặt ở rìa bản đồ, tại **sân bậc thang phía dưới bên trái** (**CONFIRMED — PO 2026-11-29 chiều**; **SUPERSEDED:** vị trí đáy bên phải), tách khỏi khu trung tâm; khu trung tâm là nơi diễn ra PvP và đánh Boss.
 - Người chơi mới (bình luận lần đầu để vào game) xuất hiện tại Khu Tu Luyện với **HP = 0** và ngồi luyện công hồi phục; HP đầy mới đi ra khám phá và tìm PvP. **CONFIRMED — PO 2026-11-29 (chiều).** **SUPERSEDED:** “ngồi vài giây rồi đi ra”. Người quay lại LIVE giữ nguyên HP đã lưu.
 - Bản chạy thử luôn có nhân vật **WilliamPham** (PO) đại diện người chơi mới vừa vào game.
 - Người HP = 0 (thua PvP hoặc bị Boss đánh gục) dịch chuyển về Khu Tu Luyện, ngồi luyện công để HP tăng dần (nhanh hơn hồi thường: **TUNABLE** ×1,5), chỉ khi HP đầy mới đi ra.
@@ -450,9 +453,30 @@ Công thức trên cần được chuẩn hóa đơn vị và giới hạn kết
 - Vì là game LIVE TikTok (một luồng hình chung), **không có nút chọn camera**; camera hoàn toàn tự động, kiểu điện ảnh.
 - Mặc định **toàn cảnh** cả bản đồ. Chỉ chuyển **trung cảnh** khi có sự kiện nổi bật: Boss, một trận PvP, người mới vào/bình luận “cam”; sau đó lùi lại toàn cảnh. Không dùng cận cảnh.
 - Camera lia chậm và êm (không rung màn hình). Mục tiêu chính phải nằm gọn trong khung hình: Boss thì lấy cả Boss và vòng người đánh; PvP thì lấy cả hai người.
-- Màn hình dọc (điện thoại) không chứa nổi cả bản đồ ngang: cắt giữa và lia theo trận đánh/Boss.
+- **CONFIRMED — PO 2026-11-29 (chiều):** toàn cảnh phải **thấy trọn bản đồ**, cả màn dọc (điện thoại): bản đồ vừa chiều ngang, phần trời kéo dài phía trên, bảng tin phía dưới. Trung cảnh zoom vào sự kiện. **SUPERSEDED:** “cắt giữa và lia theo trận đánh/Boss”.
 - Người xem vào bằng bình luận nên không có camera riêng từng người.
 - Số nổi: **trừ máu = “−123” đỏ**; **cộng Tu Vi = “+123 Tu Vi” xanh lá**; **trừ Tu Vi = “−123 Tu Vi” tím**.
+
+### 10.4 Hệ thống thông báo và động viên người chơi
+
+**CONFIRMED — PO 2026-11-29 (chiều):** cần cơ chế thông báo giúp động viên người chơi (ví dụ “đã tiêu diệt được Boss”). **PROPOSED — AI nghiên cứu, chờ PO duyệt:**
+
+Nguyên tắc (người xem LIVE ở lại khi thấy mình và cộng đồng được ghi nhận, và có việc để cổ vũ tiếp):
+- **Ghi nhận cá nhân bằng tên:** tên người chơi xuất hiện trong bảng tin khi họ gia nhập, thắng, đột phá, lọt Top 10, gây sát thương cao nhất lên Boss.
+- **Mốc tiến bộ:** thắng đấu pháp mốc 3, 5, 10, 20, 50 trận; đột phá Đại Cảnh; lọt Top 10.
+- **Thành tựu tập thể:** “Tu Tiên Giới đã hạ Boss” (tất cả cùng vui), kèm người gây sát thương cao nhất.
+- **Thất bại không bị nêu tên như bị bêu:** chỉ thông báo người thắng và đối thủ trong khung trung tính (“A thắng B”); thua Boss/bị gục chỉ hiện số nổi, không đưa lên bảng tin.
+- **Chào mừng người mới:** “X vừa gia nhập Tu Tiên Giới. Chào mừng tân tu sĩ!”.
+
+Kênh hiển thị:
+1. **Bảng tin** (dưới bản đồ khi màn dọc, góc trên trái khi màn ngang): tối đa 7/5 dòng, mỗi dòng hiện ~22 giây rồi mờ dần, màu theo loại tin.
+2. **Banner giữa màn hình** chỉ cho tin lớn: Boss giáng thế, hạ Boss, sự kiện thế giới (mục 20). Tối đa một banner mỗi vài giây, không chồng nhau.
+3. **Số nổi trên đầu nhân vật** (10.2b) và hiệu ứng đột phá.
+4. **Top 10 chữ chạy** (10.2).
+5. Âm thanh gắn với tin lớn (xem 10.3/13, làm sau).
+6. Phase 3 (TikTok thật): cảm ơn đúng tên người tặng tim/quà bằng banner; tim cộng dồn của cả LIVE kích hoạt mốc chung (ví dụ mưa linh khí) — **OPEN**.
+
+Giới hạn chống spam: gộp tin cùng loại trong cùng một giây; khi quá đông chỉ giữ tin có giá trị cao (Boss > đột phá Đại Cảnh > mốc thắng > Top 10 > thắng thường > gia nhập).
 
 ### 10.3 Âm thanh
 
@@ -637,9 +661,40 @@ Công thức trên cần được chuẩn hóa đơn vị và giới hạn kết
 
 ---
 
+## 20. Sự kiện thế giới (đề xuất — chờ PO duyệt và bổ sung)
+
+**CONFIRMED — PO 2026-11-29 (chiều):** PO sẽ bổ sung sự kiện về sau; AI đề xuất trước. Mọi sự kiện: PvP và Boss tạm dừng trong lúc sự kiện chạy; người vào LIVE giữa chừng chỉ xem (an toàn, không tính thưởng) hoặc vào phe theo quy tắc từng sự kiện; người rời LIVE giữ phe; tối đa một sự kiện thế giới tại một thời điểm.
+
+### 20.1 Hóa Ma — Ma Vực xâm chiếm (**CONFIRMED — PO 2026-11-29 chiều, nội dung chính do PO chỉ định; số liệu AI đề xuất**)
+
+Diễn biến:
+1. **Ma Vực xâm chiếm:** một nửa số người chơi đang có mặt (chọn ngẫu nhiên) bị **hóa ma**: ma khí xoay quanh người, đổi màu hào quang. Một nửa còn lại là **Tu sĩ**.
+2. **Tiêu diệt Ma Vực:** sau khi hóa ma thành công. Tu sĩ đứng về **một bên màn hình**, Ma đứng bên còn lại. Mỗi bên có **thanh máu tổng** (tổng HP cả phe) hiển thị rõ. Hai bên tự chiến đấu lẫn nhau. **Bên có lực chiến cao hơn sẽ thắng.**
+3. **Tiên Đế giáng lâm:** sau trận (bên nào thắng cũng vậy), ánh hào quang tràn khắp màn hình.
+4. **Thưởng:** bên thắng nhận Tu Vi bằng **100%** sát thương mình đã gây ra; bên thua nhận **50%** sát thương đã gây ra và được **giải trừ ma khí**, trở lại người thường.
+5. Game trở về trạng thái bình thường, không còn Ma Giới.
+
+**PROPOSED/TUNABLE (AI):**
+- Điều kiện kích hoạt: tối thiểu 12 người có mặt; mỗi khoảng ~25–40 phút (ngẫu nhiên), không trùng Boss.
+- Lực chiến mỗi phe = tổng sức tấn công của các thành viên; phe có lực chiến cao hơn gây sát thương nhanh hơn nên thắng. Thời lượng mục tiêu 60–90 giây.
+- Tu Vi thưởng tính theo sát thương thực gây ra, có **trần mỗi người** (**OPEN:** mức trần, để Tu Vi không tăng vọt so với thưởng Boss).
+- Người vào giữa sự kiện: đứng xem, không bị hóa ma, không nhận thưởng.
+- Người HP = 0 trong sự kiện vẫn là thành viên phe và tiếp tục hồi phục trong Khu Tu Luyện, vẫn giữ sát thương đã gây.
+
+### 20.2 Các sự kiện đề xuất khác (**PROPOSED**, mỗi sự kiện cần PO duyệt trước khi làm)
+- **Thiên Kiếp:** khi ai đó đột phá Đại Cảnh có thể gặp thiên lôi; cả LIVE thả tim để giúp người đó vượt kiếp (tim cộng dồn hóa giải sấm sét). Vượt kiếp thành công được thưởng thêm và có thông báo lớn.
+- **Mưa Linh Khí:** khi tổng tim của LIVE đạt mốc, 60 giây Tu Vi nhận từ tim tăng gấp đôi; người xem thấy mình đóng góp cho cả cộng đồng.
+- **Bí Cảnh Mở Cửa:** một cổng sáng xuất hiện, người đến chạm trước nhận thưởng nhỏ; thưởng lớn hơn nếu đi theo nhóm.
+- **Dị Tượng Trời Đất (Trăng Máu):** Boss trong lúc này mạnh gấp đôi nhưng thưởng gấp đôi.
+- **Lôi Đài Đại Cảnh:** thi đấu loại trực tiếp giữa Top 8 của một Đại Cảnh, có cinematic từng trận.
+- **Tiên Nhân Ban Phúc:** ngẫu nhiên một người đang yếu thế được ban hồi đầy HP, tạo khoảnh khắc “được chọn”.
+
+---
+
 ## 19. Lịch sử phiên bản
 
 - **1.0 (2026-11-27):** đồng bộ checkpoint 2026-11-26; gameplay 2.5D, offline BOT, Boss L1–L7, challenge/chức vụ.
 - **2.0 (2026-11-29):** cập nhật theo quyết định PO đến Câu 167; bản hợp nhất ban đầu ghi sai định dạng 3D toàn phần. Định dạng 2.5D được PO xác nhận lại và sửa trong bản hiệu chỉnh sau; các hệ thống gameplay PvP 1v1, Boss cộng đồng, offline pause, Top 10 realtime và HUD tối giản vẫn được giữ nguyên.
+- **2.2 (2026-11-29 chiều):** PvP chỉ ghép trong cùng một Đại Cảnh (thay ±1 Tiểu Cảnh); thông báo “A thắng B trong trận đấu pháp”; hệ thống thông báo (10.4); sự kiện thế giới và Hóa Ma (20); ảnh nền gốc, vùng cấm, phối cảnh nhân vật (2.2); tiên khí (2.3); Khu Tu Luyện chuyển xuống sân bậc thang dưới trái; camera toàn cảnh thấy trọn bản đồ cả màn dọc.
 - **2.1 (2026-11-29 chiều):** người chơi mới vào với HP = 0 (6.5); PvP chỉ ghép đối thủ ±1 Tiểu Cảnh; Khu Tu Luyện (6.5) thay “điểm xuất phát”; cooldown sau trận; Boss hiện Đại Cảnh cạnh tên và đánh trả theo cấp (7.3b); Top 10 chữ chạy; camera tự động và quy ước số nổi (10.2b).
 - **2.0.1 (2026-11-29):** khôi phục định dạng game 2.5D theo chỉ đạo trực tiếp của PO; sửa các mô tả hình ảnh, pipeline Vertical Slice và tài liệu liên quan. Không thay đổi luật gameplay đã chốt.
