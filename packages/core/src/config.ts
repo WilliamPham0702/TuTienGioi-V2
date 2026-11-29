@@ -79,3 +79,36 @@ export const COMBAT = {
   spread: 0.5, // mỗi đòn nhân ngẫu nhiên trong [1-spread, 1+spread]
   maxFightSeconds: 120,
 } as const;
+
+/** [PROPOSED] Thế giới và di chuyển. Hệ tọa độ 1920x1080 (khớp bản đồ). */
+export const WORLD = {
+  width: 1920,
+  height: 1080,
+  speed: 55, // px/giây
+  wanderRadius: 320,
+  separationRadius: 36,
+  tick: 0.1, // giây mỗi bước mô phỏng
+  regenPerSec: 0.04, // % HP tối đa hồi mỗi giây khi không đánh
+} as const;
+
+/** [PROPOSED] Ghép cặp PvP. */
+export const DUEL = {
+  searchRadius: 420,
+  meetDistance: 90,
+  cooldown: 25, // giây nghỉ sau mỗi trận
+  pairEvery: 1, // giây giữa các lần ghép cặp
+} as const;
+
+/** [PROPOSED OPEN-08..] Boss chung, một con mỗi lần (GDD). */
+export const BOSS = {
+  meanSpawnSeconds: 600,
+  minSpawnGap: 180,
+  fightSeconds: 45, // thời gian trung bình để cả nhóm hạ boss
+  timeout: 120,
+  ringRadius: 260,
+  hitInterval: 3,
+  hitTargets: 3,
+  hitFrac: 0.3,
+  rewardRatio: 0.03, // % Tu Vi bản thân cho người đóng góp từ mức trung bình trở lên
+  minPlayers: 5,
+} as const;
