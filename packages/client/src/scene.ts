@@ -65,7 +65,7 @@ export class WorldScene extends Phaser.Scene {
 
   preload() {
     this.load.json('meta', 'map/meta.json');
-    for (const id of PAINTED) this.load.image('paint_' + id, `chars/${id}.png`);
+    this.load.image('paint_tam', 'chars/tam.png');
     this.load.image('photo', 'map/photo.jpg');
     const names = ['01_sky_far', '02_clouds_back', '03_islands_hall', '03b_cloud_sea', '04_waterfalls_far', '05_plaza_ground', '06_water', '07_structures_mid', '09_foreground', '10_mist_front'];
     for (const n of names) this.load.image('L' + n, `map/layers/${n}.png`);
@@ -1034,7 +1034,7 @@ export class WorldScene extends Phaser.Scene {
     const lines = ['TOP 10 TU TIÊN'];
     top.forEach((r, i) => lines.push(`${i + 1}. ${r.name}  ·  ${realmLabel(r.tuvi)}`));
     this.boardRows = lines;
-    this.infoLine = (`Mô phỏng nội bộ · ${this.sim.entities.size} tu sĩ · ${this.sim.duelsFinished} trận PvP · Boss hạ: ${this.sim.bossesKilled} · b8`);
+    this.infoLine = (`Mô phỏng nội bộ · ${this.sim.entities.size} tu sĩ · ${this.sim.duelsFinished} trận PvP · Boss hạ: ${this.sim.bossesKilled} · b9`);
     this.pickFocus();
   }
 }
