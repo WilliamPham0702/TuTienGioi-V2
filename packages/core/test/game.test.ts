@@ -421,9 +421,10 @@ describe('Trăng Máu', () => {
 describe('Bí Cảnh Mở Cửa', () => {
   it('cổng mở, người đi dạo chạy tới chạm, đóng cổng thì có thưởng; đông thì thưởng nhiều hơn', () => {
     const g = new Game(4, false, false); fill(g, 10);
-    for (const e of g.entities.values()) { e.mode = 'wander'; e.pos = { x: 900 + Math.random() * 40, y: 700 }; e.target = { ...e.pos }; }
+    let k = 0; for (const e of g.entities.values()) { e.mode = 'wander'; e.pos = { x: 900 + (k++ % 10) * 4, y: 700 }; e.target = { ...e.pos }; }
     expect(g.startGate()).toBe(true);
     expect(g.gate).not.toBeNull();
+    k = 0; for (const e of g.entities.values()) { e.pos = { x: g.gate!.pos.x + (k++ % 5) * 3, y: g.gate!.pos.y }; e.target = { ...e.pos }; } // đặt gần cổng để test không phụ thuộc vị trí cổng ngẫu nhiên
     const before = [...g.entities.values()].map((e) => e.char.tuvi);
     run(g, 45);
     expect(g.gate).toBeNull();
@@ -439,7 +440,7 @@ describe('Bí Cảnh Mở Cửa', () => {
 describe('Lôi Đài Đại Cảnh', () => {
   it('Top 8 cùng Đại Cảnh đấu loại trực tiếp, có Quán quân và thưởng', () => {
     const g = new Game(11, false, false); fill(g, 8);
-    for (const e of g.entities.values()) { e.mode = 'wander'; e.pos = { x: 700 + Math.random() * 600, y: 700 }; e.target = { ...e.pos }; }
+    let k = 0; for (const e of g.entities.values()) { e.mode = 'wander'; e.pos = { x: 700 + (k++ % 8) * 70, y: 700 }; e.target = { ...e.pos }; }
     expect(g.startArena()).toBe(true);
     expect(g.arena!.rounds).toBe(3);
     run(g, 600);

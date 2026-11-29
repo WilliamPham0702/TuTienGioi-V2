@@ -603,7 +603,6 @@ export class WorldScene extends Phaser.Scene {
       if (v) { v.c.setAlpha(0); this.tweens.add({ targets: v.c, alpha: 1, duration: 600 }); }
       return;
     }
-    sfx.portal();
     // máu về 0: cổng dịch chuyển mở dưới chân, người chơi rơi xuống, rồi xuất hiện ở Khu Tu Luyện
     const fx = from.x, fy = from.y, k = this.persp(fy);
     const hole = this.add.image(fx, fy, 'portal').setDepth(fy - 3).setScale(0.05, 0.02).setAlpha(1);
@@ -636,7 +635,6 @@ export class WorldScene extends Phaser.Scene {
   /** Bí Cảnh Mở Cửa: cổng sáng đứng giữa sân, nhấp nháy tới khi đóng. */
   private gateFx(pos: { x: number; y: number }) {
     this.closeGateFx(true);
-    sfx.bless();
     const k = this.persp(pos.y), y = pos.y;
     const glow = this.add.image(pos.x, y - 40 * k, 'soft').setTint(0xffe08a).setBlendMode(Phaser.BlendModes.ADD).setDepth(y).setScale(1.5 * k, 2.6 * k).setAlpha(0);
     const door = this.add.image(pos.x, y - 40 * k, 'ring').setTint(0xfff2c0).setBlendMode(Phaser.BlendModes.ADD).setDepth(y + 1).setScale(0.28 * k, 0.78 * k).setAlpha(0);
@@ -665,7 +663,6 @@ export class WorldScene extends Phaser.Scene {
   private blessFx(id: string) {
     const e = this.sim.entities.get(id); if (!e) return;
     const p = e.pos, top = this.topY(p), gold = 0xffe08a;
-    sfx.bless();
     this.spotlight(id);
     this.floatText(p.x, top - 46, 'Tiên Nhân ban phúc', '#ffe9a8', 24);
     if (this.started) this.news(`✨ ${e.char.name} được Tiên Nhân ban phúc, hồi đầy HP!`, '#ffe9a8');
@@ -845,7 +842,7 @@ export class WorldScene extends Phaser.Scene {
       this.tweens.add({
         targets: orb, x: tx, y: ty + off, duration: dur, ease: r % 2 ? 'Sine.InOut' : 'Quad.In',
         onUpdate: () => { if (r === 4 || r === 8) orb.x += (Math.random() - 0.5) * 6; }, // sấm: giật
-        onComplete: () => { orb.destroy(); this.liveFx--; if (r === realm) sfx.hit(r), skillImpact(this, tx, ty, r, col, (d) => { this.liveFx += d; }, heavy || this.liveFx > 50); else this.impact(tx, ty, r, col); },
+        onComplete: () => { orb.destroy(); this.liveFx--; if (r === realm) skillImpact(this, tx, ty, r, col, (d) => { this.liveFx += d; }, heavy || this.liveFx > 50); else this.impact(tx, ty, r, col); },
       });
       if (r === 7) swordVolley(this, sx, sy, tx, ty, (d) => { this.liveFx += d; }, heavy || this.liveFx > 50, dur); // vạn kiếm bay từ A sang B
     }
@@ -861,7 +858,6 @@ export class WorldScene extends Phaser.Scene {
     const dx = Math.abs(to.x - a.x), dy = (to.y - 55) - (a.y + SHOULDER.y * sc);
     const r = Math.max(-2.5, Math.min(-0.6, Math.atan2(-dx, dy)));
     v.cast = { until: this.time.now + 420, r };
-    sfx.cast(realm);
     skillCharge(this, a.x + face * 14 * sc, a.y - 50 * sc, a.y, realm, SKILLS[realm]!.color, (d) => { this.liveFx += d; }, this.liveFx > 50);
     this.tweens.add({ targets: v.armF, scaleY: 1.12, duration: 90, yoyo: true });
     this.time.delayedCall(130, () => {
@@ -925,7 +921,7 @@ export class WorldScene extends Phaser.Scene {
           if (w) this.floatText(w.x, this.topY(w) - 116, `🔥 Thắng ${we.char.pvpWins} trận!`, '#ffb36b', 22);
         }
       }
-    } else if (f.t === 'bossSpawn') { sfx.boss(); if (f.moon) { this.events.emit('moon', true); this.say('🌑 TRĂNG MÁU! Boss mạnh gấp đôi, thưởng gấp đôi', '#ff6b7a'); } this.say(`${f.name} giáng thế!`, '#ff9fb2'); this.news(`⚠ ${f.name} · ${REALMS[f.type]!.name} giáng thế! Cùng nhau hạ Boss!`, '#ff9fb2'); }
+    } else if (f.t === 'bossSpawn') { if (f.moon) { this.events.emit('moon', true); this.say('🌑 TRĂNG MÁU! Boss mạnh gấp đôi, thưởng gấp đôi', '#ff6b7a'); } this.say(`${f.name} giáng thế!`, '#ff9fb2'); this.news(`⚠ ${f.name} · ${REALMS[f.type]!.name} giáng thế! Cùng nhau hạ Boss!`, '#ff9fb2'); }
     else if (f.t === 'bossHit') {
       const b = this.sim.boss, a = at(f.from); if (!b) return;
       if (a) this.raiseArm(f.from, a, { x: b.pos.x + (Math.random() - 0.5) * 120, y: b.pos.y + 20 }, f.realm, f.crit, 55);
@@ -935,7 +931,7 @@ export class WorldScene extends Phaser.Scene {
       if (a) this.raiseArm(f.from, a, p, f.realm, f.crit, 55);
       if (this.liveFx < 120) this.time.delayedCall(260, () => this.floatText(p.x + (Math.random() - 0.5) * 24, this.topY(p) - 20, `−${f.dmg}`, f.side === 'demon' ? '#d9a8ff' : '#7fe3ff', f.crit ? 28 : 18, false));
     } else if (f.t === 'arenaStart') {
-      this.say(`🏟 Lôi Đài ${REALMS[f.realm]?.name ?? ''} khai mở! ${f.ids.length} người tranh ngôi`, '#ffe08a'); sfx.boss();
+      this.say(`🏟 Lôi Đài ${REALMS[f.realm]?.name ?? ''} khai mở! ${f.ids.length} người tranh ngôi`, '#ffe08a');
     } else if (f.t === 'arenaMatch') {
       const A = this.sim.entities.get(f.a), B = this.sim.entities.get(f.b);
       const lab = f.round === f.rounds ? 'CHUNG KẾT' : f.round === f.rounds - 1 && f.rounds > 1 ? 'BÁN KẾT' : `Vòng ${f.round}`;
@@ -945,7 +941,7 @@ export class WorldScene extends Phaser.Scene {
       }
     } else if (f.t === 'arenaEnd') {
       const C = f.champion ? this.sim.entities.get(f.champion) : undefined;
-      if (C) { this.floatText(C.pos.x, this.topY(C.pos) - 60, `🏆 Quán quân Lôi Đài: ${C.char.name}`, '#ffe08a', 26); this.lightPillar(C.pos.x, C.pos.y, 6, true); sfx.breakthrough(true, 6); this.focusId = C.char.id; this.shotT = this.shotLen = 6; }
+      if (C) { this.floatText(C.pos.x, this.topY(C.pos) - 60, `🏆 Quán quân Lôi Đài: ${C.char.name}`, '#ffe08a', 26); this.lightPillar(C.pos.x, C.pos.y, 6, true); this.focusId = C.char.id; this.shotT = this.shotLen = 6; }
       this.say(C ? `🏆 ${C.char.name} đoạt Quán quân Lôi Đài (+${f.reward} Tu Vi thưởng)` : 'Lôi Đài kết thúc', '#ffe08a');
     } else if (f.t === 'gateOpen') {
       this.gateFx(f.pos);
@@ -959,11 +955,10 @@ export class WorldScene extends Phaser.Scene {
     } else if (f.t === 'bless') {
       this.blessFx(f.id);
     } else if (f.t === 'rainStart') {
-      this.events.emit('rain', f.seconds); this.say('🌧 Mưa Linh Khí! Tim nhận Tu Vi gấp đôi', '#9fe8ff'); sfx.rain();
+      this.events.emit('rain', f.seconds); this.say('🌧 Mưa Linh Khí! Tim nhận Tu Vi gấp đôi', '#9fe8ff');
     } else if (f.t === 'rainEnd') {
       this.events.emit('rainEnd');
     } else if (f.t === 'invStart') {
-      sfx.boss();
       this.say('MA VỰC SÂM LẤN!', '#c58bff');
       this.news(`☠ Ma Vực Sâm Lấn! ${f.demons} Tu sĩ bị ma khí xâm chiếm, ${f.humans} Tu sĩ còn tỉnh táo`, '#c58bff');
     } else if (f.t === 'invEnd') {

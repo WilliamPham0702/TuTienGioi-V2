@@ -105,7 +105,7 @@ export const INVASION = {
 export const LINH_KHI_RAIN = {
   windowSeconds: 30, // đếm tổng tim trong cửa sổ này
   threshold: 150, // đủ ngần này tim trong cửa sổ thì mưa
-  durationSeconds: 60,
+  durationSeconds: 5,
   mul: 2, // Tu Vi nhận từ tim ×2
   cooldownSeconds: 120, // nghỉ sau khi mưa xong
 } as const;
