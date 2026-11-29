@@ -22,6 +22,8 @@ Cập nhật lần cuối: 2026-11-29 (tối), sau PR Thiên Kiếp 2 Đại C�
 - [x] [PO 29/11 D-047] Tia sáng đột phá (cả Tiểu Cảnh) bắn vượt khỏi màn hình; đột phá Đại Cảnh thì mưa hoa (Đại Cảnh 1-6) hoặc mưa sao (7-10); bỏ vạch nối cặp đấu dưới đất (còn vòng mảnh dưới chân, tên và nhãn A ⚔ B cùng màu)
 
 - [x] [PO 29/11] Cột sáng đột phá đúng ý: màu đậm theo Đại Cảnh (`BEAM_COLORS` trong art.ts: bạc, lục, lam, tím, hồng, cam, vàng, đỏ, tím đậm, vàng kim), xuyên hết màn hình; cả Tiểu Cảnh cũng vậy (ngắn hơn về thời gian). Bỏ cột sáng cũ ở hiệu ứng dịch chuyển về Khu Tu Luyện (trông như cột sáng ngắn), thay bằng vòng sáng
+- [x] [PO 29/11] Top 10 sát mép trên màn hình; thanh máu nằm trên đầu, dưới tên
+- [x] [PO 29/11] Cột sáng đột phá giữ ít nhất 3 giây (rồi mờ dần 0,9 giây); số sát thương/chí mạng vẫn đỏ nhưng chữ thường, không in đậm; HP về 0 thì cổng dịch chuyển (hố đen tím + vòng sáng) mở dưới chân, người chơi chìm xuống rồi hiện ở Khu Tu Luyện (chỉ phần hình, logic core không đổi)
 
 ## Đang làm dở
 (trống. Agent ghi vào đây khi dừng giữa chừng: nhánh, làm tới đâu, bước kế tiếp)
@@ -37,7 +39,6 @@ Cập nhật lần cuối: 2026-11-29 (tối), sau PR Thiên Kiếp 2 Đại C�
 
 ## Hạn chế đã biết
 - Tu Vi đang chờ độ kiếp chưa lưu vào SQLite (chỉ lưu khi rời LIVE); nếu server sập giữa kiếp, phần chờ mất. Chưa thử độ kiếp trên máy thật.
-- [PO 29/11] Top 10 sát mép trên; thanh máu nằm trên đầu dưới tên.
 - Cặp đấu tô màu mới chỉ chụp thử trên bot mô phỏng; chưa thử đông người/máy thật. Khi rất đông vẫn có thể rối.
 - PvP đối diện: chưa thử trên máy thật, chưa chụp được khoảnh khắc phép đang bay; 220px là con số AI chọn theo "vừa", PO nên chỉnh nếu thấy gần/xa. Cặp đấu gần nhau vẫn có thể chồng chữ khi đông.
 - Khi Boss/Ma Vực xảy ra, số sát thương và chữ nổi chồng chéo rất nhiều trên màn dọc (thấy khi chụp thử ?speed=3), khó đọc; gộp vào việc màn dọc ở mục 1.
