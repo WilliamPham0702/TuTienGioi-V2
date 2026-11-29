@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { sfx } from './audio';
 import { skillImpact, skillCharge, swordVolley } from './skillfx';
 import { Game, leaderboard, posOf, subStart, realmLabel, REALMS, WORLD, WORLD_CENTER, INVASION, ZONE, ZONE_SEATS, maxHp, sizeMul, SKILLS, type Entity, type Fx } from '@ttg/core';
-import { ARM_LEN, AURA, BEAM_COLORS, CHAR_H, makeBossTexture, makeCharTextures, makeFxTextures, makeGearTextures, SHOULDER } from './art';
+import { ARM_LEN, AURA, BEAM_COLORS, CHAR_H, PAINTED, PAINT_SCALE, makeBossTexture, makeCharTextures, makeFxTextures, makeGearTextures, SHOULDER } from './art';
 
 interface Meta {
   layers: { name: string }[];
@@ -65,6 +65,7 @@ export class WorldScene extends Phaser.Scene {
 
   preload() {
     this.load.json('meta', 'map/meta.json');
+    for (const id of PAINTED) this.load.image('paint_' + id, `chars/${id}.png`);
     this.load.image('photo', 'map/photo.jpg');
     const names = ['01_sky_far', '02_clouds_back', '03_islands_hall', '03b_cloud_sea', '04_waterfalls_far', '05_plaza_ground', '06_water', '07_structures_mid', '09_foreground', '10_mist_front'];
     for (const n of names) this.load.image('L' + n, `map/layers/${n}.png`);
@@ -511,7 +512,8 @@ export class WorldScene extends Phaser.Scene {
       }
     }
     // thân: ngồi thì thấp xuống và thở; đi thì nhún
-    v.body.setY(seated ? -2 + bob : -bob).setScale(1, seated ? 0.8 : 1);
+    const bs = PAINTED.has(e.char.outfit) ? PAINT_SCALE : 1;
+    v.body.setY(seated ? -2 + bob : -bob).setScale(bs, bs * (seated ? 0.8 : 1));
     v.body.setAngle(moving ? Math.sin(phase) * 3 : e.mode === 'fight' ? Math.sin(t * 14 + v.seed) * 5 : 0);
     // tay
     const casting = v.cast && v.cast.until > this.time.now;
@@ -1032,7 +1034,7 @@ export class WorldScene extends Phaser.Scene {
     const lines = ['TOP 10 TU TIÊN'];
     top.forEach((r, i) => lines.push(`${i + 1}. ${r.name}  ·  ${realmLabel(r.tuvi)}`));
     this.boardRows = lines;
-    this.infoLine = (`Mô phỏng nội bộ · ${this.sim.entities.size} tu sĩ · ${this.sim.duelsFinished} trận PvP · Boss hạ: ${this.sim.bossesKilled} · b7`);
+    this.infoLine = (`Mô phỏng nội bộ · ${this.sim.entities.size} tu sĩ · ${this.sim.duelsFinished} trận PvP · Boss hạ: ${this.sim.bossesKilled} · b8`);
     this.pickFocus();
   }
 }

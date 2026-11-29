@@ -12,8 +12,24 @@ export const CHAR_W = 64;
 export const CHAR_H = 104;
 
 /** Nhân vật chibi: đầu to, tóc, mắt, áo choàng. Origin dưới chân (32, 100). */
+/** Trang phục dùng ảnh vẽ tay (public/chars/<id>.png). Ảnh được thu về khung 128x208 (gấp đôi khung thường), cảnh sẽ thu 0,5 khi vẽ. */
+export const PAINTED = new Set(['tam']);
+export const PAINT_SCALE = 0.5;
+
 export function makeCharTextures(scene: Phaser.Scene) {
   for (const l of OUTFITS.map((id) => ({ id }))) {
+    if (PAINTED.has(l.id) && scene.textures.exists('paint_' + l.id)) {
+      const src = scene.textures.get('paint_' + l.id).getSourceImage() as HTMLImageElement;
+      const k = Math.min((CHAR_W * 2) / src.width, (CHAR_H * 2 - 8) / src.height);
+      const w = src.width * k, h = src.height * k;
+      const ct = scene.textures.createCanvas('ch_' + l.id, CHAR_W * 2, CHAR_H * 2)!;
+      ct.context.imageSmoothingQuality = 'high';
+      ct.context.drawImage(src, (CHAR_W * 2 - w) / 2, CHAR_H * 2 - 8 - h, w, h);
+      ct.refresh();
+      const ac = scene.textures.createCanvas('arm_' + l.id, 16, 36)!; // ảnh đã có tay, cánh tay rời để trong suốt
+      ac.refresh();
+      continue;
+    }
     const g = scene.make.graphics({ x: 0, y: 0 }, false);
     const robe = ROBE[l.id]!;
     const dark = Phaser.Display.Color.ValueToColor(robe).darken(30).color;
