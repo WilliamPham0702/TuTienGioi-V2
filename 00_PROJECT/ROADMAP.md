@@ -21,6 +21,8 @@ Cập nhật lần cuối: 2026-11-29 (tối), sau PR Thiên Kiếp 2 Đại C�
 
 - [x] [PO 29/11 D-047] Tia sáng đột phá (cả Tiểu Cảnh) bắn vượt khỏi màn hình; đột phá Đại Cảnh thì mưa hoa (Đại Cảnh 1-6) hoặc mưa sao (7-10); bỏ vạch nối cặp đấu dưới đất (còn vòng mảnh dưới chân, tên và nhãn A ⚔ B cùng màu)
 
+- [x] [PO 29/11] Cột sáng đột phá đúng ý: màu đậm theo Đại Cảnh (`BEAM_COLORS` trong art.ts: bạc, lục, lam, tím, hồng, cam, vàng, đỏ, tím đậm, vàng kim), xuyên hết màn hình; cả Tiểu Cảnh cũng vậy (ngắn hơn về thời gian). Bỏ cột sáng cũ ở hiệu ứng dịch chuyển về Khu Tu Luyện (trông như cột sáng ngắn), thay bằng vòng sáng
+
 ## Đang làm dở
 (trống. Agent ghi vào đây khi dừng giữa chừng: nhánh, làm tới đâu, bước kế tiếp)
 

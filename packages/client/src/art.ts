@@ -5,6 +5,8 @@ import { LINH_CAN } from '@ttg/core';
 export const ROBE: Record<string, number> = {
   tap: 0x8d99a6, song: 0x58a37a, tam: 0x4e8fd1, thien: 0x9a6bd6, di: 0xd9663d, tien: 0xe3b341, thanhthe: 0xf2f2ff,
 };
+/** Màu cột sáng đột phá theo Đại Cảnh (đậm, rõ trên nền sáng): bạc, lục, lam, tím, hồng, cam, vàng, đỏ, tím đậm, vàng kim. */
+export const BEAM_COLORS = [0xc9d3e0, 0x2fd67a, 0x2f8fff, 0x8a5cff, 0xff4fa3, 0xff8a1f, 0xffcf1f, 0xff3b30, 0xc41fff, 0xfff0a0];
 export const AURA = [0xcfd8e3, 0x9fe0b5, 0x7fc8ff, 0xb59cff, 0xff9ccf, 0xffc27f, 0xffe066, 0xff7a6b, 0xff4d8d, 0xfff7c2];
 export const CHAR_W = 64;
 export const CHAR_H = 104;

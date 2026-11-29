@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { REALMS } from '@ttg/core';
-import { AURA } from './art';
+import { BEAM_COLORS } from './art';
 import type { WorldScene } from './scene';
 
 const FONT = '"Noto Sans","Segoe UI",system-ui,sans-serif';
@@ -142,7 +142,7 @@ export class HudScene extends Phaser.Scene {
 
   /** Đột phá Đại Cảnh thành công: Đại Cảnh 1-6 mưa hoa rơi, Đại Cảnh 7-10 mưa sao rơi (kèm ánh sáng), khắp màn hình. */
   private shower(realm: number) {
-    const star = realm >= 6, W = this.scale.width, H = this.scale.height, u = this.u, col = AURA[realm]!;
+    const star = realm >= 6, W = this.scale.width, H = this.scale.height, u = this.u, col = BEAM_COLORS[realm]!;
     const dur = star ? 6500 : 4200, n = star ? 150 : 70 + realm * 10;
     this.kGlow.setFillStyle(col, 1);
     this.tweens.killTweensOf(this.kGlow);
