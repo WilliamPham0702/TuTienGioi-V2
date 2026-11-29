@@ -62,6 +62,11 @@ export function makeFxTextures(scene: Phaser.Scene) {
   const gr = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
   gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.3)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
   ctx.fillStyle = gr; ctx.fillRect(0, 0, 128, 128); c.refresh();
+  // tim
+  const hg = scene.make.graphics({ x: 0, y: 0 }, false);
+  hg.fillStyle(0xff4f7a, 1); hg.fillCircle(9, 9, 7); hg.fillCircle(21, 9, 7); hg.fillTriangle(3, 12, 27, 12, 15, 27);
+  hg.fillStyle(0xffffff, 0.5); hg.fillCircle(7, 7, 2.2);
+  hg.generateTexture('heart', 30, 30); hg.destroy();
   // vòng đột phá
   const r = scene.make.graphics({ x: 0, y: 0 }, false);
   r.lineStyle(6, 0xffffff, 1); r.strokeCircle(64, 64, 58);

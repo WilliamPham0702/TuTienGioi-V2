@@ -1,4 +1,4 @@
-import { REALMS, SKILL_COEF, STATS, SUB_COUNT, SUB_REALMS, SUB_SPLIT_WEIGHTS } from './config';
+import { REALMS, SKILL_COEF, STATS, SUB_COUNT, SUB_REALMS, SUB_SPLIT_WEIGHTS, WORLD } from './config';
 
 export interface RealmPos {
   realm: number; // 0..9
@@ -51,3 +51,6 @@ export function strength(pos: RealmPos): number {
 export function skillCoef(pos: RealmPos): number {
   return SKILL_COEF.base + SKILL_COEF.perSub * pos.sub + SKILL_COEF.perRealm * pos.realm;
 }
+
+export const speedMul = (pos: RealmPos) => 1 + WORLD.speedPerRealm * pos.realm + WORLD.speedPerSub * (pos.realm * SUB_COUNT + pos.sub);
+export const sizeMul = (pos: RealmPos) => WORLD.sizeBase + WORLD.sizePerRealm * pos.realm + WORLD.sizePerSub * pos.step;

@@ -24,7 +24,10 @@ Người viết: Claude (được PO ủy quyền toàn bộ kỹ thuật, 2026-
 - Chỉ số: HP ×4 và Sức mạnh ×3 mỗi Đại Cảnh, +12% mỗi Tiểu Cảnh (OPEN-04).
 - Hệ số kỹ năng: 11 + 0.4×Tiểu Cảnh + 0.2×Đại Cảnh.
 - Top 10: 3 trục chuẩn hóa theo giá trị lớn nhất, trọng số ngang (OPEN-07).
-- Sát thương: mỗi đòn trừ một phần HP tối đa của đối thủ = 0.06 × (công/thủ)^0.35, nhân ngẫu nhiên ±50%, bạo kích 10% ×1.5. Đo bằng mô phỏng 400 trận: cùng cảnh giới ~50/50, trận ~21 giây; hơn 1 Tiểu Cảnh thắng ~89%; hơn 2 Tiểu Cảnh ~100%; hơn 1 Đại Cảnh >95%; không có đòn nào giết ngay.
+- Thời gian tung: giữ nguyên công thức PO `5 - (100% + tim_5s × 1%)` giây (0 tim = 4 giây), chặn dưới 1,5 giây [PROPOSED, OPEN-01].
+- PvP: chỉ bắt đầu khi HP đầy, đánh đến khi một bên HP = 0, không cooldown; người thua về điểm xuất phát hồi HP, người thắng giữ HP còn lại.
+- Boss: máu = tổng HP hiện tại lúc xuất hiện; loại = Đại Cảnh trung bình; quỹ thưởng cố định theo loại (3 × ngưỡng Đại Cảnh) chia theo đóng góp; người HP = 0 không đánh và không bị đánh; PvP tạm dừng. Sát thương lên Boss được chuẩn hóa để nhóm hạ Boss trong ~45 giây [PROPOSED].
+- Sát thương: mỗi đòn trừ một phần HP tối đa của đối thủ = 0.16 × (công/thủ)^0.35, nhân ngẫu nhiên ±50%, bạo kích 10% ×1.5. Đo bằng mô phỏng 400 trận: cùng cảnh giới ~50/50, trận ~21 giây; hơn 1 Tiểu Cảnh thắng ~70%; hơn 2 Tiểu Cảnh ~92%; hơn 1 Đại Cảnh >95%; không có đòn nào giết ngay.
 
 ## 5. Kế hoạch kiểm tra tải
 - Mô phỏng 500–1000 người cùng lúc, đo thời gian mỗi tick.

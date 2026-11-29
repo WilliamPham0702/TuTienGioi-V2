@@ -69,46 +69,78 @@ export const DEFENSE_FACTOR = 10;
  * phần = clamp(base × (công/thủ)^k, min, max). Công = HP×Sức mạnh×hệ số kỹ năng; thủ = HP×Sức mạnh×10 (GDD 6.3).
  */
 export const COMBAT = {
-  base: 0.06,
+  base: 0.16,
   exponent: 0.35,
-  minFrac: 0.002,
-  maxFrac: 0.5,
-  attackInterval: 1.5, // giây giữa hai đòn
+  minFrac: 0.004,
+  maxFrac: 0.6,
   critChance: 0.1,
   critMult: 1.5,
   spread: 0.5, // mỗi đòn nhân ngẫu nhiên trong [1-spread, 1+spread]
-  maxFightSeconds: 120,
+  // Công thức thời gian tung của PO (GDD 4.x): 5 - (100% + tim_5s × 1%) giây. Giữ nguyên, chỉ thêm chặn dưới.
+  castBase: 5,
+  castHeartPct: 0.01,
+  castMin: 1.5, // [PROPOSED OPEN-01] chặn dưới để không bằng 0 hoặc âm
+  heartWindow: 5, // giây
+  heartPowerPer: 0.01, // [PROPOSED] mỗi tim trong cửa sổ +1% sức mạnh đòn, tối đa +100%
+  heartPowerCap: 1,
+  safetyFightSeconds: 900, // chỉ để chặn kẹt; luật GDD: đánh đến khi một bên HP = 0
 } as const;
 
 /** [PROPOSED] Thế giới và di chuyển. Hệ tọa độ 1920x1080 (khớp bản đồ). */
 export const WORLD = {
   width: 1920,
   height: 1080,
-  speed: 55, // px/giây
+  speed: 55, // px/giây ở Luyện Khí Sơ Kỳ
+  speedPerRealm: 0.07, // [PROPOSED] +7% mỗi Đại Cảnh, +2% mỗi Tiểu Cảnh (GDD 2.4)
+  speedPerSub: 0.02,
+  sizeBase: 0.62, // [PROPOSED] kích thước nhân vật: tăng theo Đại Cảnh và Tiểu Cảnh (GDD 2.4)
+  sizePerRealm: 0.035,
+  sizePerSub: 0.008,
   wanderRadius: 320,
   separationRadius: 36,
   tick: 0.1, // giây mỗi bước mô phỏng
-  regenPerSec: 0.04, // % HP tối đa hồi mỗi giây khi không đánh
+  regenPerSec: 0.04, // [PROPOSED OPEN-05] % HP tối đa hồi mỗi giây
+  regenHeartPer: 0.01, // tim tăng hồi HP (không áp dụng khi có Boss)
+  regenHeartCap: 2,
 } as const;
 
 /** [PROPOSED] Ghép cặp PvP. */
 export const DUEL = {
   searchRadius: 420,
   meetDistance: 90,
-  cooldown: 25, // giây nghỉ sau mỗi trận
-  pairEvery: 1, // giây giữa các lần ghép cặp
+  pairEvery: 1, // giây giữa các lần ghép cặp; không có cooldown (GDD 6.2)
 } as const;
 
 /** [PROPOSED OPEN-08..] Boss chung, một con mỗi lần (GDD). */
 export const BOSS = {
   meanSpawnSeconds: 600,
-  minSpawnGap: 180,
-  fightSeconds: 45, // thời gian trung bình để cả nhóm hạ boss
-  timeout: 120,
-  ringRadius: 340,
+  minSpawnGap: 120,
+  fightSeconds: 45, // [PROPOSED] thời gian mục tiêu để nhóm hạ Boss; dùng để chuẩn hóa sát thương
+  noAttackDespawn: 600, // GDD: 10 phút không ai đánh thì biến mất
+  ringRadius: 300,
+  ringSpacing: 34, // vòng tự mở rộng khi đông người
   hitInterval: 3,
   hitTargets: 3,
   hitFrac: 0.3,
-  rewardRatio: 0.03, // % Tu Vi bản thân cho người đóng góp từ mức trung bình trở lên
+  poolPerCap: 3, // [PROPOSED] quỹ thưởng Tu Vi cố định theo loại Boss = 3 × ngưỡng Đại Cảnh của loại đó
   minPlayers: 5,
+  heartDamagePer: 0.002,
+  heartDamageCap: 1,
 } as const;
+
+/** Tên Boss theo loại (loại = Đại Cảnh trung bình của người chơi online). Không hiện cấp trong tên (GDD 7.4). */
+export const BOSS_NAMES = ['Yêu Thỏ Ma', 'Hắc Lang Vương', 'Xích Hổ Yêu', 'Thanh Xà Tinh', 'Cửu Vĩ Hồ', 'Huyền Quy Thần', 'Kim Sí Đại Bàng', 'Hắc Long Vương', 'Thiên Ma Chúa', 'Hỗn Độn Thú'] as const;
+
+/** [PROPOSED, GDD: danh sách kỹ năng còn OPEN] Mỗi Đại Cảnh một kỹ năng; kỹ năng mới mang dấu ấn hình ảnh của mọi kỹ năng trước. */
+export const SKILLS = [
+  { name: 'Linh Khí Châu', color: 0x7fd4ff },
+  { name: 'Cơ Thạch Chấn', color: 0xc9a46a },
+  { name: 'Kim Đan Hoàn', color: 0xffd45e },
+  { name: 'Anh Hỏa Liên', color: 0xff9ccf },
+  { name: 'Thần Lôi Chú', color: 0xc9b8ff },
+  { name: 'Hư Không Toàn', color: 0xa56bff },
+  { name: 'Hợp Thể Phong', color: 0x7dffb0 },
+  { name: 'Vạn Kiếm Quy Tông', color: 0xfff1a8 },
+  { name: 'Thiên Kiếp Lôi', color: 0xff6b6b },
+  { name: 'Tiên Quang Liên Hoa', color: 0xfffbe0 },
+] as const;
