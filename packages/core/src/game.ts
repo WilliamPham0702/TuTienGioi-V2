@@ -186,8 +186,8 @@ export class Game {
     if (amount <= 0) return;
     const c = e.char;
     if (!crossing && (e.kiep || e.pendingTuVi > 0)) { e.pendingTuVi += amount; return; }
-    const last = REALMS.length - 1, r = posOf(c.tuvi).realm, ceilRealm = crossing ? r + 1 : r;
-    const ceiling = ceilRealm >= last ? Infinity : REALMS[ceilRealm]!.cap - KIEP.eps;
+    const r = posOf(c.tuvi).realm, g = Math.max(crossing ? r + 1 : r, KIEP.minRealm - 1); // g = Đại Cảnh có ngưỡng cần độ kiếp kế tiếp
+    const ceiling = g >= REALMS.length - 1 ? Infinity : REALMS[g]!.cap - KIEP.eps; // các Đại Cảnh trước Đại Cảnh số minRealm lên thẳng, không chờ kiếp
     const add = Math.min(amount, ceiling - c.tuvi);
     if (add > 0) for (const b of addTuVi(c, add)) this.fx.push({ t: 'breakthrough', id: c.id, kind: b.kind, realm: b.to.realm });
     if (amount - add > 1e-9) e.pendingTuVi += amount - add;
