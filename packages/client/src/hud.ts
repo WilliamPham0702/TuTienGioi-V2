@@ -49,7 +49,7 @@ export class HudScene extends Phaser.Scene {
     this.strip = this.add.graphics();
     this.board = this.add.text(0, 0, '', { ...st }).setOrigin(0, 0.5); // Top 10 chạy chữ trên cùng
     this.info = this.add.text(0, 0, '', { ...st, color: '#cfe6ff' });
-    this.snd = this.add.text(0, 0, sfx.muted ? '🔇' : '🔊', { ...st, color: '#ffffff' }).setOrigin(1, 0).setAlpha(0.55).setInteractive({ useHandCursor: true });
+    this.snd = this.add.text(0, 0, sfx.muted ? '🔇' : '🔊', { ...st, color: '#ffffff', backgroundColor: '#000000aa', padding: { x: 6, y: 4 } }).setOrigin(1, 1).setAlpha(0.8).setInteractive({ useHandCursor: true });
     this.snd.on('pointerdown', () => { this.snd.setText(sfx.toggle() ? '🔇' : '🔊'); });
     this.bossName = this.add.text(0, 0, '', { ...st, color: '#ffb3c0' }).setOrigin(0.5, 0);
     this.bossBar = this.add.graphics();
@@ -64,7 +64,7 @@ export class HudScene extends Phaser.Scene {
     const showDev = new URLSearchParams(location.search).get('dev') === '1';
     this.devBtns.forEach((b) => b.setVisible(showDev));
     // nút "Thử" nhỏ dưới nút âm thanh: bấm để hiện/ẩn các nút thử sự kiện (không cần gõ ?dev=1)
-    this.devToggle = this.add.text(0, 0, 'Thử', { ...st, color: '#ffffff', backgroundColor: '#000000aa', padding: { x: 8, y: 5 } }).setOrigin(1, 0).setAlpha(0.8).setInteractive({ useHandCursor: true });
+    this.devToggle = this.add.text(0, 0, 'Thử', { ...st, color: '#ffffff', backgroundColor: '#000000aa', padding: { x: 8, y: 5 } }).setOrigin(1, 1).setAlpha(0.8).setInteractive({ useHandCursor: true });
     this.devToggle.on('pointerdown', () => { const on = !this.devBtns[0]!.visible; this.devBtns.forEach((b) => b.setVisible(on)); });
     this.w.events.on('news', (t: string, c: string) => this.news(t, c));
     this.w.events.on('say', (t: string, c: string) => this.say(t, c));
@@ -84,7 +84,7 @@ export class HudScene extends Phaser.Scene {
   private devButtons() {
     const mk = (label: string, kind: string) => {
       const t = this.add.text(0, 0, label, { fontFamily: FONT, color: '#ffffff', backgroundColor: '#000000aa', padding: { x: 8, y: 5 } }).setOrigin(1, 1).setAlpha(0.75).setInteractive({ useHandCursor: true });
-      t.on('pointerdown', () => { const ok = this.w.triggerEvent(kind); t.setAlpha(ok ? 0.3 : 0.75); this.time.delayedCall(600, () => t.setAlpha(0.75)); });
+      t.on('pointerdown', () => { const ok = this.w.triggerEvent(kind); t.setText(ok ? label + ' ✓' : label + ' ✗'); t.setAlpha(ok ? 0.4 : 0.75); this.time.delayedCall(1200, () => { t.setAlpha(0.75); t.setText(label); }); if (!ok) this.say('Chưa đủ điều kiện để bật sự kiện này lúc này (thiếu người rảnh hoặc đang có sự kiện khác), thử lại sau', '#ffb3b3'); });
       return t;
     };
     this.devBtns = [mk('Boss', 'boss'), mk('Ma Vực', 'invasion'), mk('Phúc', 'bless'), mk('Trăng', 'moon'), mk('Cổng', 'gate'), mk('Lôi Đài', 'arena')];
@@ -104,10 +104,10 @@ export class HudScene extends Phaser.Scene {
     this.newsStrip.clear().fillStyle(0x2a1208, 0.6).fillRect(0, sy2, W, sh2);
     this.newsText.setFontSize(Math.round((p ? 11 : 12) * u)).setStroke('#0a0f1c', Math.round(2 * u)).setY(sy2 + sh2 / 2);
     this.info.setFontSize(Math.round((p ? 9 : 10) * u)).setStroke('#0a0f1c', Math.round(2.2 * u)).setPosition(m, sy2 + sh2 + 34 * u); // dưới vùng thanh máu Boss/sự kiện
-    this.snd.setFontSize(Math.round((p ? 14 : 15) * u)).setPosition(W - 8 * u, sy2 + sh2 + 30 * u);
+    this.snd.setFontSize(Math.round((p ? 14 : 15) * u)).setPosition(W - 8 * u, H - 8 * u); // loa + Thử + nút thử sự kiện xếp dọc ở góc phải dưới
     this.bossName.setFontSize(Math.round(14 * u)).setStroke('#0a0f1c', Math.round(3 * u)).setPosition(W / 2, sy2 + sh2 + 3 * u);
-    this.devToggle.setFontSize(Math.round((p ? 14 : 15) * u)).setPosition(W - 8 * u, sy2 + sh2 + 54 * u);
-    this.devBtns.forEach((b, i) => b.setFontSize(Math.round((p ? 11 : 12) * u)).setPosition(W - 8 * u, H - (8 + i * 28) * u));
+    this.devToggle.setFontSize(Math.round((p ? 12 : 13) * u)).setPosition(W - 8 * u, H - 40 * u);
+    this.devBtns.forEach((b, i) => b.setFontSize(Math.round((p ? 11 : 12) * u)).setPosition(W - 8 * u, H - (74 + i * 28) * u));
     this.kShade.setSize(W, H); this.kGlow.setSize(W, H); this.kFlash.setSize(W, H);
     this.shade.setSize(W, H); this.glow.setSize(W, H); this.rays.setPosition(W / 2, H * 0.4).setScale(Math.max(W, H) / 60);
     this.invText.setFontSize(Math.round((p ? 11 : 12) * u)).setStroke('#0a0f1c', Math.round(2.5 * u)).setPosition(W / 2, sy2 + sh2 + 3 * u);
