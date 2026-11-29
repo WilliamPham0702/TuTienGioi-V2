@@ -359,7 +359,8 @@ export class WorldScene extends Phaser.Scene {
   // ---------- Bot giả lập (Local Simulation Adapter, D-007) ----------
   private spawnBot() {
     const id = 'bot' + this.botSeq++;
-    const name = NAMES[Math.floor(Math.random() * NAMES.length)]! + ' ' + NAMES[Math.floor(Math.random() * NAMES.length)]! + ' ' + (this.botSeq % 97);
+    const pick = () => NAMES[Math.floor(Math.random() * NAMES.length)]!;
+    const name = Math.random() < 0.5 ? `${pick()} ${pick()}` : `${pick()} ${pick()} ${pick()}`; // tên tu sĩ không đuôi số
     this.sim.handle({ id: 'j-' + id + '-' + this.botSeq, type: 'join', userId: id, name });
     // đội hình trình diễn: luân phiên đủ 10 Đại Cảnh để thấy hết trang phục, hiệu ứng và chiêu thức
     const e = this.sim.entities.get(id);
@@ -1048,7 +1049,7 @@ export class WorldScene extends Phaser.Scene {
     const lines = ['TOP 10 TU TIÊN'];
     top.forEach((r, i) => lines.push(`${i + 1}. ${r.name}  ·  ${realmLabel(r.tuvi)}`));
     this.boardRows = lines;
-    this.infoLine = (`Mô phỏng nội bộ · ${this.sim.entities.size} tu sĩ · ${this.sim.duelsFinished} trận PvP · Boss hạ: ${this.sim.bossesKilled} · b13`);
+    this.infoLine = (`Mô phỏng nội bộ · ${this.sim.entities.size} tu sĩ · ${this.sim.duelsFinished} trận PvP · Boss hạ: ${this.sim.bossesKilled} · b14`);
     this.pickFocus();
   }
 }
