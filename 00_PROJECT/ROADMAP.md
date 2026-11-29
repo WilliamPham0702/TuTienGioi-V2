@@ -1,7 +1,7 @@
 # ROADMAP
 
 Claude sở hữu và cập nhật file này sau mỗi việc. Trạng thái: [x] xong, [~] đang làm, [ ] chưa, [?] chờ PO.
-Cập nhật lần cuối: 2026-11-29 (tối), sau PR bật tay sự kiện.
+Cập nhật lần cuối: 2026-11-29 (tối), sau PR PvP đối diện.
 
 ## Đã làm
 - [x] Chốt luật chơi (GDD 2.5, Decision Log đến D-045)
@@ -14,6 +14,7 @@ Cập nhật lần cuối: 2026-11-29 (tối), sau PR bật tay sự kiện.
 - [x] Giao diện gọn: Top 10 chạy chữ trên cùng, tên đậm, cảnh giới nghiêng theo màu, hào quang Top 1, thanh máu dưới chân, kết quả đấu pháp nổi trên đầu, chat tối đa 3 dòng
 - [x] 10 kỹ năng theo Đại Cảnh, hiệu ứng kế thừa, chí mạng, tim và bình luận bay
 - [x] Bật tay sự kiện để xem thử: `?dev=1` hiện 2 nút nhỏ (Boss, Ma Vực) góc dưới phải; `?event=boss` hoặc `?event=invasion` tự bật sau 2 giây; `Game.startBoss()` trong core có test
+- [x] PvP đứng đối diện [PO 29/11: khoảng vừa + phép bay thật]: `DUEL.meetDistance` 90→220, hai người đứng ngang hàng (lệch dọc tối đa `DUEL.alignY`), phép bay ~0,3-0,5 giây, số sát thương chỉ nổi trên người bị trúng khi phép chạm, người bị trúng nháy đỏ; vùng tránh trận `avoidRadius` 260→340
 
 ## Đang làm dở
 (trống. Agent ghi vào đây khi dừng giữa chừng: nhánh, làm tới đâu, bước kế tiếp)
@@ -28,6 +29,7 @@ Cập nhật lần cuối: 2026-11-29 (tối), sau PR bật tay sự kiện.
 7. [?] Kết nối TikTok LIVE thật: CHỜ PO cho phép (D-007). Hiện dữ liệu người chơi là bot mô phỏng
 
 ## Hạn chế đã biết
+- PvP đối diện: chưa thử trên máy thật, chưa chụp được khoảnh khắc phép đang bay; 220px là con số AI chọn theo "vừa", PO nên chỉnh nếu thấy gần/xa. Cặp đấu gần nhau vẫn có thể chồng chữ khi đông.
 - Khi Boss/Ma Vực xảy ra, số sát thương và chữ nổi chồng chéo rất nhiều trên màn dọc (thấy khi chụp thử ?speed=3), khó đọc; gộp vào việc màn dọc ở mục 1.
 - Bot demo là giả lập, không phải người chơi TikTok.
 - Chưa thử trên thiết bị thật; test tự động trong trình duyệt headless không đánh giá được độ mượt.

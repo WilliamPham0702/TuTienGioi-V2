@@ -542,11 +542,14 @@ export class WorldScene extends Phaser.Scene {
   private recovering = 0;
 
   /** Kỹ năng thứ r (Đại Cảnh r) mang dấu ấn của mọi kỹ năng 0..r; cấp Tiểu Cảnh chỉ đổi sát thương, không đổi hình ảnh (GDD 4.x). */
-  private castSkill(from: { x: number; y: number }, to: { x: number; y: number }, realm: number, crit: boolean, hand?: { x: number; y: number }) {
+  /** Thời gian phép bay trong PvP (ms): đủ dài để mắt thấy phép đi từ người này sang người kia. */
+  private flightMs(dist: number) { return Math.min(520, 220 + dist * 0.9); }
+
+  private castSkill(from: { x: number; y: number }, to: { x: number; y: number }, realm: number, crit: boolean, hand?: { x: number; y: number }, slow = false) {
     const heavy = this.liveFx > 70; // đông người: chỉ vẽ lớp mới nhất để giữ FPS
     const first = heavy ? realm : 0;
     const sx = hand?.x ?? from.x, sy = hand?.y ?? from.y - 55, tx = to.x, ty = to.y - 55;
-    const dist = Math.hypot(tx - sx, ty - sy), dur = Math.min(420, 160 + dist * 0.5);
+    const dist = Math.hypot(tx - sx, ty - sy), dur = slow ? this.flightMs(dist) : Math.min(420, 160 + dist * 0.5);
     for (let r = first; r <= realm; r++) {
       const col = SKILLS[r]!.color;
       const orb = this.add.image(sx, sy, 'soft').setTint(col).setBlendMode(Phaser.BlendModes.ADD).setDepth(8000).setScale(0.25 + r * 0.03 + (crit ? 0.15 : 0));
@@ -566,9 +569,9 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** Giơ tay về phía mục tiêu rồi mới phóng chiêu từ bàn tay. */
-  private raiseArm(id: string, a: { x: number; y: number }, to: { x: number; y: number }, realm: number, crit: boolean, _h: number) {
+  private raiseArm(id: string, a: { x: number; y: number }, to: { x: number; y: number }, realm: number, crit: boolean, _h: number, slow = false) {
     const v = this.views.get(id), e = this.sim.entities.get(id);
-    if (!v || !e) { this.castSkill(a, to, realm, crit); return; }
+    if (!v || !e) { this.castSkill(a, to, realm, crit, undefined, slow); return; }
     const sc = this.kOf(e);
     const face = to.x >= a.x ? 1 : -1;
     e.facing = face;
@@ -578,7 +581,7 @@ export class WorldScene extends Phaser.Scene {
     this.tweens.add({ targets: v.armF, scaleY: 1.12, duration: 90, yoyo: true });
     this.time.delayedCall(130, () => {
       const hand = { x: a.x + face * (SHOULDER.x - Math.sin(r) * ARM_LEN) * sc, y: a.y + (SHOULDER.y + Math.cos(r) * ARM_LEN) * sc };
-      this.castSkill(a, to, realm, crit, hand);
+      this.castSkill(a, to, realm, crit, hand, slow);
     });
   }
 
@@ -619,10 +622,14 @@ export class WorldScene extends Phaser.Scene {
     const at = (id: string) => this.sim.entities.get(id)?.pos;
     if (f.t === 'hit') {
       const a = at(f.from), p = at(f.to); if (!p) return;
-      if (a) this.raiseArm(f.from, a, p, f.realm, f.crit, 55);
-      this.time.delayedCall(260, () => {
+      if (a) this.raiseArm(f.from, a, p, f.realm, f.crit, 55, true);
+      // sát thương chỉ hiện khi phép chạm người bị trúng (bay xong mới nổi số, người bị trúng nháy đỏ)
+      const arrive = 130 + (a ? this.flightMs(Math.hypot(p.x - a.x, p.y - a.y)) : 130);
+      this.time.delayedCall(arrive, () => {
         this.floatText(p.x + (Math.random() - 0.5) * 24, this.topY(p) - 20, `−${f.dmg}`, f.crit ? '#ff3b4e' : '#ff6b7a', f.crit ? 32 : 22);
         if (f.crit) this.floatText(p.x, this.topY(p) - 56, 'CHÍ MẠNG', '#ff7a5c', 18);
+        const tv = this.views.get(f.to);
+        if (tv) { tv.body.setTint(0xff6a6a); this.time.delayedCall(180, () => tv.body.clearTint()); }
       });
     } else if (f.t === 'teleport') {
       this.teleportFx(f.from, f.to, f.id);
