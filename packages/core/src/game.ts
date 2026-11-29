@@ -53,7 +53,7 @@ export type Fx =
   | { t: 'bossSpawn'; name: string; type: number }
   | { t: 'bossHit'; from: string; dmg: number; crit: boolean; realm: number; sub: number }
   | { t: 'bossHurt'; to: string; dmg: number }
-  | { t: 'bossEnd'; killed: boolean; name: string };
+  | { t: 'bossEnd'; killed: boolean; name: string; top: string | null; topDmg: number };
 
 const keyOf = (x: number, y: number, size: number) => Math.floor(x / size) * 4096 + Math.floor(y / size);
 
@@ -288,17 +288,14 @@ export class Game {
   }
 
   // ---------- PvP ----------
-  /** Chỉ ghép khi HP đầy; chọn ngẫu nhiên một đối thủ hợp lệ trong tầm tìm (GDD 6.1). */
-  /** Chọn đối thủ: chỉ người HP đầy, đang đi dạo, lệch không quá 1 Tiểu Cảnh (|chênh step| ≤ 1); chọn ngẫu nhiên trong số đó, không giới hạn khoảng cách. */
+  /** Chọn đối thủ (GDD 6.1): chỉ người HP đầy, đang đi dạo, CÙNG Đại Cảnh (không ai đánh người thấp hơn hay cao hơn cả một Đại Cảnh); chọn ngẫu nhiên, không giới hạn khoảng cách. */
   private pairUp() {
     const idle = [...this.entities.values()].filter((e) => e.mode === 'wander' && e.cool <= 0 && this.full(e));
-    const byStep = new Map<number, Entity[]>();
-    for (const e of idle) { const k = posOf(e.char.tuvi).step; (byStep.get(k) ?? byStep.set(k, []).get(k)!).push(e); }
+    const byRealm = new Map<number, Entity[]>();
+    for (const e of idle) { const k = posOf(e.char.tuvi).realm; (byRealm.get(k) ?? byRealm.set(k, []).get(k)!).push(e); }
     for (const e of idle) {
       if (e.mode !== 'wander') continue;
-      const st = posOf(e.char.tuvi).step;
-      const cands: Entity[] = [];
-      for (let d = -DUEL.stepRange; d <= DUEL.stepRange; d++) for (const o of byStep.get(st + d) ?? []) if (o !== e && o.mode === 'wander') cands.push(o);
+      const cands = (byRealm.get(posOf(e.char.tuvi).realm) ?? []).filter((o) => o !== e && o.mode === 'wander');
       if (cands.length) { const o = cands[Math.floor(this.rng() * cands.length)]!; e.mode = o.mode = 'meet'; e.foe = o; o.foe = e; }
     }
   }
@@ -423,7 +420,9 @@ export class Game {
       this.bossesKilled++;
     }
     for (const e of this.entities.values()) if (e.mode === 'boss') { e.mode = 'wander'; e.foe = null; } // tản ra khám phá
-    this.fx.push({ t: 'bossEnd', killed, name: b.name });
+    let top: string | null = null, topDmg = 0;
+    for (const [id, d] of b.damage) if (d > topDmg) { top = id; topDmg = d; }
+    this.fx.push({ t: 'bossEnd', killed, name: b.name, top: killed ? top : null, topDmg: Math.round(topDmg) });
     this.boss = null;
     this.lastRingCount = -1;
     this.nextBossAt = this.time + BOSS.minSpawnGap + this.expo(BOSS.meanSpawnSeconds - BOSS.minSpawnGap);

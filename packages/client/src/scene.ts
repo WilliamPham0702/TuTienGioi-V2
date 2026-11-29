@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { Game, leaderboard, posOf, subStart, realmLabel, WORLD, ZONE, ZONE_SEATS, maxHp, sizeMul, SKILLS, type Entity, type Fx } from '@ttg/core';
+import { Game, leaderboard, posOf, subStart, realmLabel, REALMS, WORLD, ZONE, ZONE_SEATS, maxHp, sizeMul, SKILLS, type Entity, type Fx } from '@ttg/core';
 import { ARM_LEN, AURA, CHAR_H, makeBossTexture, makeCharTextures, makeFxTextures, makeGearTextures, SHOULDER } from './art';
 
 interface Meta {
@@ -19,12 +19,14 @@ interface View {
   aura: Phaser.GameObjects.Image; name: Phaser.GameObjects.Text; realm: Phaser.GameObjects.Text; hp: Phaser.GameObjects.Graphics;
   gearB: Phaser.GameObjects.Image; gearF: Phaser.GameObjects.Image; sparks: Phaser.GameObjects.Image[]; gearRealm: number;
   seed: number; cast: { until: number; r: number } | null; sitFx: number;
+  ring: Phaser.GameObjects.Image; motes: Phaser.GameObjects.Image[];
 }
 type Shot = 'wide' | 'mid' | 'close';
 export type CamMode = 'auto' | 'me' | Shot;
 
 const NAMES = ['Lăng', 'Hàn', 'Vân', 'Nguyệt', 'Phong', 'Thanh', 'Diệp', 'Tuyết', 'Long', 'Kiếm', 'Mộc', 'Hỏa', 'Thủy', 'Kim', 'Thổ', 'Lam', 'Bạch', 'Mặc', 'Liên', 'Ảnh'];
 const COMMENTS = ['Cố lên!', 'Đánh đi!', 'Tu vi cao quá', 'Đột phá nào', 'Boss kìa', 'Hay quá', 'Theo dõi nha', 'Sắp lên cảnh giới rồi'];
+const PERSP_MIN = 0.4, PERSP_MAX = 0.68;
 const FONT = '"Noto Sans","Segoe UI",system-ui,sans-serif';
 
 export class WorldScene extends Phaser.Scene {
@@ -37,6 +39,7 @@ export class WorldScene extends Phaser.Scene {
   private bossSprite?: Phaser.GameObjects.Image;
   private clouds: { o: Phaser.GameObjects.Image; base: number; amp: number; sp: number }[] = [];
   private trees: { s: Phaser.GameObjects.Image; ph: number; amp: number }[] = [];
+  private motes: { s: Phaser.GameObjects.Image; vy: number; ph: number }[] = [];
   private petals: { s: Phaser.GameObjects.Image; vx: number; vy: number; ph: number; area: { x: number; y: number; w: number; h: number } }[] = [];
   private falls: Phaser.GameObjects.TileSprite[] = [];
   private mists: { s: Phaser.GameObjects.Image; bx: number; ph: number }[] = [];
@@ -48,6 +51,11 @@ export class WorldScene extends Phaser.Scene {
   boardRows: string[] = [];
   infoLine = '';
   private focusX = 960;
+  /** Phối cảnh trên ảnh nền: xa (trên) nhỏ, gần (dưới) lớn, để nhân vật vừa tỉ lệ với kiến trúc. */
+  private persp(y: number) { return PERSP_MIN + (PERSP_MAX - PERSP_MIN) * Math.max(0, Math.min(1, (y - 350) / 650)); }
+  private kOf(e: Entity) { return sizeMul(posOf(e.char.tuvi)) * this.persp(e.pos.y); }
+  private topY(p: { y: number }) { return p.y - CHAR_H * this.persp(p.y); }
+
   private portrait = false;
 
   constructor() { super('world'); }
@@ -85,7 +93,29 @@ export class WorldScene extends Phaser.Scene {
   private buildMap(meta: Meta) {
     if (new URLSearchParams(location.search).get('bg') !== 'vector') { // thử nghiệm: dùng thẳng ảnh nền gốc (?bg=vector để về bản vẽ vector cũ)
       this.add.image(960, 540, 'photo').setDisplaySize(1920, 1080).setDepth(-100);
+      // màn dọc: phần trời kéo dài phía trên bản đồ (gradient liền mạch với mép trên ảnh) để không còn dải đen
+      const sky = this.add.graphics().setDepth(-101);
+      sky.fillGradientStyle(0x14308a, 0x14308a, 0x5796f7, 0x5796f7, 1).fillRect(-3000, -2600, 7920, 2600);
+      const blend = this.add.graphics().setDepth(-99);
+      blend.fillGradientStyle(0x5796f7, 0x5796f7, 0x5796f7, 0x5796f7, 1, 1, 0, 0).fillRect(0, 0, 1920, 110);
+      for (let i = 0; i < 14; i++) {
+        const cl = this.add.image(Math.random() * 1920, -60 - Math.random() * 1400, 'soft').setDisplaySize(380 + Math.random() * 420, 110 + Math.random() * 90).setAlpha(0.22 + Math.random() * 0.2).setDepth(-100);
+        this.clouds.push({ o: cl, base: cl.x, amp: 60 + Math.random() * 80, sp: 0.02 + Math.random() * 0.03 });
+      }
       this.buildZone();
+      // không khí tiên cảnh: linh quang trôi lên, cánh hoa đào rơi, sương mỏng trên vực
+      for (let i = 0; i < 70; i++) {
+        const sp = this.add.image(Math.random() * 1920, 350 + Math.random() * 720, 'soft').setBlendMode(Phaser.BlendModes.ADD).setDepth(4000).setScale(0.05 + Math.random() * 0.09).setTint(Math.random() < 0.5 ? 0xfff2b0 : 0xbdeaff);
+        this.motes.push({ s: sp, vy: 6 + Math.random() * 12, ph: Math.random() * 6.28 });
+      }
+      for (let i = 0; i < 36; i++) {
+        const s2 = this.add.image(Math.random() * 1920, 300 + Math.random() * 700, 'petal').setDepth(4950).setAlpha(0.85).setScale(0.45 + Math.random() * 0.5);
+        this.petals.push({ s: s2, vx: 8 + Math.random() * 14, vy: 16 + Math.random() * 18, ph: Math.random() * 6.28, area: { x: 0, y: 300, w: 1920, h: 700 } });
+      }
+      for (const [mx, my, mr] of [[380, 900, 300], [1100, 1040, 360], [1750, 960, 300], [160, 1000, 240]] as const) {
+        const m = this.add.image(mx, my, 'soft').setDisplaySize(mr * 2.4, mr * 0.9).setAlpha(0.3).setBlendMode(Phaser.BlendModes.ADD).setDepth(4900);
+        this.mists.push({ s: m, bx: mx, ph: Math.random() * 6.28 });
+      }
       return;
     }
     const add = (n: string, depth: number) => this.add.image(960, 540, 'L' + n).setDepth(depth);
@@ -166,7 +196,7 @@ export class WorldScene extends Phaser.Scene {
   private fitCamera() {
     const W = this.scale.width, H = this.scale.height, cam = this.cameras.main;
     this.portrait = W < H;
-    this.baseZoom = this.portrait ? H / WORLD.height : Math.min(W / WORLD.width, H / WORLD.height);
+    this.baseZoom = Math.min(W / WORLD.width, H / WORLD.height); // toàn cảnh luôn ôm cả bản đồ, kể cả màn dọc
     this.camZoom = this.baseZoom;
     cam.setZoom(this.baseZoom);
     cam.setBackgroundColor('#05070d');
@@ -219,15 +249,15 @@ export class WorldScene extends Phaser.Scene {
   private frame(): { cx: number; cy: number; w: number; h: number } {
     const b = this.sim.boss;
     if (b && !this.focusZone && this.camMode !== 'me') {
-      let x0 = b.pos.x - 175, x1 = b.pos.x + 175, y0 = b.pos.y - 275, y1 = b.pos.y + 60;
-      for (const e of this.sim.entities.values()) if (e.mode === 'boss') { x0 = Math.min(x0, e.pos.x - 55); x1 = Math.max(x1, e.pos.x + 55); y0 = Math.min(y0, e.pos.y - 125); y1 = Math.max(y1, e.pos.y + 25); }
+      let x0 = b.pos.x - 130, x1 = b.pos.x + 130, y0 = b.pos.y - 200, y1 = b.pos.y + 45;
+      for (const e of this.sim.entities.values()) if (e.mode === 'boss') { x0 = Math.min(x0, e.pos.x - 40); x1 = Math.max(x1, e.pos.x + 40); y0 = Math.min(y0, e.pos.y - 80); y1 = Math.max(y1, e.pos.y + 20); }
       return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 };
     }
     if (this.focusZone) return { cx: ZONE.cx, cy: ZONE.cy - 20, w: ZONE.rx * 2 + 120, h: ZONE.ry * 2 + 220 };
     const e = this.focusId ? this.sim.entities.get(this.focusId) : undefined;
     if (!e) return { cx: this.focusX, cy: WORLD.height / 2, w: 900, h: 560 };
     const f = e.mode === 'fight' && e.foe ? e.foe.pos : e.pos;
-    const x0 = Math.min(e.pos.x, f.x) - 230, x1 = Math.max(e.pos.x, f.x) + 230, y0 = Math.min(e.pos.y, f.y) - 190, y1 = Math.max(e.pos.y, f.y) + 70;
+    const x0 = Math.min(e.pos.x, f.x) - 170, x1 = Math.max(e.pos.x, f.x) + 170, y0 = Math.min(e.pos.y, f.y) - 120, y1 = Math.max(e.pos.y, f.y) + 50;
     return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 };
   }
 
@@ -255,11 +285,10 @@ export class WorldScene extends Phaser.Scene {
     const W = this.scale.width, H = this.scale.height;
     const wide = this.shot === 'wide';
     const fr = wide ? null : this.frame();
-    const maxK = this.portrait ? 2.0 : 2.3;
+    const maxK = this.portrait ? 3.6 : 2.3;
     // mục tiêu chính phải nằm gọn trong khung hình: zoom vừa đủ ôm hết khung, không bao giờ phóng quá tay
     const zt = wide ? this.baseZoom : Math.min(this.baseZoom * maxK, Math.max(this.baseZoom, Math.min(W / (fr!.w * 1.12), H / (fr!.h * 1.18))));
-    let tp = wide ? { x: this.portrait ? this.focusX : WORLD.width / 2, y: WORLD.height / 2 } : { x: fr!.cx, y: fr!.cy + 24 };
-    if (!wide && this.portrait && this.sim.boss && this.camMode !== 'me') tp.x = this.sim.boss.pos.x; // màn dọc không ôm hết vòng người: ít nhất Boss phải nằm giữa khung
+    let tp = wide ? { x: WORLD.width / 2, y: WORLD.height / 2 } : { x: fr!.cx, y: fr!.cy + 24 };
     this.camZoom += (zt - this.camZoom) * Math.min(1, dt * 0.7);
     const halfW = W / this.camZoom / 2, halfH = H / this.camZoom / 2;
     const clamp = (v: number, h: number, size: number) => (h * 2 >= size ? size / 2 : Math.min(size - h, Math.max(h, v)));
@@ -284,6 +313,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   say(text: string, color = '#ffd87a') { this.events.emit('say', text, color); }
+  news(text: string, color = '#ffe9a8') { this.events.emit('news', text, color); }
 
   // ---------- Bot giả lập (Local Simulation Adapter, D-007) ----------
   private spawnBot() {
@@ -357,8 +387,12 @@ export class WorldScene extends Phaser.Scene {
     const name = this.add.text(0, -CHAR_H - 14, e.char.name, { fontFamily: FONT, fontSize: '15px', color: '#ffffff', stroke: '#0a0f1c', strokeThickness: 4 }).setOrigin(0.5, 1).setAlpha(0.85);
     const realm = this.add.text(0, -CHAR_H, '', { fontFamily: FONT, fontSize: '13px', color: '#ffe9a8', stroke: '#0a0f1c', strokeThickness: 3 }).setOrigin(0.5, 1);
     const hp = this.add.graphics();
-    const c = this.add.container(e.pos.x, e.pos.y, [shadow, aura, rig, ...sparks, hp, name, realm]);
-    return { c, rig, body, armF, armB, shadow, aura, name, realm, hp, gearB, gearF, sparks, gearRealm: -1, seed: Math.random() * 6.28, cast: null, sitFx: 0 };
+    // tiên khí: vòng khí dưới chân + đốm linh quang bay lên quanh người
+    const ring = this.add.image(0, 0, 'ring').setBlendMode(Phaser.BlendModes.ADD).setScale(0.5, 0.18);
+    const motes: Phaser.GameObjects.Image[] = [];
+    for (let i = 0; i < 5; i++) motes.push(this.add.image(0, 0, 'soft').setBlendMode(Phaser.BlendModes.ADD).setScale(0.09).setVisible(false));
+    const c = this.add.container(e.pos.x, e.pos.y, [shadow, ring, aura, rig, ...sparks, ...motes, hp, name, realm]);
+    return { c, rig, body, armF, armB, shadow, aura, name, realm, hp, gearB, gearF, sparks, gearRealm: -1, seed: Math.random() * 6.28, cast: null, sitFx: 0, ring, motes };
   }
 
   private isSeated(e: Entity) {
@@ -381,8 +415,22 @@ export class WorldScene extends Phaser.Scene {
       if (i < nSp) { const a = t * (1.2 + p.realm * 0.12) + (i / nSp) * 6.283; sp.setPosition(Math.cos(a) * 36, -48 + Math.sin(a) * 14).setTint(AURA[p.realm]!).setDepth(Math.sin(a) > 0 ? 1 : -1); }
     }
     v.c.setPosition(e.pos.x, e.pos.y);
-    v.c.setDepth(e.pos.y).setScale(sizeMul(p));
+    const kk = sizeMul(p) * this.persp(e.pos.y);
+    v.c.setDepth(e.pos.y).setScale(kk);
     v.rig.setScale(e.facing < 0 ? -1 : 1, 1);
+    // tiên phong đạo cốt: cảnh giới cao thì đứng lơ lửng trên mặt đất, có vòng khí và linh quang vây quanh
+    const hover = !seated && p.realm >= 4 ? 3 + (p.realm - 4) * 2.2 + Math.sin(t * 1.8 + v.seed) * 2 : 0;
+    v.rig.setY(-hover);
+    v.ring.setTint(seated ? 0x9fe8ff : AURA[p.realm]!).setAlpha((0.25 + 0.04 * p.realm) * (0.8 + 0.2 * Math.sin(t * 2 + v.seed))).setScale(0.42 + p.realm * 0.03, 0.15 + p.realm * 0.01);
+    const nm = 2 + Math.floor(p.realm / 3) + (seated ? 1 : 0);
+    for (let i = 0; i < 5; i++) {
+      const m = v.motes[i]!;
+      m.setVisible(i < nm && this.liveFx < 140);
+      if (i < nm) {
+        const k = (t * 0.45 + i / nm + v.seed) % 1; // 0→1: bay từ chân lên quá đầu rồi tan
+        m.setPosition(Math.sin(k * 7 + i * 2 + v.seed) * (16 + p.realm), -6 - k * (CHAR_H + 16)).setAlpha(Math.sin(k * Math.PI) * 0.85).setTint(i % 2 ? 0xffffff : AURA[p.realm]!);
+      }
+    }
     // thân: ngồi thì thấp xuống và thở; đi thì nhún
     v.body.setY(seated ? -2 + bob : -bob).setScale(1, seated ? 0.8 : 1);
     v.body.setAngle(moving ? Math.sin(phase) * 3 : e.mode === 'fight' ? Math.sin(t * 14 + v.seed) * 5 : 0);
@@ -413,7 +461,8 @@ export class WorldScene extends Phaser.Scene {
     if (e.char.id === this.meId) { v.name.setVisible(true); v.realm.setVisible(true); }
     if (star && v.realm.text !== lbl) v.realm.setText(lbl);
     if (v.name.text !== e.char.name) v.name.setText(e.char.name);
-    const ls = Math.min(1, 1.2 / Math.max(1, this.camZoom / this.baseZoom)); // cận cảnh: chữ không phình to
+    const target = Math.max(0.6, Math.min(2.4, (11 * Math.min(window.devicePixelRatio || 1, 2) / 15) / this.camZoom)); // chữ luôn đọc được dù camera xa hay gần
+    const ls = target / kk;
     v.name.setScale(ls); v.realm.setScale(ls);
     v.hp.clear();
     const hurt = e.char.hp < m;
@@ -478,7 +527,7 @@ export class WorldScene extends Phaser.Scene {
   private raiseArm(id: string, a: { x: number; y: number }, to: { x: number; y: number }, realm: number, crit: boolean, _h: number) {
     const v = this.views.get(id), e = this.sim.entities.get(id);
     if (!v || !e) { this.castSkill(a, to, realm, crit); return; }
-    const sc = sizeMul(posOf(e.char.tuvi));
+    const sc = this.kOf(e);
     const face = to.x >= a.x ? 1 : -1;
     e.facing = face;
     const dx = Math.abs(to.x - a.x), dy = (to.y - 55) - (a.y + SHOULDER.y * sc);
@@ -501,7 +550,7 @@ export class WorldScene extends Phaser.Scene {
     this.tweens.add({ targets: orb, x: p.x, y: p.y - 50, duration: 280, ease: 'Quad.In', onComplete: () => {
       orb.destroy(); this.liveFx--;
       this.impact(p.x, p.y - 50, 5, 0xff3355);
-      this.floatText(p.x, p.y - CHAR_H - 10, `−${dmg}`, '#ff4d5e', 26);
+      this.floatText(p.x, this.topY(p) - 10, `−${dmg}`, '#ff4d5e', 26);
       const v = this.views.get(id);
       if (v) { v.body.setTint(0xff6a6a); this.time.delayedCall(260, () => v.body.clearTint()); }
     } });
@@ -530,11 +579,12 @@ export class WorldScene extends Phaser.Scene {
       const a = at(f.from), p = at(f.to); if (!p) return;
       if (a) this.raiseArm(f.from, a, p, f.realm, f.crit, 55);
       this.time.delayedCall(260, () => {
-        this.floatText(p.x + (Math.random() - 0.5) * 24, p.y - CHAR_H - 20, `−${f.dmg}`, f.crit ? '#ff3b4e' : '#ff6b7a', f.crit ? 32 : 22);
-        if (f.crit) this.floatText(p.x, p.y - CHAR_H - 56, 'CHÍ MẠNG', '#ff7a5c', 18);
+        this.floatText(p.x + (Math.random() - 0.5) * 24, this.topY(p) - 20, `−${f.dmg}`, f.crit ? '#ff3b4e' : '#ff6b7a', f.crit ? 32 : 22);
+        if (f.crit) this.floatText(p.x, this.topY(p) - 56, 'CHÍ MẠNG', '#ff7a5c', 18);
       });
     } else if (f.t === 'teleport') {
       this.teleportFx(f.from, f.to, f.id);
+      if (!f.from && this.started) { const n = this.sim.entities.get(f.id); if (n) this.news(`👋 ${n.char.name} vừa gia nhập Tu Tiên Giới. Chào mừng tân tu sĩ!`, '#9fe8ff'); }
     } else if (f.t === 'breakthrough') {
       const p = at(f.id); if (!p) return;
       const major = f.kind === 'realm';
@@ -544,13 +594,19 @@ export class WorldScene extends Phaser.Scene {
       if (major) {
         const beam = this.add.rectangle(p.x, p.y - 200, 40, 420, col, 0.6).setBlendMode(Phaser.BlendModes.ADD).setDepth(7999);
         this.tweens.add({ targets: beam, scaleX: 0.1, alpha: 0, duration: 1000, onComplete: () => beam.destroy() });
-        this.floatText(p.x, p.y - CHAR_H - 50, 'Đột phá!', '#ffe08a', 28);
+        this.floatText(p.x, this.topY(p) - 50, 'Đột phá!', '#ffe08a', 28);
+        const bn = this.sim.entities.get(f.id); if (bn && this.started) this.news(`🌟 ${bn.char.name} đột phá lên ${REALMS[Math.min(9, f.realm)]!.name}!`, '#ffe08a');
       }
     } else if (f.t === 'duelEnd') {
       const w = at(f.winner), l = at(f.loser);
-      if (w) this.floatText(w.x, w.y - CHAR_H - 40, `+${f.gain} Tu Vi`, '#5ee08a', 22);
-      if (l && f.loss) this.floatText(l.x, l.y - CHAR_H - 40, `−${f.loss} Tu Vi`, '#c58bff', 20);
-    } else if (f.t === 'bossSpawn') { this.say(`${f.name} giáng thế!`, '#ff9fb2'); }
+      if (w) this.floatText(w.x, this.topY(w) - 40, `+${f.gain} Tu Vi`, '#5ee08a', 22);
+      if (l && f.loss) this.floatText(l.x, this.topY(l) - 40, `−${f.loss} Tu Vi`, '#c58bff', 20);
+      const we = this.sim.entities.get(f.winner), le = this.sim.entities.get(f.loser);
+      if (we && le) {
+        this.news(`⚔ ${we.char.name} đã thắng ${le.char.name} trong trận đấu pháp (+${f.gain} Tu Vi)`, '#ffffff');
+        if ([3, 5, 10, 20, 50].includes(we.char.pvpWins)) this.news(`🔥 ${we.char.name} đã thắng ${we.char.pvpWins} trận đấu pháp!`, '#ffb36b');
+      }
+    } else if (f.t === 'bossSpawn') { this.say(`${f.name} giáng thế!`, '#ff9fb2'); this.news(`⚠ ${f.name} · ${REALMS[f.type]!.name} giáng thế! Cùng nhau hạ Boss!`, '#ff9fb2'); }
     else if (f.t === 'bossHit') {
       const b = this.sim.boss, a = at(f.from); if (!b) return;
       if (a) this.raiseArm(f.from, a, { x: b.pos.x + (Math.random() - 0.5) * 120, y: b.pos.y + 20 }, f.realm, f.crit, 55);
@@ -559,12 +615,18 @@ export class WorldScene extends Phaser.Scene {
       const p = at(f.to); if (p) this.bossStrike(f.to, p, f.dmg);
     } else if (f.t === 'bossEnd') {
       this.say(f.killed ? `Hạ ${f.name}! Chia thưởng Tu Vi` : `${f.name} biến mất`, f.killed ? '#ffd87a' : '#b8c4d6');
+      if (f.killed) {
+        this.news(`🏆 Tu Tiên Giới đã hạ ${f.name}! Tu Vi được chia theo công sức.`, '#ffd87a');
+        const te = f.top ? this.sim.entities.get(f.top) : undefined;
+        if (te) this.news(`💥 ${te.char.name} gây sát thương cao nhất lên Boss: ${f.topDmg}`, '#ffb36b');
+      } else this.news(`${f.name} đã biến mất. Lần sau hãy cùng nhau mạnh hơn!`, '#b8c4d6');
       
     }
   }
 
   private floatText(x: number, y: number, s: string, color: string, size: number) {
-    const t = this.add.text(x, y, s, { fontFamily: FONT, fontSize: size + 'px', color, stroke: '#0a0f1c', strokeThickness: 5, fontStyle: 'bold' }).setOrigin(0.5).setDepth(9200);
+    const fz = Math.max(1, Math.min(2.4, 0.85 / this.camZoom)); // camera xa thì số nổi phải to hơn mới đọc được
+    const t = this.add.text(x, y, s, { fontFamily: FONT, fontSize: Math.round(size * fz) + 'px', color, stroke: '#0a0f1c', strokeThickness: 5, fontStyle: 'bold' }).setOrigin(0.5).setDepth(9200);
     this.tweens.add({ targets: t, y: y - 50, alpha: 0, duration: 1000, ease: 'Cubic.Out', onComplete: () => t.destroy() });
   }
 
@@ -574,7 +636,7 @@ export class WorldScene extends Phaser.Scene {
     if (!this.bossSprite) this.bossSprite = this.add.image(b.pos.x, b.pos.y - 30, 'boss').setOrigin(0.5, 0.9).setDepth(b.pos.y);
     const t = this.time.now / 1000;
     this.bossPulse = Math.max(0, this.bossPulse - 0.06);
-    this.bossSprite.setScale(0.85 + Math.sin(t * 2) * 0.02 + this.bossPulse * 0.1, 0.85 + Math.cos(t * 2) * 0.03 - this.bossPulse * 0.05).setTint(b.hp / b.maxHp < 0.3 ? 0xff8888 : 0xffffff);
+    this.bossSprite.setScale(0.6 + Math.sin(t * 2) * 0.015 + this.bossPulse * 0.07, 0.6 + Math.cos(t * 2) * 0.02 - this.bossPulse * 0.035).setTint(b.hp / b.maxHp < 0.3 ? 0xff8888 : 0xffffff);
   }
 
   private animateWorld(t: number, dt: number) {
@@ -586,6 +648,11 @@ export class WorldScene extends Phaser.Scene {
       const k = (t * 0.25 + r.ph) % 1;
       r.s.setScale(0.4 + k * 1.2).setAlpha(0.6 * (1 - k));
     }
+    for (const m of this.motes) {
+      m.s.y -= m.vy * dt; m.s.x += Math.sin(t * 0.7 + m.ph) * 8 * dt;
+      m.s.setAlpha(0.25 + 0.4 * Math.abs(Math.sin(t * 0.9 + m.ph)));
+      if (m.s.y < 330) { m.s.y = 1080; m.s.x = Math.random() * 1920; }
+    }
     for (const p of this.petals) {
       p.s.x += (p.vx + Math.sin(t * 1.5 + p.ph) * 16) * dt;
       p.s.y += p.vy * dt;
@@ -596,7 +663,9 @@ export class WorldScene extends Phaser.Scene {
 
   private updateBoard() {
     const top = leaderboard(this.sim.online(), 10);
+    const prev = this.topIds;
     this.topIds = new Set(top.map((r) => r.id));
+    if (this.started && prev.size) for (const r of top) if (!prev.has(r.id)) this.news(`📈 ${r.name} vừa lọt vào Top 10 Tu Tiên!`, '#ffe08a');
     const lines = ['TOP 10 TU TIÊN'];
     top.forEach((r, i) => lines.push(`${i + 1}. ${r.name}  ·  ${realmLabel(r.tuvi)}`));
     this.boardRows = lines;

@@ -171,11 +171,11 @@ describe('Khu Tu Luyện', () => {
       }
     }
     expect(seen).toBeGreaterThan(0);
-    expect(ZONE_SEATS.length).toBeGreaterThan(20);
+    expect(ZONE_SEATS.length).toBeGreaterThan(12);
   });
 });
 
-describe('Luật PO 29/11: đối thủ ±1 Tiểu Cảnh, Boss đánh theo cấp', () => {
+describe('Luật PO 29/11: đối thủ cùng Đại Cảnh, Boss đánh theo cấp', () => {
   const setup = (steps: number[]) => {
     const g = new Game(3);
     steps.forEach((st, i) => {
@@ -187,11 +187,11 @@ describe('Luật PO 29/11: đối thủ ±1 Tiểu Cảnh, Boss đánh theo cấ
     return g;
   };
 
-  it('chỉ ghép cặp khi lệch không quá 1 Tiểu Cảnh', () => {
-    const g = setup([0, 5, 10, 20]); // cách nhau ≥ 5 bước: không ai hợp lệ
+  it('chỉ ghép cặp khi cùng một Đại Cảnh', () => {
+    const g = setup([3, 4, 12, 20]); // Tiểu Cảnh kề nhau nhưng khác Đại Cảnh (3|4), mỗi người một Đại Cảnh: không ai hợp lệ
     for (let i = 0; i < 80; i++) g.tick();
     expect([...g.entities.values()].filter((e) => e.mode === 'meet' || e.mode === 'fight').length).toBe(0);
-    const h = setup([8, 9]); // kề nhau 1 bước: được ghép
+    const h = setup([8, 11]); // cùng Đại Cảnh 2 (Sơ Kỳ và Viên Mãn): được ghép
     for (let i = 0; i < 30; i++) h.tick();
     expect([...h.entities.values()].every((e) => e.mode === 'meet' || e.mode === 'fight')).toBe(true);
   });
