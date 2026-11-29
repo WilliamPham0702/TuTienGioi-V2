@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Game, inZone, isWalkable, maxHp, posOf, ZONE_SEATS } from '../src';
+import { Game, inZone, isWalkable, maxHp, posOf, subStart, ZONE_SEATS } from '../src';
 
 const fill = (g: Game, n: number) => { for (let i = 0; i < n; i++) g.handle({ id: 'j' + i, type: 'join', userId: 'u' + i, name: 'U' + i }); };
 const run = (g: Game, sec: number) => { for (let t = 0; t < sec * 10; t++) g.tick(0.1); };
@@ -155,5 +155,44 @@ describe('Khu Tu Luyện', () => {
     }
     expect(seen).toBeGreaterThan(0);
     expect(ZONE_SEATS.length).toBeGreaterThan(20);
+  });
+});
+
+describe('Luật PO 29/11: đối thủ ±1 Tiểu Cảnh, Boss đánh theo cấp', () => {
+  const setup = (steps: number[]) => {
+    const g = new Game(3);
+    steps.forEach((st, i) => {
+      g.handle({ id: 'j' + i, type: 'join', userId: 'u' + i, name: 'u' + i });
+      const e = g.entities.get('u' + i)!;
+      e.char.tuvi = subStart(Math.floor(st / 4), st % 4) + 2; e.char.hp = maxHp(posOf(e.char.tuvi));
+      e.sitT = 0; e.mode = 'wander'; e.seat = -1; e.cool = 0; e.pos = { x: 900 + (i % 5) * 40, y: 500 + Math.floor(i / 5) * 40 }; e.target = { ...e.pos };
+    });
+    return g;
+  };
+
+  it('chỉ ghép cặp khi lệch không quá 1 Tiểu Cảnh', () => {
+    const g = setup([0, 5, 10, 20]); // cách nhau ≥ 5 bước: không ai hợp lệ
+    for (let i = 0; i < 80; i++) g.tick();
+    expect([...g.entities.values()].filter((e) => e.mode === 'meet' || e.mode === 'fight').length).toBe(0);
+    const h = setup([8, 9]); // kề nhau 1 bước: được ghép
+    for (let i = 0; i < 30; i++) h.tick();
+    expect([...h.entities.values()].every((e) => e.mode === 'meet' || e.mode === 'fight')).toBe(true);
+  });
+
+  it('Boss thấp đánh 1 người (người gây sát thương cao nhất), Boss cao đánh nhiều người', () => {
+    for (const [type, want] of [[0, 1], [4, 7], [9, 15]] as const) {
+      const g = setup(Array.from({ length: 20 }, () => type * 4));
+      (g as unknown as { nextBossAt: number }).nextBossAt = 0;
+      g.tick();
+      const b = g.boss!;
+      expect(b.type).toBe(type);
+      let top = '';
+      [...g.entities.values()].forEach((e, i) => { e.mode = 'boss'; b.damage.set(e.char.id, i === 7 ? 999 : i); if (i === 7) top = e.char.id; });
+      b.hitTimer = 0; b.elapsed = 0;
+      g.drainFx(); g.tick();
+      const hurt = g.drainFx().filter((f) => f.t === 'bossHurt') as { to: string }[];
+      expect(hurt.length).toBe(Math.min(want, 20));
+      expect(hurt.some((f) => f.to === top)).toBe(true);
+    }
   });
 });

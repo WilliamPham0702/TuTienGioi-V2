@@ -289,18 +289,16 @@ export class Game {
 
   // ---------- PvP ----------
   /** Chỉ ghép khi HP đầy; chọn ngẫu nhiên một đối thủ hợp lệ trong tầm tìm (GDD 6.1). */
+  /** Chọn đối thủ: chỉ người HP đầy, đang đi dạo, lệch không quá 1 Tiểu Cảnh (|chênh step| ≤ 1); chọn ngẫu nhiên trong số đó, không giới hạn khoảng cách. */
   private pairUp() {
     const idle = [...this.entities.values()].filter((e) => e.mode === 'wander' && e.cool <= 0 && this.full(e));
-    const cell = DUEL.searchRadius;
-    const grid = new Map<number, Entity[]>();
-    for (const e of idle) { const k = keyOf(e.pos.x, e.pos.y, cell); (grid.get(k) ?? grid.set(k, []).get(k)!).push(e); }
+    const byStep = new Map<number, Entity[]>();
+    for (const e of idle) { const k = posOf(e.char.tuvi).step; (byStep.get(k) ?? byStep.set(k, []).get(k)!).push(e); }
     for (const e of idle) {
       if (e.mode !== 'wander') continue;
-      const cx = Math.floor(e.pos.x / cell), cy = Math.floor(e.pos.y / cell);
+      const st = posOf(e.char.tuvi).step;
       const cands: Entity[] = [];
-      for (let ox = -1; ox <= 1; ox++) for (let oy = -1; oy <= 1; oy++) for (const o of grid.get((cx + ox) * 4096 + (cy + oy)) ?? []) {
-        if (o !== e && o.mode === 'wander' && (o.pos.x - e.pos.x) ** 2 + (o.pos.y - e.pos.y) ** 2 < cell * cell) cands.push(o);
-      }
+      for (let d = -DUEL.stepRange; d <= DUEL.stepRange; d++) for (const o of byStep.get(st + d) ?? []) if (o !== e && o.mode === 'wander') cands.push(o);
       if (cands.length) { const o = cands[Math.floor(this.rng() * cands.length)]!; e.mode = o.mode = 'meet'; e.foe = o; o.foe = e; }
     }
   }
@@ -399,10 +397,10 @@ export class Game {
     b.hitTimer -= dt;
     if (b.hitTimer <= 0 && members.length) { // Boss đánh trả; người đang hồi (HP = 0) không bị đánh
       b.hitTimer += BOSS.hitInterval;
-      const nTargets = Math.max(BOSS.hitTargets, Math.ceil(members.length * 0.12));
-      for (let i = 0; i < Math.min(nTargets, members.length); i++) {
-        const t = members[Math.floor(this.rng() * members.length)]!;
-        if (t.char.hp <= 0 || t.mode !== 'boss') continue;
+      // Boss càng cao cấp càng đánh nhiều người cùng lúc (Boss thấp: 1 người); luôn đánh người gây sát thương cao nhất trước
+      const n = 1 + Math.round(b.type * BOSS.aoePerRealm);
+      const alive = members.filter((t) => t.char.hp > 0).sort((x, y) => (b.damage.get(y.char.id) ?? 0) - (b.damage.get(x.char.id) ?? 0));
+      for (const t of alive.slice(0, n)) {
         const dmg = Math.round(maxHp(posOf(t.char.tuvi)) * BOSS.hitFrac);
         t.char.hp -= dmg;
         this.fx.push({ t: 'bossHurt', to: t.char.id, dmg });
