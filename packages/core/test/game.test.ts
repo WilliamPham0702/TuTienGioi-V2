@@ -67,3 +67,53 @@ describe('Game mô phỏng', () => {
     expect(hpOk).toBe(true);
   });
 });
+
+import { castSeconds, COMBAT } from '../src';
+
+describe('Khớp GDD', () => {
+  it('công thức thời gian tung của PO: 5 - (1 + tim×1%), có chặn dưới', () => {
+    expect(castSeconds(0)).toBeCloseTo(4, 10);
+    expect(castSeconds(100)).toBeCloseTo(3, 10);
+    expect(castSeconds(1_000_000)).toBe(COMBAT.castMin);
+    expect(castSeconds(0)).toBeGreaterThan(castSeconds(50));
+  });
+  it('PvP chỉ bắt đầu khi HP đầy; người thua HP = 0 về điểm xuất phát hồi đủ rồi mới đánh tiếp', () => {
+    const g = new Game(11, false);
+    fill(g, 30);
+    let sawRecover = false;
+    for (let i = 0; i < 6000; i++) {
+      g.tick(0.1);
+      for (const e of g.entities.values()) {
+        if (e.mode === 'meet' || e.mode === 'fight') expect(e.char.hp).toBeGreaterThan(0);
+        if (e.mode === 'recover') { sawRecover = true; expect(e.char.hp).toBeLessThanOrEqual(maxHp(posOf(e.char.tuvi)) + 1e-6); }
+      }
+    }
+    expect(sawRecover).toBe(true);
+    expect(g.duelsFinished).toBeGreaterThan(5);
+  });
+  it('Boss: máu = tổng HP hiện tại lúc xuất hiện, người vào sau không tăng máu', () => {
+    const g = new Game(12);
+    fill(g, 20);
+    const sum = [...g.entities.values()].reduce((s, e) => s + e.char.hp, 0);
+    (g as unknown as { nextBossAt: number }).nextBossAt = 0;
+    g.tick(0.1);
+    expect(g.boss).not.toBeNull();
+    expect(g.boss!.maxHp).toBe(Math.round(sum));
+    g.handle({ id: 'late', type: 'join', userId: 'late', name: 'Late' });
+    run(g, 5);
+    expect(g.boss ? g.boss.maxHp : Math.round(sum)).toBe(Math.round(sum));
+  });
+  it('Boss: người HP = 0 không bị Boss đánh và không đánh được', () => {
+    const g = new Game(13);
+    fill(g, 20);
+    (g as unknown as { nextBossAt: number }).nextBossAt = 0;
+    for (let i = 0; i < 4000 && !g.bossesKilled; i++) {
+      g.tick(0.1);
+      for (const f of g.drainFx()) {
+        if (f.t === 'bossHurt') expect(g.entities.get(f.to)).toBeDefined();
+      }
+      for (const e of g.entities.values()) if (e.mode === 'recover' && g.boss) expect(g.boss.ring.has(e.char.id)).toBe(false);
+    }
+    expect(g.bossesKilled).toBe(1);
+  });
+});

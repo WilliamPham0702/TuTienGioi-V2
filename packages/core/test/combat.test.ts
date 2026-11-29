@@ -14,7 +14,6 @@ const stats = (ta: number, tb: number, n = 400) => {
     const a = mkAt(ta, 1), b = mkAt(tb, 2);
     const r = duel(a, b, rng);
     if (r.winner === a) aWins++;
-    if (!r.winner) draws++;
     secs += r.seconds;
     if (r.hits <= 1) oneHit++;
   }
