@@ -9,6 +9,6 @@ Game tu tiên tương tác TikTok LIVE. Repository này là **repository phát t
 - [Decision Log](00_PROJECT/DECISION_LOG.md)
 - [Project Plan](PLAN.md)
 
-**Art direction:** Anime 3D characters + realistic cultivation world + cinematic effects.
+**Art direction:** Game 2.5D; nhân vật chibi/Anime 2.5D trong thế giới tu tiên nhiều lớp có chiều sâu; hiệu ứng điện ảnh. Không chuyển sang game 3D toàn phần.
 
 Các quyết định thiết kế đã duyệt trong GDD v2.0 được ưu tiên hơn PLAN lịch sử nếu có xung đột. Xem [GDD Conflict Report](00_PROJECT/GDD_CONFLICT_REPORT_2026-11-29.md).
