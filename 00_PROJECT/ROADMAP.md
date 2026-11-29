@@ -1,7 +1,7 @@
 # ROADMAP
 
 Claude sở hữu và cập nhật file này sau mỗi việc. Trạng thái: [x] xong, [~] đang làm, [ ] chưa, [?] chờ PO.
-Cập nhật lần cuối: 2026-11-29 (tối), sau PR #45.
+Cập nhật lần cuối: 2026-11-29 (tối), sau PR bật tay sự kiện.
 
 ## Đã làm
 - [x] Chốt luật chơi (GDD 2.5, Decision Log đến D-045)
@@ -13,21 +13,22 @@ Cập nhật lần cuối: 2026-11-29 (tối), sau PR #45.
 - [x] Sự kiện Ma Vực Sâm Lấn: nửa số người hóa ma, hai bên đánh nhau, Tiên Đế Giáng Lâm, thưởng Tu Vi bằng sát thương (không trần)
 - [x] Giao diện gọn: Top 10 chạy chữ trên cùng, tên đậm, cảnh giới nghiêng theo màu, hào quang Top 1, thanh máu dưới chân, kết quả đấu pháp nổi trên đầu, chat tối đa 3 dòng
 - [x] 10 kỹ năng theo Đại Cảnh, hiệu ứng kế thừa, chí mạng, tim và bình luận bay
+- [x] Bật tay sự kiện để xem thử: `?dev=1` hiện 2 nút nhỏ (Boss, Ma Vực) góc dưới phải; `?event=boss` hoặc `?event=invasion` tự bật sau 2 giây; `Game.startBoss()` trong core có test
 
 ## Đang làm dở
 (trống. Agent ghi vào đây khi dừng giữa chừng: nhánh, làm tới đâu, bước kế tiếp)
 
 ## Việc tiếp theo (gợi ý, thứ tự ưu tiên)
-1. [ ] Nút/đường dẫn bật tay sự kiện (Boss, Ma Vực Sâm Lấn) để PO xem thử nhanh
-2. [ ] Màn dọc điện thoại: chỉ thấy khoảng 1/4 bề ngang bản đồ, tìm cách để PO thấy hai bên đánh nhau và Boss đủ rõ
-3. [ ] Các sự kiện đề xuất trong GDD mục 20.2 (Thiên Kiếp, Mưa Linh Khí, Bí Cảnh, Trăng Máu, Lôi Đài, Tiên Nhân Ban Phúc): hỏi PO chọn cái nào trước
-4. [ ] Tin lọt Top 10 và mốc thắng liên tiếp hiện nay không có chỗ hiển thị (đã bỏ dòng chạy chữ): hỏi PO muốn nổi trên đầu như tin thắng không
-5. [ ] Âm thanh, nhạc, cinematic từng Đại Cảnh
-6. [ ] Đồ họa nhân vật/Boss đẹp hơn (hiện vẽ bằng code)
-7. [ ] Đo hiệu năng và tải (PC, iPad, điện thoại), cần PO thử trên máy thật
-8. [?] Kết nối TikTok LIVE thật: CHỜ PO cho phép (D-007). Hiện dữ liệu người chơi là bot mô phỏng
+1. [ ] Màn dọc điện thoại: chỉ thấy khoảng 1/4 bề ngang bản đồ, tìm cách để PO thấy hai bên đánh nhau và Boss đủ rõ
+2. [ ] Các sự kiện đề xuất trong GDD mục 20.2 (Thiên Kiếp, Mưa Linh Khí, Bí Cảnh, Trăng Máu, Lôi Đài, Tiên Nhân Ban Phúc): hỏi PO chọn cái nào trước
+3. [ ] Tin lọt Top 10 và mốc thắng liên tiếp hiện nay không có chỗ hiển thị (đã bỏ dòng chạy chữ): hỏi PO muốn nổi trên đầu như tin thắng không
+4. [ ] Âm thanh, nhạc, cinematic từng Đại Cảnh
+5. [ ] Đồ họa nhân vật/Boss đẹp hơn (hiện vẽ bằng code)
+6. [ ] Đo hiệu năng và tải (PC, iPad, điện thoại), cần PO thử trên máy thật
+7. [?] Kết nối TikTok LIVE thật: CHỜ PO cho phép (D-007). Hiện dữ liệu người chơi là bot mô phỏng
 
 ## Hạn chế đã biết
+- Khi Boss/Ma Vực xảy ra, số sát thương và chữ nổi chồng chéo rất nhiều trên màn dọc (thấy khi chụp thử ?speed=3), khó đọc; gộp vào việc màn dọc ở mục 1.
 - Bot demo là giả lập, không phải người chơi TikTok.
 - Chưa thử trên thiết bị thật; test tự động trong trình duyệt headless không đánh giá được độ mượt.
 - Tần suất PvP khá thấp vì chỉ ghép cùng Đại Cảnh (khoảng 15 trận/60 giây với 40 bot).

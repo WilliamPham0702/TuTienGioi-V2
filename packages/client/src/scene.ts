@@ -88,6 +88,16 @@ export class WorldScene extends Phaser.Scene {
     this.spotlight('williampham');
     (window as unknown as { __ttg: unknown }).__ttg = { sim: this.sim, scene: this };
     this.scale.on('resize', () => this.fitCamera());
+    // bật tay sự kiện để xem thử: ?event=boss hoặc ?event=invasion (chạy sau 2 giây), hoặc ?dev=1 để hiện 2 nút nhỏ ở góc
+    const ev = q.get('event');
+    if (ev) this.time.delayedCall(2000, () => this.triggerEvent(ev));
+  }
+
+  /** Bật tay sự kiện (thử nghiệm). Trả true nếu bật được. */
+  triggerEvent(kind: string): boolean {
+    if (kind === 'boss') return this.sim.startBoss();
+    if (kind === 'invasion') return this.sim.startInvasion();
+    return false;
   }
 
   // ---------- Bản đồ + hiệu ứng sống ----------

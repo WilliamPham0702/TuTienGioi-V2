@@ -482,6 +482,13 @@ export class Game {
   }
 
   // ---------- Boss ----------
+  /** Gọi Boss thủ công (khi thử nghiệm). Trả false nếu chưa có ai hoặc đang có Boss/sự kiện khác. */
+  startBoss(): boolean {
+    if (this.boss || this.invasion || this.entities.size === 0) return false;
+    this.spawnBoss();
+    return true;
+  }
+
   private spawnBoss() {
     const players = [...this.entities.values()];
     const eligible = players.filter((e) => e.char.hp > 0);

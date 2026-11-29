@@ -264,3 +264,14 @@ describe('Luật PO 29/11: đối thủ cùng Đại Cảnh, Boss đánh theo c�
     expect(Math.abs(mx - 600)).toBeLessThan(25);
   });
 });
+
+describe('Bật tay Boss', () => {
+  it('startBoss chỉ chạy khi có người và chưa có Boss/sự kiện', () => {
+    const g = new Game(5);
+    expect(g.startBoss()).toBe(false);
+    fill(g, 6);
+    expect(g.startBoss()).toBe(true);
+    expect(g.boss).not.toBeNull();
+    expect(g.startBoss()).toBe(false);
+  });
+});
