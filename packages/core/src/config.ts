@@ -101,6 +101,15 @@ export const INVASION = {
   loseMul: 0.5, // thua: 50% sát thương đã gây
 } as const;
 
+/** [PROPOSED, PO 29/11 cho làm không cần duyệt] Mưa Linh Khí (GDD 20.2): tim cả LIVE dồn đủ mốc thì một lúc Tu Vi từ tim nhân đôi. */
+export const LINH_KHI_RAIN = {
+  windowSeconds: 30, // đếm tổng tim trong cửa sổ này
+  threshold: 150, // đủ ngần này tim trong cửa sổ thì mưa
+  durationSeconds: 60,
+  mul: 2, // Tu Vi nhận từ tim ×2
+  cooldownSeconds: 120, // nghỉ sau khi mưa xong
+} as const;
+
 /** [PROPOSED] Thế giới và di chuyển. Hệ tọa độ 1920x1080 (khớp bản đồ). */
 export const WORLD = {
   width: 1920,

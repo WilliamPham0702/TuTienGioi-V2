@@ -115,6 +115,13 @@ class Sfx {
     this.hiss(0.6, 0.06, 600, 1.2, 'bandpass', 0.2);
   }
 
+  /** Mưa Linh Khí: chuông nhẹ đi lên. */
+  rain() {
+    if (!this.ctx || !this.master || this.muted || this.ctx.state !== 'running') return;
+    for (let i = 0; i < 5; i++) this.tone(880 * (1 + i * 0.25), 880 * (1 + i * 0.25), 0.6, 0.05, 'sine', i * 0.09);
+    this.hiss(1.5, 0.05, 3500, 0.8, 'highpass', 0.1);
+  }
+
   /** Boss/Ma Vực xuất hiện: tiếng trầm. */
   boss() {
     if (!this.ctx || !this.master || this.muted || this.ctx.state !== 'running') return;

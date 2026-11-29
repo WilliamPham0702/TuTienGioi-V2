@@ -368,3 +368,26 @@ describe('Độ kiếp xong mới lên Đại Cảnh (chỉ 2 Đại Cảnh cu�
     expect(e.pendingTuVi).toBeGreaterThan(0);
   });
 });
+
+describe('Mưa Linh Khí', () => {
+  it('đủ tim trong cửa sổ thì mưa; Tu Vi từ tim nhân đôi; hết giờ thì dừng và có nghỉ', () => {
+    const g = new Game(3); g.bossEnabled = false; g.invasionEnabled = false;
+    fill(g, 6);
+    const e = g.entities.get('u0')!;
+    const before = e.char.tuvi;
+    g.handle({ id: 'h0', type: 'hearts', userId: 'u0', count: 10 });
+    const normal = e.char.tuvi - before;
+    expect(g.raining).toBe(false);
+    for (let i = 1; i <= 15; i++) g.handle({ id: 'hh' + i, type: 'hearts', userId: 'u' + (i % 6), count: 10 });
+    expect(g.raining).toBe(true);
+    expect(g.fx.some((f) => f.t === 'rainStart')).toBe(true);
+    const b2 = e.char.tuvi;
+    g.handle({ id: 'h1', type: 'hearts', userId: 'u0', count: 10 });
+    expect(e.char.tuvi - b2).toBeGreaterThanOrEqual(normal * 2 - 1);
+    run(g, 61);
+    expect(g.raining).toBe(false);
+    expect(g.fx.some((f) => f.t === 'rainEnd')).toBe(true);
+    for (let i = 20; i < 40; i++) g.handle({ id: 'hx' + i, type: 'hearts', userId: 'u1', count: 10 });
+    expect(g.raining).toBe(false); // đang nghỉ
+  });
+});

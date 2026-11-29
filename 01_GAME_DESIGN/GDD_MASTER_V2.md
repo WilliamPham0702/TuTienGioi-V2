@@ -698,7 +698,7 @@ Diễn biến:
 
 ### 20.2 Các sự kiện đề xuất khác (**PROPOSED**, mỗi sự kiện cần PO duyệt trước khi làm)
 - **Thiên Kiếp:** khi ai đó đột phá Đại Cảnh có thể gặp thiên lôi; cả LIVE thả tim để giúp người đó vượt kiếp (tim cộng dồn hóa giải sấm sét). Vượt kiếp thành công được thưởng thêm và có thông báo lớn.
-- **Mưa Linh Khí:** khi tổng tim của LIVE đạt mốc, 60 giây Tu Vi nhận từ tim tăng gấp đôi; người xem thấy mình đóng góp cho cả cộng đồng.
+- **Mưa Linh Khí (ĐÃ LÀM, D-050, mốc TUNABLE):** khi tổng tim của LIVE đạt mốc (150 tim trong 30 giây), 60 giây Tu Vi nhận từ tim tăng gấp đôi, nghỉ 120 giây rồi mới mưa lại; người xem thấy mình đóng góp cho cả cộng đồng.
 - **Bí Cảnh Mở Cửa:** một cổng sáng xuất hiện, người đến chạm trước nhận thưởng nhỏ; thưởng lớn hơn nếu đi theo nhóm.
 - **Dị Tượng Trời Đất (Trăng Máu):** Boss trong lúc này mạnh gấp đôi nhưng thưởng gấp đôi.
 - **Lôi Đài Đại Cảnh:** thi đấu loại trực tiếp giữa Top 8 của một Đại Cảnh, có cinematic từng trận.
@@ -708,6 +708,7 @@ Diễn biến:
 
 ## 19. Lịch sử phiên bản
 
+- **3.0 (2026-11-29 tối):** Mưa Linh Khí làm xong (20.2, D-050): tim cả LIVE ≥150 trong 30s thì 60s Tu Vi từ tim ×2.
 - **2.9 (2026-11-29 tối):** sét ziczac, mây đen, kiếm bay/mưa kiếm cho các chiêu cấp cao; camera dịch về người đột phá cảnh giới cao (D-049).
 - **2.8 (2026-11-29 tối):** hiệu ứng kỹ năng riêng cho từng Đại Cảnh, bao quanh nhân vật; tia lên trời chỉ dành cho đột phá (D-048).
 - **2.7 (2026-11-29 tối):** Thiên Kiếp chỉ cho 2 Đại Cảnh cuối (D-047); tia sáng đột phá (cả Tiểu Cảnh) bắn vượt khỏi màn hình; mưa hoa (Đại Cảnh 1-6) hoặc mưa sao (7-10); bỏ vạch nối cặp đấu dưới đất.

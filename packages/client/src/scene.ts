@@ -99,6 +99,7 @@ export class WorldScene extends Phaser.Scene {
   triggerEvent(kind: string): boolean {
     if (kind === 'boss') return this.sim.startBoss();
     if (kind === 'invasion') return this.sim.startInvasion();
+    if (kind === 'rain') { if (this.sim.raining) return false; this.sim.startRain(); return true; }
     return false;
   }
 
@@ -861,6 +862,10 @@ export class WorldScene extends Phaser.Scene {
       const a = at(f.from), p = at(f.to); if (!p) return;
       if (a) this.raiseArm(f.from, a, p, f.realm, f.crit, 55);
       if (this.liveFx < 120) this.time.delayedCall(260, () => this.floatText(p.x + (Math.random() - 0.5) * 24, this.topY(p) - 20, `−${f.dmg}`, f.side === 'demon' ? '#d9a8ff' : '#7fe3ff', f.crit ? 28 : 18, false));
+    } else if (f.t === 'rainStart') {
+      this.events.emit('rain', f.seconds); this.say('🌧 Mưa Linh Khí! Tim nhận Tu Vi gấp đôi', '#9fe8ff'); sfx.rain();
+    } else if (f.t === 'rainEnd') {
+      this.events.emit('rainEnd');
     } else if (f.t === 'invStart') {
       sfx.boss();
       this.say('MA VỰC SÂM LẤN!', '#c58bff');
