@@ -61,11 +61,6 @@ export class HudScene extends Phaser.Scene {
     this.newsStrip = this.add.graphics();
     this.newsText = this.add.text(0, 0, '', { ...st, color: '#ffe9a8' }).setOrigin(0, 0.5);
     this.devButtons();
-    const showDev = new URLSearchParams(location.search).get('dev') === '1';
-    this.devBtns.forEach((b) => b.setVisible(showDev));
-    // nút "Thử" nhỏ dưới nút âm thanh: bấm để hiện/ẩn các nút thử sự kiện (không cần gõ ?dev=1)
-    this.devToggle = this.add.text(0, 0, 'Thử', { ...st, color: '#ffffff', backgroundColor: '#000000aa', padding: { x: 8, y: 5 } }).setOrigin(1, 1).setAlpha(0.8).setInteractive({ useHandCursor: true });
-    this.devToggle.on('pointerdown', () => { const on = !this.devBtns[0]!.visible; this.devBtns.forEach((b) => b.setVisible(on)); });
     this.w.events.on('news', (t: string, c: string) => this.news(t, c));
     this.w.events.on('say', (t: string, c: string) => this.say(t, c));
     this.w.events.on('kiep', (realm: number, ms: number) => this.kiep(realm, ms));
@@ -79,8 +74,7 @@ export class HudScene extends Phaser.Scene {
   }
 
   private devBtns: Phaser.GameObjects.Text[] = [];
-  private devToggle!: Phaser.GameObjects.Text;
-  /** Các nút thử sự kiện sát mép dưới phải; ẩn mặc định, bấm nút "Thử" (hoặc mở ?dev=1) để hiện. */
+  /** Các nút thử sự kiện sát mép dưới phải; luôn hiện (PO muốn thấy hết, 29/11). */
   private devButtons() {
     const mk = (label: string, kind: string) => {
       const t = this.add.text(0, 0, label, { fontFamily: FONT, color: '#ffffff', backgroundColor: '#000000aa', padding: { x: 8, y: 5 } }).setOrigin(1, 1).setAlpha(0.75).setInteractive({ useHandCursor: true });
@@ -106,8 +100,7 @@ export class HudScene extends Phaser.Scene {
     this.info.setFontSize(Math.round((p ? 9 : 10) * u)).setStroke('#0a0f1c', Math.round(2.2 * u)).setPosition(m, sy2 + sh2 + 34 * u); // dưới vùng thanh máu Boss/sự kiện
     this.snd.setFontSize(Math.round((p ? 14 : 15) * u)).setPosition(W - 8 * u, H - 8 * u); // loa + Thử + nút thử sự kiện xếp dọc ở góc phải dưới
     this.bossName.setFontSize(Math.round(14 * u)).setStroke('#0a0f1c', Math.round(3 * u)).setPosition(W / 2, sy2 + sh2 + 3 * u);
-    this.devToggle.setFontSize(Math.round((p ? 12 : 13) * u)).setPosition(W - 8 * u, H - 40 * u);
-    this.devBtns.forEach((b, i) => b.setFontSize(Math.round((p ? 11 : 12) * u)).setPosition(W - 8 * u, H - (74 + i * 28) * u));
+    this.devBtns.forEach((b, i) => b.setFontSize(Math.round((p ? 11 : 12) * u)).setPosition(W - 8 * u, H - (44 + i * 28) * u));
     this.kShade.setSize(W, H); this.kGlow.setSize(W, H); this.kFlash.setSize(W, H);
     this.shade.setSize(W, H); this.glow.setSize(W, H); this.rays.setPosition(W / 2, H * 0.4).setScale(Math.max(W, H) / 60);
     this.invText.setFontSize(Math.round((p ? 11 : 12) * u)).setStroke('#0a0f1c', Math.round(2.5 * u)).setPosition(W / 2, sy2 + sh2 + 3 * u);
