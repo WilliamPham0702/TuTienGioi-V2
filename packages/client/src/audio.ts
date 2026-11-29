@@ -13,7 +13,7 @@ class Sfx {
 
   constructor() {
     try { this.muted = localStorage.getItem('ttg_muted') === '1'; } catch { /* không có localStorage thì thôi */ }
-    const unlock = () => { this.init(); };
+    const unlock = () => { this.init(); this.startBgm(); };
     for (const ev of ['pointerdown', 'touchstart', 'keydown']) window.addEventListener(ev, unlock, { once: false, passive: true });
   }
 
@@ -31,50 +31,17 @@ class Sfx {
   }
 
   /**
-   * Nhạc nền tự sinh kiểu tiên hiệp: gam ngũ cung Rê, nốt gảy kiểu đàn tranh có vang, nền ngân dài, nhịp chậm.
-   * Đại Cảnh chỉ đổi nhẹ độ trầm/sáng của nền, giai điệu vẫn êm. (AI không nghe được nên chưa kiểm chứng bằng tai.)
+   * Nhạc nền: chỉ phát nếu có file `public/audio/bgm.mp3` (nhạc nhàn êm dịu, PO đưa file có bản quyền hợp lệ). Không có file thì im lặng.
+   * (PO 29/11: bỏ nhạc tự sinh bằng code.)
    */
-  private musicRealm = -1; private musicTimer = 0; private step = 0; private pos = 4;
-  private drone: { o: OscillatorNode[]; g: GainNode } | null = null; private echo: GainNode | null = null;
-  music(realm: number) {
-    if (realm === this.musicRealm) return;
-    this.musicRealm = realm;
-    if (!this.musicTimer) this.musicTimer = window.setInterval(() => this.musicTick(), 1100);
-    this.setDrone(realm);
-  }
-
-  private setDrone(realm: number) {
-    if (!this.ctx || !this.master) return;
-    const c = this.ctx, t = c.currentTime, root = realm >= 8 ? 73.42 : realm >= 5 ? 98 : 110; // Rê hoặc Sol, trầm dần theo Đại Cảnh
-    if (this.drone) { const d = this.drone; d.g.gain.cancelScheduledValues(t); d.g.gain.setTargetAtTime(0.0001, t, 1.5); d.o.forEach((o) => o.stop(t + 6)); }
-    const g = c.createGain(); g.gain.value = 0.0001; g.connect(this.master);
-    const o = [root, root * 1.5, root * 2].map((fr, i) => { const x = c.createOscillator(); x.type = 'sine'; x.frequency.value = fr; x.detune.value = i * 3; x.connect(g); x.start(t); return x; });
-    g.gain.setTargetAtTime(this.muted ? 0.0001 : 0.05, t, 2);
-    this.drone = { o, g };
-    if (!this.echo) { // vang: trễ 0,5 giây lặp lại nhỏ dần
-      const d = c.createDelay(1); d.delayTime.value = 0.5; const fb = c.createGain(); fb.gain.value = 0.4; const out = c.createGain(); out.gain.value = 0.5;
-      const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200;
-      d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(out); out.connect(this.master); this.echo = d as unknown as GainNode;
-    }
-  }
-
-  private pluck(f: number, vol: number) {
-    const c = this.ctx!, t = c.currentTime, o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain();
-    o.type = 'triangle'; o.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 2;
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.4);
-    o.connect(g); o2.connect(g); g.connect(this.master!); if (this.echo) g.connect(this.echo as unknown as AudioNode);
-    o.start(t); o2.start(t); o.stop(t + 2.5); o2.stop(t + 2.5);
-  }
-
-  private musicTick() {
-    if (!this.ctx || this.muted || this.ctx.state !== 'running' || this.musicRealm < 0) return;
-    if (this.drone) this.drone.g.gain.setTargetAtTime(0.05, this.ctx.currentTime, 0.8);
-    const sc = [293.66, 329.63, 369.99, 440, 493.88, 587.33, 659.25, 739.99, 880]; // Rê Mi Fa# La Si (hai quãng tám)
-    if (Math.random() < 0.3) { this.step++; return; } // chừa khoảng lặng
-    this.pos = Math.max(0, Math.min(sc.length - 1, this.pos + [-2, -1, -1, 1, 1, 2][Math.floor(Math.random() * 6)]!));
-    this.pluck(sc[this.pos]!, 0.045);
-    if (this.step % 4 === 0) this.pluck(sc[Math.max(0, this.pos - 3)]!, 0.025); // nốt đệm
-    this.step++;
+  private bgm: HTMLAudioElement | null = null;
+  startBgm() {
+    if (this.bgm) { if (!this.muted) void this.bgm.play().catch(() => {}); return; }
+    const a = new Audio(`${import.meta.env.BASE_URL}audio/bgm.mp3`);
+    a.loop = true; a.volume = 0.35; a.preload = 'auto';
+    a.addEventListener('error', () => { this.bgm = null; }, { once: true });
+    this.bgm = a;
+    if (!this.muted) void a.play().catch(() => { this.bgm = null; });
   }
 
   toggle() {
@@ -82,7 +49,7 @@ class Sfx {
     try { localStorage.setItem('ttg_muted', this.muted ? '1' : '0'); } catch { /* bỏ qua */ }
     if (this.master) this.master.gain.value = this.muted ? 0 : 0.28;
     this.init();
-    if (!this.muted && this.musicRealm >= 0) { const r = this.musicRealm; this.musicRealm = -1; this.music(r); }
+    if (this.bgm) { if (this.muted) this.bgm.pause(); else void this.bgm.play().catch(() => {}); }
     return this.muted;
   }
 
@@ -167,13 +134,6 @@ class Sfx {
   bless() {
     if (!this.ctx || !this.master || this.muted || this.ctx.state !== 'running') return;
     [523, 659, 784, 1047].forEach((f, i) => this.tone(f, f, 0.9, 0.07, 'sine', i * 0.13));
-  }
-
-  /** Mưa Linh Khí: chuông nhẹ đi lên. */
-  rain() {
-    if (!this.ctx || !this.master || this.muted || this.ctx.state !== 'running') return;
-    for (let i = 0; i < 5; i++) this.tone(880 * (1 + i * 0.25), 880 * (1 + i * 0.25), 0.6, 0.05, 'sine', i * 0.09);
-    this.hiss(1.5, 0.05, 3500, 0.8, 'highpass', 0.1);
   }
 
   /** Boss/Ma Vực xuất hiện: tiếng trầm. */

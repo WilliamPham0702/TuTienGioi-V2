@@ -108,7 +108,6 @@ export class WorldScene extends Phaser.Scene {
       e.char.hp = maxHp(posOf(e.char.tuvi)) * 0.2;
       return this.sim.startBless();
     }
-    if (kind === 'rain') { if (this.sim.raining) return false; this.sim.startRain(); return true; }
     return false;
   }
 
@@ -383,13 +382,7 @@ export class WorldScene extends Phaser.Scene {
   private floatComment(name: string, text: string) { this.events.emit('comment', `${name}: ${text}`); }
 
   // ---------- Vòng lặp ----------
-  private musicAt = 0;
   update(_t: number, dtMs: number) {
-    if (this.time.now > this.musicAt) { // nhạc nền theo Đại Cảnh của người đang quay (Boss/Ma Vực thì nhạc trầm)
-      this.musicAt = this.time.now + 2000;
-      const fe = this.focusId ? this.sim.entities.get(this.focusId) : undefined;
-      sfx.music(this.sim.boss || this.sim.invasion ? 8 : fe ? posOf(fe.char.tuvi).realm : 0);
-    }
     const dt = Math.min(0.1, dtMs / 1000);
     this.acc += dt * this.speed;
     while (this.acc >= WORLD.tick) { this.acc -= WORLD.tick; this.sim.tick(); }
@@ -452,7 +445,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private makeView(e: Entity): View {
-    const id = e.char.linhCan;
+    const id = e.char.outfit;
     const shadow = this.add.image(0, 2, 'shadow').setOrigin(0.5, 0.5);
     const aura = this.add.image(0, -4, 'aura').setOrigin(0.5, 0.5);
     const armB = this.add.image(-SHOULDER.x, SHOULDER.y, 'arm_' + id).setOrigin(0.5, 0.12).setTint(0xb8b8b8);
@@ -954,10 +947,6 @@ export class WorldScene extends Phaser.Scene {
       if (f.claimed > 0) this.say(`🌀 Bí Cảnh đóng: ${f.claimed} người nhận ${f.reward} Tu Vi`, '#ffe08a');
     } else if (f.t === 'bless') {
       this.blessFx(f.id);
-    } else if (f.t === 'rainStart') {
-      this.events.emit('rain', f.seconds); this.say('🌧 Mưa Linh Khí! Tim nhận Tu Vi gấp đôi', '#9fe8ff');
-    } else if (f.t === 'rainEnd') {
-      this.events.emit('rainEnd');
     } else if (f.t === 'invStart') {
       this.say('MA VỰC SÂM LẤN!', '#c58bff');
       this.news(`☠ Ma Vực Sâm Lấn! ${f.demons} Tu sĩ bị ma khí xâm chiếm, ${f.humans} Tu sĩ còn tỉnh táo`, '#c58bff');

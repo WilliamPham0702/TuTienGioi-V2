@@ -1,5 +1,5 @@
-import { ARENA, BI_CANH, BLESS, BLOOD_MOON, BOSS, BOSS_NAMES, COMBAT, DUEL, INVASION, KIEP, LINH_KHI_RAIN, REALMS, TU_VI, WORLD, ZONE } from './config';
-import { addTuVi, applyPvpResult, createCharacter, linhCanMult, type Breakthrough, type Character } from './character';
+import { ARENA, BI_CANH, BLESS, BLOOD_MOON, BOSS, BOSS_NAMES, COMBAT, DUEL, INVASION, KIEP, REALMS, TU_VI, WORLD, ZONE } from './config';
+import { addTuVi, applyPvpResult, createCharacter, type Breakthrough, type Character } from './character';
 import { attackPower, castSeconds, heartPower, hitDamage } from './combat';
 import { maxHp, posOf, speedMul } from './realm';
 import { makeRng, type Rng } from './rng';
@@ -85,8 +85,6 @@ export type Fx =
   | { t: 'gateClaim'; id: string; first: boolean }
   | { t: 'gateClose'; claimed: number; reward: number }
   | { t: 'bless'; id: string; hpBefore: number }
-  | { t: 'rainStart'; seconds: number }
-  | { t: 'rainEnd' }
   | { t: 'invStart'; humans: number; demons: number }
   | { t: 'invHit'; from: string; to: string; side: Side; dmg: number; crit: boolean; realm: number; sub: number }
   | { t: 'invEnd'; winner: Side; humans: number; demons: number; top: string | null; topDmg: number; reward: number };
@@ -117,11 +115,7 @@ export class Game {
   private nextBossAt: number;
   private secClock = 0;
   private liveHearts: { t: number; n: number }[] = []; // tổng tim toàn LIVE
-  private rainWin: { t: number; n: number }[] = [];
-  private rainUntil = 0;
-  private rainReadyAt = 0;
   /** Mưa Linh Khí đang diễn ra (Tu Vi từ tim nhân đôi). */
-  get raining() { return this.rainUntil > this.time; }
   private lastRingCount = -1;
   private seats: (string | null)[] = ZONE_SEATS.map(() => null);
 
@@ -147,12 +141,8 @@ export class Game {
     else {
       const e = this.entities.get(ev.userId);
       if (e && ev.count > 0) {
-        this.gain(e, TU_VI.perHeart * linhCanMult(e.char.linhCan) * ev.count * (this.raining ? LINH_KHI_RAIN.mul : 1));
         e.hearts.push({ t: this.time, n: ev.count });
         this.liveHearts.push({ t: this.time, n: ev.count });
-        this.rainWin.push({ t: this.time, n: ev.count });
-        this.rainWin = this.rainWin.filter((h) => this.time - h.t <= LINH_KHI_RAIN.windowSeconds);
-        if (!this.raining && this.time >= this.rainReadyAt && this.rainWin.reduce((a, h) => a + h.n, 0) >= LINH_KHI_RAIN.threshold) this.startRain();
       }
     }
     return true;
@@ -375,12 +365,6 @@ export class Game {
   }
 
   /** Bắt đầu Mưa Linh Khí (tự động khi đủ tim; hoặc gọi tay để thử). */
-  startRain() {
-    this.rainUntil = this.time + LINH_KHI_RAIN.durationSeconds;
-    this.rainReadyAt = this.rainUntil + LINH_KHI_RAIN.cooldownSeconds;
-    this.rainWin = [];
-    this.fx.push({ t: 'rainStart', seconds: LINH_KHI_RAIN.durationSeconds });
-  }
 
   liveHeartsRecent() { return this.recent(this.liveHearts); }
 
@@ -391,14 +375,13 @@ export class Game {
     if (this.secClock >= 1) { // Tu Vi theo thời gian LIVE: kể cả khi đang hồi phục hoặc đánh Boss (GDD 7.3)
       const s = Math.floor(this.secClock);
       this.secClock -= s;
-      for (const e of this.entities.values()) this.gain(e, TU_VI.perSecond * linhCanMult(e.char.linhCan) * s);
+      for (const e of this.entities.values()) this.gain(e, TU_VI.perSecond * s);
     }
     if (this.bossEnabled && !this.boss && !this.invasion && !this.gate && !this.arena && this.time >= this.nextArenaAt && !this.startArena()) this.nextArenaAt = this.time + 20; // chưa đủ người rảnh: thử lại sau 20 giây
     if (this.arena) this.tickArena(dt);
     if (this.bossEnabled && !this.boss && !this.invasion && !this.gate && !this.arena && this.time >= this.nextGateAt && this.entities.size >= BI_CANH.minPlayers) this.startGate();
     if (this.gate) this.tickGate();
     if (this.bossEnabled && !this.boss && !this.invasion && this.time >= this.nextBlessAt && this.entities.size >= BLESS.minPlayers) this.startBless();
-    if (this.rainUntil > 0 && this.time >= this.rainUntil) { this.rainUntil = 0; this.fx.push({ t: 'rainEnd' }); }
     if (this.bossEnabled && !this.boss && !this.invasion && !this.arena && this.time >= this.nextBossAt && this.entities.size >= BOSS.minPlayers) this.spawnBoss();
     if (this.invasionEnabled && !this.boss && !this.invasion && !this.arena && this.time >= this.nextInvasionAt && this.eventPlayers().length >= INVASION.minPlayers) this.startInvasion();
     if (this.boss) this.tickBoss(dt);

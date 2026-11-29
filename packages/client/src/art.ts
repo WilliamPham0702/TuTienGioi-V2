@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
-import { LINH_CAN } from '@ttg/core';
+import { OUTFITS } from '@ttg/core';
 
-/** Màu áo theo Linh Căn, và màu hào quang theo Đại Cảnh (vẽ vector bằng code, không dùng ảnh ngoài). */
+/** Màu áo nhân vật (cosmetic), và màu hào quang theo Đại Cảnh (vẽ vector bằng code, không dùng ảnh ngoài). */
 export const ROBE: Record<string, number> = {
   tap: 0x8d99a6, song: 0x58a37a, tam: 0x4e8fd1, thien: 0x9a6bd6, di: 0xd9663d, tien: 0xe3b341, thanhthe: 0xf2f2ff,
 };
@@ -13,7 +13,7 @@ export const CHAR_H = 104;
 
 /** Nhân vật chibi: đầu to, tóc, mắt, áo choàng. Origin dưới chân (32, 100). */
 export function makeCharTextures(scene: Phaser.Scene) {
-  for (const l of LINH_CAN) {
+  for (const l of OUTFITS.map((id) => ({ id }))) {
     const g = scene.make.graphics({ x: 0, y: 0 }, false);
     const robe = ROBE[l.id]!;
     const dark = Phaser.Display.Color.ValueToColor(robe).darken(30).color;

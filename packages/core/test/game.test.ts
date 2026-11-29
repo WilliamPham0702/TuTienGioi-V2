@@ -309,7 +309,7 @@ describe('Độ kiếp xong mới lên Đại Cảnh (chỉ 2 Đại Cảnh cu�
   it('chạm ngưỡng Đại Cảnh thì chưa lên, vào độ kiếp; hết kiếp mới lên', () => {
     const { g, e } = setup();
     e.char.tuvi = REALMS[7]!.cap - 5;
-    g.handle({ id: 'h1', type: 'hearts', userId: 'a', count: 100 }); // +500 Tu Vi, vượt ngưỡng 1.200
+    give(g, 'a', 500); // +500 Tu Vi, vượt ngưỡng 1.200
     expect(posOf(e.char.tuvi).realm).toBe(7); // chưa lên
     expect(e.pendingTuVi).toBeGreaterThan(400);
     run(g, 0.2);
@@ -331,7 +331,7 @@ describe('Độ kiếp xong mới lên Đại Cảnh (chỉ 2 Đại Cảnh cu�
   it('Tu Vi dư đủ vượt cả hai Đại Cảnh thì phải độ kiếp hai lần', () => {
     const { g, e } = setup();
     e.char.tuvi = REALMS[7]!.cap - 5;
-    g.handle({ id: 'h2', type: 'hearts', userId: 'a', count: 1000000 }); // +5.000.000 Tu Vi, vượt cả Đại Cảnh 8 (cap 3.600.000)
+    give(g, 'a', 5000000); // +5.000.000 Tu Vi, vượt cả Đại Cảnh 8 (cap 3.600.000)
     run(g, 0.2);
     expect(e.mode).toBe('kiep');
     run(g, 12);
@@ -344,7 +344,7 @@ describe('Độ kiếp xong mới lên Đại Cảnh (chỉ 2 Đại Cảnh cu�
   it('rời LIVE giữa kiếp thì Tu Vi chờ được lưu vào nhân vật', () => {
     const { g, e } = setup();
     e.char.tuvi = REALMS[7]!.cap - 5;
-    g.handle({ id: 'h3', type: 'hearts', userId: 'a', count: 100 });
+    give(g, 'a', 500);
     run(g, 0.2);
     g.handle({ id: 'l1', type: 'leave', userId: 'a' });
     expect(g.entities.has('a')).toBe(false);
@@ -353,7 +353,7 @@ describe('Độ kiếp xong mới lên Đại Cảnh (chỉ 2 Đại Cảnh cu�
   it('các Đại Cảnh trước Độ Kiếp lên thẳng, không phải độ kiếp', () => {
     const { g, e } = setup();
     e.char.tuvi = REALMS[0]!.cap - 5;
-    g.handle({ id: 'h4', type: 'hearts', userId: 'a', count: 100 });
+    give(g, 'a', 500);
     expect(posOf(e.char.tuvi).realm).toBe(1);
     expect(e.pendingTuVi).toBe(0);
     run(g, 0.5);
@@ -363,32 +363,22 @@ describe('Độ kiếp xong mới lên Đại Cảnh (chỉ 2 Đại Cảnh cu�
   it('Tu Vi lớn từ Đại Cảnh thấp vẫn dừng trước ngưỡng Độ Kiếp', () => {
     const { g, e } = setup();
     e.char.tuvi = REALMS[2]!.cap - 5;
-    g.handle({ id: 'h5', type: 'hearts', userId: 'a', count: 1000000 });
+    give(g, 'a', 5000000);
     expect(posOf(e.char.tuvi).realm).toBe(7); // lên thẳng đến Đại Thừa rồi chờ kiếp
     expect(e.pendingTuVi).toBeGreaterThan(0);
   });
 });
 
-describe('Mưa Linh Khí', () => {
-  it('đủ tim trong cửa sổ thì mưa; Tu Vi từ tim nhân đôi; hết giờ thì dừng và có nghỉ', () => {
-    const g = new Game(3); g.bossEnabled = false; g.invasionEnabled = false;
-    fill(g, 6);
-    const e = g.entities.get('u0')!;
-    const before = e.char.tuvi;
-    g.handle({ id: 'h0', type: 'hearts', userId: 'u0', count: 10 });
-    const normal = e.char.tuvi - before;
-    expect(g.raining).toBe(false);
-    for (let i = 1; i <= 15; i++) g.handle({ id: 'hh' + i, type: 'hearts', userId: 'u' + (i % 6), count: 10 });
-    expect(g.raining).toBe(true);
-    expect(g.fx.some((f) => f.t === 'rainStart')).toBe(true);
-    const b2 = e.char.tuvi;
-    g.handle({ id: 'h1', type: 'hearts', userId: 'u0', count: 10 });
-    expect(e.char.tuvi - b2).toBeGreaterThanOrEqual(normal * 2 - 1);
-    run(g, 61);
-    expect(g.raining).toBe(false);
-    expect(g.fx.some((f) => f.t === 'rainEnd')).toBe(true);
-    for (let i = 20; i < 40; i++) g.handle({ id: 'hx' + i, type: 'hearts', userId: 'u1', count: 10 });
-    expect(g.raining).toBe(false); // đang nghỉ
+/** Cộng Tu Vi thẳng cho test (tim không còn cộng Tu Vi). */
+const give = (g: Game, id: string, amount: number) => (g as unknown as { gain(e: unknown, a: number): void }).gain(g.entities.get(id)!, amount);
+
+describe('Tim', () => {
+  it('tim không cộng Tu Vi (D-056); chỉ làm đòn mạnh hơn', () => {
+    const g = new Game(3); g.bossEnabled = false; g.invasionEnabled = false; fill(g, 2);
+    const e = g.entities.get('u0')!; const before = e.char.tuvi;
+    g.handle({ id: 'h0', type: 'hearts', userId: 'u0', count: 50 });
+    expect(e.char.tuvi).toBe(before);
+    expect(e.hearts.length).toBe(1);
   });
 });
 

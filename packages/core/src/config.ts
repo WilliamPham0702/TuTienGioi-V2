@@ -4,17 +4,9 @@
  * chỉnh được bằng mô phỏng, ghi trong 02_TECH/TECH_BRIEF.md.
  */
 
-/** [PO D-022] Linh Căn: trọng số và hệ số. */
-export const LINH_CAN = [
-  { id: 'tap', name: 'Tạp Linh Căn', weight: 35, mult: 1 },
-  { id: 'song', name: 'Song Linh Căn', weight: 25, mult: 2 },
-  { id: 'tam', name: 'Tam Linh Căn', weight: 18, mult: 3 },
-  { id: 'thien', name: 'Thiên Linh Căn', weight: 12, mult: 4 },
-  { id: 'di', name: 'Dị Linh Căn', weight: 6, mult: 5 },
-  { id: 'tien', name: 'Tiên Linh Căn', weight: 3, mult: 6 },
-  { id: 'thanhthe', name: 'Thánh Thể', weight: 1, mult: 10 },
-] as const;
-export type LinhCanId = (typeof LINH_CAN)[number]['id'];
+/** Màu áo nhân vật (chỉ để nhìn, KHÔNG ảnh hưởng sức mạnh; PO 29/11 bỏ hẳn Linh Căn, D-056). */
+export const OUTFITS = ['tap', 'song', 'tam', 'thien', 'di', 'tien'] as const;
+export type OutfitId = (typeof OUTFITS)[number];
 
 /** [PO D-023] 10 Đại Cảnh; cap = ngưỡng Tu Vi tích lũy để hoàn tất Đại Cảnh đó. */
 export const REALMS = [
@@ -34,10 +26,9 @@ export const REALMS = [
 export const SUB_REALMS = ['Sơ Kỳ', 'Trung Kỳ', 'Hậu Kỳ', 'Viên Mãn'] as const;
 export const SUB_COUNT = SUB_REALMS.length;
 
-/** [PO D-022] Nguồn Tu Vi. */
+/** [PO D-022, sửa D-056] Nguồn Tu Vi: thời gian LIVE (không còn hệ số Linh Căn; tim KHÔNG cộng Tu Vi nữa, tim chỉ làm đòn mạnh hơn và ra skill nhanh hơn). */
 export const TU_VI = {
-  perSecond: 1, // × hệ số Linh Căn, khi đang LIVE hợp lệ
-  perHeart: 5, // × hệ số Linh Căn, mỗi tim hợp lệ
+  perSecond: 1,
 } as const;
 
 /** [PO GDD 6.2] PvP: thắng +10% Tu Vi đối thủ; thua −5% (không thấp hơn sàn Tiểu Cảnh). */
@@ -101,14 +92,6 @@ export const INVASION = {
   loseMul: 0.5, // thua: 50% sát thương đã gây
 } as const;
 
-/** [PROPOSED, PO 29/11 cho làm không cần duyệt] Mưa Linh Khí (GDD 20.2): tim cả LIVE dồn đủ mốc thì một lúc Tu Vi từ tim nhân đôi. */
-export const LINH_KHI_RAIN = {
-  windowSeconds: 30, // đếm tổng tim trong cửa sổ này
-  threshold: 150, // đủ ngần này tim trong cửa sổ thì mưa
-  durationSeconds: 5,
-  mul: 2, // Tu Vi nhận từ tim ×2
-  cooldownSeconds: 120, // nghỉ sau khi mưa xong
-} as const;
 
 /** [PROPOSED, PO 29/11 cho làm không cần duyệt] Tiên Nhân Ban Phúc (GDD 20.2): ngẫu nhiên một người đang yếu thế được hồi đầy HP. */
 export const BLESS = {
