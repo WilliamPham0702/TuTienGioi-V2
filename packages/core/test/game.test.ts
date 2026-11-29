@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Game, isWalkable, maxHp, posOf } from '../src';
+import { Game, inZone, isWalkable, maxHp, posOf, ZONE_SEATS } from '../src';
 
 const fill = (g: Game, n: number) => { for (let i = 0; i < n; i++) g.handle({ id: 'j' + i, type: 'join', userId: 'u' + i, name: 'U' + i }); };
 const run = (g: Game, sec: number) => { for (let t = 0; t < sec * 10; t++) g.tick(0.1); };
@@ -32,7 +32,7 @@ describe('Game mô phỏng', () => {
     fill(g, 60);
     for (let i = 0; i < 1200; i++) {
       g.tick(0.1);
-      if (i % 100 === 0) for (const e of g.entities.values()) expect(isWalkable(e.pos.x, e.pos.y)).toBe(true);
+      if (i % 100 === 0) for (const e of g.entities.values()) if (e.mode !== 'recover' && e.mode !== 'exit') { expect(isWalkable(e.pos.x, e.pos.y)).toBe(true); expect(inZone(e.pos)).toBe(false); }
     }
   });
   it('PvP xảy ra, Tu Vi đổi, không ai chết vĩnh viễn', () => {
@@ -115,5 +115,45 @@ describe('Khớp GDD', () => {
       for (const e of g.entities.values()) if (e.mode === 'recover' && g.boss) expect(g.boss.ring.has(e.char.id)).toBe(false);
     }
     expect(g.bossesKilled).toBe(1);
+  });
+});
+
+describe('Khu Tu Luyện', () => {
+  it('người mới xuất hiện trong khu, ngồi ngắn rồi đi ra khám phá', () => {
+    const g = new Game(21, false);
+    g.handle({ id: 'a', type: 'join', userId: 'n1', name: 'N1' });
+    const e = g.entities.get('n1')!;
+    expect(e.mode).toBe('recover');
+    expect(inZone(e.pos)).toBe(true);
+    const fx0 = g.drainFx().find((f) => f.t === 'teleport');
+    expect(fx0).toBeDefined();
+    run(g, 20);
+    expect(e.mode).toBe('wander');
+    expect(inZone(e.pos)).toBe(false);
+  });
+  it('người thua (HP = 0) biến về khu, ngồi hồi dần đến đầy rồi mới ra', () => {
+    const g = new Game(22, false);
+    fill(g, 30);
+    run(g, 6);
+    let seen = 0;
+    for (let i = 0; i < 8000 && seen < 3; i++) {
+      g.tick(0.1);
+      for (const f of g.drainFx()) if (f.t === 'duelEnd') {
+        const l = g.entities.get(f.loser)!;
+        expect(['recover', 'exit']).toContain(l.mode); // đột phá Đại Cảnh có thể hồi đầy HP ngay (GDD)
+        expect(inZone(l.pos)).toBe(true);
+        const hp0 = l.char.hp;
+        let left = false;
+        for (let k = 0; k < 600 && !left; k++) {
+          g.tick(0.1);
+          if (l.mode === 'recover') { expect(inZone(l.pos)).toBe(true); expect(l.char.hp).toBeGreaterThanOrEqual(hp0); }
+          else { left = true; expect(l.char.hp).toBeGreaterThanOrEqual(maxHp(posOf(l.char.tuvi)) - 1e-3); }
+        }
+        expect(left).toBe(true);
+        seen++;
+      }
+    }
+    expect(seen).toBeGreaterThan(0);
+    expect(ZONE_SEATS.length).toBeGreaterThan(20);
   });
 });

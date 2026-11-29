@@ -20,9 +20,6 @@ export function makeCharTextures(scene: Phaser.Scene) {
     g.fillStyle(robe, 1); g.fillTriangle(14, 96, 50, 96, 32, 46);
     g.fillStyle(0xffffff, 0.35); g.fillRect(28, 56, 8, 40); // dải thắt
     g.fillStyle(0x2a2f45, 1); g.fillRoundedRect(20, 92, 10, 8, 3); g.fillRoundedRect(34, 92, 10, 8, 3); // giày
-    // tay áo
-    g.fillStyle(robe, 1); g.fillCircle(17, 66, 7); g.fillCircle(47, 66, 7);
-    g.fillStyle(0xf3d6bd, 1); g.fillCircle(15, 72, 3.2); g.fillCircle(49, 72, 3.2);
     // đầu
     g.fillStyle(0x1d1b2b, 1); g.fillCircle(32, 28, 24); // tóc sau
     g.fillStyle(0xf6dcc6, 1); g.fillCircle(32, 32, 20);
@@ -36,10 +33,31 @@ export function makeCharTextures(scene: Phaser.Scene) {
     g.fillStyle(0xc0605a, 1); g.fillRoundedRect(29.5, 44, 5, 2, 1);
     g.generateTexture('ch_' + l.id, CHAR_W, CHAR_H);
     g.destroy();
+    // cánh tay riêng (vai ở đỉnh, buông xuống): ống tay áo + bàn tay, xoay quanh vai để ra chiêu
+    const a = scene.make.graphics({ x: 0, y: 0 }, false);
+    a.fillStyle(dark, 1); a.fillRoundedRect(1, 0, 14, 27, 6);
+    a.fillStyle(robe, 1); a.fillRoundedRect(2, 0, 11, 25, 5);
+    a.fillStyle(0xffffff, 0.35); a.fillRect(2, 21, 11, 3);
+    a.fillStyle(0xf3d6bd, 1); a.fillCircle(8, 30, 4.4);
+    a.generateTexture('arm_' + l.id, 16, 36);
+    a.destroy();
   }
 }
 
+/** Vị trí vai trong hệ tọa độ nhân vật (gốc ở chân) và độ dài tay tới bàn tay. */
+export const SHOULDER = { x: 15, y: -66 };
+export const ARM_LEN = 31;
+
 export function makeFxTextures(scene: Phaser.Scene) {
+  // chiếu ngồi thiền
+  const mt = scene.make.graphics({ x: 0, y: 0 }, false);
+  mt.fillStyle(0x7fd8f0, 0.35); mt.fillEllipse(24, 9, 48, 16);
+  mt.lineStyle(2, 0xd8f6ff, 0.7); mt.strokeEllipse(24, 9, 44, 13);
+  mt.generateTexture('mat', 48, 18); mt.destroy();
+  // bóng dưới chân
+  const sh = scene.make.graphics({ x: 0, y: 0 }, false);
+  sh.fillStyle(0x000000, 0.28); sh.fillEllipse(30, 9, 56, 15);
+  sh.generateTexture('shadow', 60, 18); sh.destroy();
   // hào quang dưới chân
   const a = scene.make.graphics({ x: 0, y: 0 }, false);
   a.fillStyle(0xffffff, 0.18); a.fillEllipse(48, 18, 96, 30);

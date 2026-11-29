@@ -1,23 +1,25 @@
-import { BOSS, BOSS_NAMES, COMBAT, DUEL, REALMS, TU_VI, WORLD } from './config';
+import { BOSS, BOSS_NAMES, COMBAT, DUEL, REALMS, TU_VI, WORLD, ZONE } from './config';
 import { addTuVi, applyPvpResult, createCharacter, linhCanMult, type Breakthrough, type Character } from './character';
 import { attackPower, castSeconds, heartPower, hitDamage } from './combat';
 import { maxHp, posOf, speedMul } from './realm';
 import { makeRng, type Rng } from './rng';
-import { clampWorld, nearestWalkable, randomWalkable, stepToward, WORLD_CENTER, type Vec } from './world';
+import { clampWorld, inZone, isWalkable, nearestWalkable, randomWalkable, stepToward, WORLD_CENTER, ZONE_EXIT, ZONE_SEATS, type Vec } from './world';
 
 export type GameEvent =
   | { id: string; type: 'join'; userId: string; name: string }
   | { id: string; type: 'leave'; userId: string }
   | { id: string; type: 'hearts'; userId: string; count: number };
 
-/** wander: khám phá/tìm trận; meet: đang đi tới đối thủ; fight: PvP; boss: đánh Boss; recover: về điểm xuất phát hồi HP. */
-export type Mode = 'wander' | 'meet' | 'fight' | 'boss' | 'recover';
+/** wander: khám phá/tìm trận; meet: đi tới đối thủ; fight: PvP; boss: đánh Boss; recover: ngồi luyện công trong Khu Tu Luyện; exit: đi ra khỏi khu. */
+export type Mode = 'wander' | 'meet' | 'fight' | 'boss' | 'recover' | 'exit';
 
 export interface Entity {
   char: Character;
   pos: Vec;
   target: Vec;
-  spawn: Vec; // điểm xuất phát gốc: nơi hồi phục khi HP = 0
+  seat: number; // chỗ ngồi trong Khu Tu Luyện (-1 nếu không ngồi)
+  sitT: number; // giây còn phải ngồi (người mới xuất hiện)
+  cool: number; // giây nghỉ trước khi được ghép trận tiếp
   mode: Mode;
   facing: 1 | -1;
   foe: Entity | null;
@@ -46,6 +48,7 @@ export interface BossState {
 export type Fx =
   | { t: 'hit'; from: string; to: string; dmg: number; crit: boolean; realm: number; sub: number }
   | { t: 'breakthrough'; id: string; kind: Breakthrough['kind']; realm: number }
+  | { t: 'teleport'; id: string; from: Vec | null; to: Vec } // biến mất ở `from` (null = mới xuất hiện), hiện ở `to`
   | { t: 'duelEnd'; winner: string; loser: string; gain: number; loss: number }
   | { t: 'bossSpawn'; name: string; type: number }
   | { t: 'bossHit'; from: string; dmg: number; crit: boolean; realm: number; sub: number }
@@ -69,6 +72,7 @@ export class Game {
   private secClock = 0;
   private liveHearts: { t: number; n: number }[] = []; // tổng tim toàn LIVE
   private lastRingCount = -1;
+  private seats: (string | null)[] = ZONE_SEATS.map(() => null);
 
   constructor(seed = 1, public bossEnabled = true) {
     this.rng = makeRng(seed);
@@ -104,15 +108,34 @@ export class Game {
     let c = this.offline.get(id);
     if (c) { this.offline.delete(id); c.name = name; c.online = true; }
     else c = createCharacter(id, name, this.rng);
-    const pos = randomWalkable(this.rng);
+    const e: Entity = { char: c, pos: { x: 0, y: 0 }, target: { x: 0, y: 0 }, seat: -1, sitT: 0, cool: 0, mode: 'recover', facing: 1, foe: null, castTimer: this.rng() * 3, fightT: 0, hearts: [] };
+    this.entities.set(id, e);
+    this.toZone(e, null); // người mới (hoặc quay lại LIVE) luôn xuất hiện ở Khu Tu Luyện
     const full = c.hp >= maxHp(posOf(c.tuvi)) - 1e-6;
-    this.entities.set(id, { char: c, pos, target: { ...pos }, spawn: { ...pos }, mode: full ? 'wander' : 'recover', facing: 1, foe: null, castTimer: this.rng() * 3, fightT: 0, hearts: [] });
+    e.sitT = full ? ZONE.newcomerSit : 0; // HP chưa đầy thì ngồi hồi đủ rồi mới ra
+  }
+
+  /** Biến về Khu Tu Luyện, ngồi vào một chỗ trống (hết chỗ thì ngồi chen nhẹ). */
+  private toZone(e: Entity, from: Vec | null) {
+    this.releaseSeat(e);
+    let i = this.seats.indexOf(null);
+    let pos: Vec;
+    if (i >= 0) { this.seats[i] = e.char.id; pos = { ...ZONE_SEATS[i]! }; }
+    else { i = -1; const a = ZONE_SEATS[Math.floor(this.rng() * ZONE_SEATS.length)]!; pos = { x: a.x + (this.rng() - 0.5) * 20, y: a.y + (this.rng() - 0.5) * 12 }; }
+    e.seat = i; e.pos = pos; e.target = { ...pos }; e.mode = 'recover'; e.foe = null; e.fightT = 0; e.sitT = 0;
+    this.fx.push({ t: 'teleport', id: e.char.id, from: from ? { ...from } : null, to: { ...pos } });
+  }
+
+  private releaseSeat(e: Entity) {
+    if (e.seat >= 0 && this.seats[e.seat] === e.char.id) this.seats[e.seat] = null;
+    e.seat = -1;
   }
 
   private leave(id: string) {
     const e = this.entities.get(id);
     if (!e) return;
     if (e.foe) { e.foe.foe = null; e.foe.mode = 'wander'; e.foe.fightT = 0; }
+    this.releaseSeat(e);
     e.char.online = false;
     this.offline.set(id, e.char);
     this.entities.delete(id);
@@ -169,13 +192,15 @@ export class Game {
     const m = maxHp(posOf(e.char.tuvi));
     if (e.char.hp >= m) { e.char.hp = m; return; }
     const heartMul = this.boss ? 1 : 1 + Math.min(WORLD.regenHeartCap, this.recent(e.hearts) * WORLD.regenHeartPer); // tim không tăng hồi HP khi có Boss
-    e.char.hp = Math.min(m, e.char.hp + m * WORLD.regenPerSec * heartMul * dt);
+    const zoneMul = e.mode === 'recover' ? ZONE.regenMul : 1; // ngồi luyện công trong khu hồi nhanh hơn
+    e.char.hp = Math.min(m, e.char.hp + m * WORLD.regenPerSec * heartMul * zoneMul * dt);
   }
 
   private full(e: Entity) { return e.char.hp >= maxHp(posOf(e.char.tuvi)) - 1e-6; }
 
   private move(e: Entity, dt: number, grid: Map<number, Entity[]>) {
     const step = WORLD.speed * speedMul(posOf(e.char.tuvi)) * dt;
+    if (e.cool > 0) e.cool -= dt;
     if (e.mode === 'wander') {
       const d = Math.hypot(e.target.x - e.pos.x, e.target.y - e.pos.y);
       if (d < 6 || !stepToward(e.pos, e.target, step)) this.newTarget(e); // chạm biên: quay đầu chọn hướng khác
@@ -190,11 +215,14 @@ export class Game {
       const p = this.boss?.ring.get(e.char.id);
       if (p) stepToward(e.pos, p, step * 2);
     } else if (e.mode === 'recover') {
-      if (Math.hypot(e.spawn.x - e.pos.x, e.spawn.y - e.pos.y) > 4) stepToward(e.pos, e.spawn, step * 1.5);
-      else if (this.full(e)) e.mode = 'wander'; // đủ 100% HP tại điểm xuất phát thì khám phá tiếp
-      if (this.full(e) && e.mode === 'recover') e.mode = 'wander';
+      if (e.sitT > 0) e.sitT -= dt;
+      else if (this.full(e)) { this.releaseSeat(e); e.mode = 'exit'; } // đủ 100% HP mới đi ra
+    } else if (e.mode === 'exit') {
+      stepToward(e.pos, ZONE_EXIT, step * 1.2, true);
+      if (!inZone(e.pos) && isWalkable(e.pos.x, e.pos.y)) { e.mode = 'wander'; e.cool = DUEL.cooldown * (0.6 + this.rng() * 1.2); this.newTarget(e); }
+      else if (Math.hypot(e.pos.x - ZONE_EXIT.x, e.pos.y - ZONE_EXIT.y) < 8) { e.mode = 'wander'; e.cool = DUEL.cooldown * (0.6 + this.rng() * 1.2); this.newTarget(e); }
     }
-    if (e.mode === 'wander' || e.mode === 'boss' || e.mode === 'recover') { // tránh nhau, không chồng lấn
+    if (e.mode === 'wander' || e.mode === 'boss') { // tránh nhau, không chồng lấn
       const cx = Math.floor(e.pos.x / WORLD.separationRadius), cy = Math.floor(e.pos.y / WORLD.separationRadius);
       let px = 0, py = 0;
       for (let ox = -1; ox <= 1; ox++) for (let oy = -1; oy <= 1; oy++) {
@@ -225,7 +253,7 @@ export class Game {
   // ---------- PvP ----------
   /** Chỉ ghép khi HP đầy; chọn ngẫu nhiên một đối thủ hợp lệ trong tầm tìm (GDD 6.1). */
   private pairUp() {
-    const idle = [...this.entities.values()].filter((e) => e.mode === 'wander' && this.full(e));
+    const idle = [...this.entities.values()].filter((e) => e.mode === 'wander' && e.cool <= 0 && this.full(e));
     const cell = DUEL.searchRadius;
     const grid = new Map<number, Entity[]>();
     for (const e of idle) { const k = keyOf(e.pos.x, e.pos.y, cell); (grid.get(k) ?? grid.set(k, []).get(k)!).push(e); }
@@ -272,8 +300,9 @@ export class Game {
     this.fx.push({ t: 'duelEnd', winner: w.char.id, loser: l.char.id, gain: r.gain, loss: r.loss });
     l.char.hp = 0; // thua: về điểm xuất phát hồi phục
     w.char.hp = Math.max(w.char.hp, 1); // thắng: giữ HP còn lại, hồi tự nhiên
-    l.mode = 'recover'; w.mode = 'wander';
+    w.mode = 'wander'; w.cool = DUEL.cooldown * (0.6 + this.rng() * 1.2);
     w.foe = l.foe = null; w.fightT = l.fightT = 0;
+    this.toZone(l, l.pos); // người thua biến về Khu Tu Luyện
     this.duelsFinished++;
   }
 
@@ -339,7 +368,7 @@ export class Game {
         const dmg = Math.round(maxHp(posOf(t.char.tuvi)) * BOSS.hitFrac);
         t.char.hp -= dmg;
         this.fx.push({ t: 'bossHurt', to: t.char.id, dmg });
-        if (t.char.hp <= 0) { t.char.hp = 0; t.mode = 'recover'; b.ring.delete(t.char.id); }
+        if (t.char.hp <= 0) { t.char.hp = 0; b.ring.delete(t.char.id); this.toZone(t, t.pos); }
       }
     }
     if (b.hp <= 0) this.endBoss(true);

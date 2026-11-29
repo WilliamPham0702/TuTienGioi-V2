@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
-import { Game, leaderboard, posOf, realmLabel, WORLD, maxHp, sizeMul, SKILLS, type Entity, type Fx } from '@ttg/core';
-import { AURA, CHAR_H, CHAR_W, makeBossTexture, makeCharTextures, makeFxTextures } from './art';
+import { Game, leaderboard, posOf, realmLabel, WORLD, ZONE, ZONE_SEATS, maxHp, sizeMul, SKILLS, type Entity, type Fx } from '@ttg/core';
+import { ARM_LEN, AURA, CHAR_H, makeBossTexture, makeCharTextures, makeFxTextures, SHOULDER } from './art';
 
 interface Meta {
   layers: { name: string }[];
@@ -13,7 +13,12 @@ interface Meta {
   };
 }
 
-interface View { c: Phaser.GameObjects.Container; body: Phaser.GameObjects.Image; aura: Phaser.GameObjects.Image; name: Phaser.GameObjects.Text; realm: Phaser.GameObjects.Text; hp: Phaser.GameObjects.Graphics; seed: number }
+interface View {
+  c: Phaser.GameObjects.Container; rig: Phaser.GameObjects.Container; body: Phaser.GameObjects.Image;
+  armF: Phaser.GameObjects.Image; armB: Phaser.GameObjects.Image; shadow: Phaser.GameObjects.Image;
+  aura: Phaser.GameObjects.Image; name: Phaser.GameObjects.Text; realm: Phaser.GameObjects.Text; hp: Phaser.GameObjects.Graphics;
+  seed: number; cast: { until: number; r: number } | null; sitFx: number;
+}
 
 const NAMES = ['Lăng', 'Hàn', 'Vân', 'Nguyệt', 'Phong', 'Thanh', 'Diệp', 'Tuyết', 'Long', 'Kiếm', 'Mộc', 'Hỏa', 'Thủy', 'Kim', 'Thổ', 'Lam', 'Bạch', 'Mặc', 'Liên', 'Ảnh'];
 const COMMENTS = ['Cố lên!', 'Đánh đi!', 'Tu vi cao quá', 'Đột phá nào', 'Boss kìa', 'Hay quá', 'Theo dõi nha', 'Sắp lên cảnh giới rồi'];
@@ -60,8 +65,8 @@ export class WorldScene extends Phaser.Scene {
     this.buildMap(this.cache.json.get('meta') as Meta);
     this.fitCamera();
     this.scene.launch('hud');
-    for (let i = 0; i < this.bots; i++) this.spawnBot();
-    for (let i = 0; i < 40; i++) this.sim.tick(); // khởi động để mọi người không đứng chồng nhau
+    // khởi động: người vào lần lượt (như LIVE thật), để khi mở màn hình mọi người đã tản ra khỏi Khu Tu Luyện
+    for (let i = 0, n = 0; i < this.bots * 3 + 260; i++) { if (i % 3 === 0 && n < this.bots) { this.spawnBot(); n++; } this.sim.tick(); }
     (window as unknown as { __ttg: unknown }).__ttg = { sim: this.sim, scene: this };
     this.scale.on('resize', () => this.fitCamera());
   }
@@ -89,10 +94,10 @@ export class WorldScene extends Phaser.Scene {
     for (const t of a.trees) {
       const [bx, by, bw, bh] = t.bbox as [number, number, number, number];
       const [px, py] = t.pivot as [number, number];
-      const s = this.add.image(px, py, t.id).setOrigin((px - bx) / bw, (py - by) / bh).setDisplaySize(bw, bh).setDepth(py - 1000 + 2000 * 0 + py * 0 - 60);
-      s.setDepth(-60 + py / 10000);
+      const s = this.add.image(px, py, t.id).setOrigin((px - bx) / bw, (py - by) / bh).setDisplaySize(bw, bh).setDepth(py);
       this.trees.push({ s, ph: Math.random() * 6.28, amp: t.id.includes('pine') ? 0.018 : 0.03 });
     }
+    this.buildZone();
     add('09_foreground', 5000);
     for (const m of a.mist_emitters) {
       const s = this.add.image(m.x, m.y, 'soft').setDisplaySize(m.r * 3, m.r * 2).setAlpha(0.35).setBlendMode(Phaser.BlendModes.ADD).setDepth(4900);
@@ -106,6 +111,17 @@ export class WorldScene extends Phaser.Scene {
       }
     }
     const mist = add('10_mist_front', 4990); this.clouds.push({ o: mist, base: 960, amp: 40, sp: 0.04 });
+  }
+
+  /** Khu Tu Luyện: vòng sáng, biển hiệu và chiếu sen ở từng chỗ ngồi. */
+  private zoneGlow?: Phaser.GameObjects.Image;
+  private buildZone() {
+    const g = this.add.image(ZONE.cx, ZONE.cy, 'soft').setTint(0x9fe8ff).setBlendMode(Phaser.BlendModes.ADD).setDisplaySize(ZONE.rx * 2.9, ZONE.ry * 3.4).setAlpha(0.3).setDepth(-65);
+    this.zoneGlow = g;
+    const ring = this.add.ellipse(ZONE.cx, ZONE.cy, ZONE.rx * 2, ZONE.ry * 2).setStrokeStyle(3, 0xbff3ff, 0.55).setDepth(-64);
+    this.tweens.add({ targets: ring, alpha: 0.35, duration: 1800, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    for (const s of ZONE_SEATS) this.add.image(s.x, s.y + 2, 'mat').setDepth(-63);
+    this.add.text(ZONE.cx, ZONE.cy - ZONE.ry - 22, 'KHU TU LUYỆN', { fontFamily: FONT, fontSize: '22px', color: '#d8f6ff', stroke: '#0a2a3c', strokeThickness: 5, fontStyle: 'bold' }).setOrigin(0.5).setDepth(ZONE.cy - ZONE.ry - 22 + 300).setAlpha(0.9);
   }
 
   // ---------- Camera: vừa khung; màn dọc thì cắt giữa và tự lia ----------
@@ -156,7 +172,7 @@ export class WorldScene extends Phaser.Scene {
     }
     if (Math.random() < 0.5 && ids.length) this.floatComment(this.sim.entities.get(ids[Math.floor(Math.random() * ids.length)]!)!.char.name, COMMENTS[Math.floor(Math.random() * COMMENTS.length)]!);
     if (Math.random() < 0.15 && ids.length > 20) this.sim.handle({ id: 'l-' + Math.random(), type: 'leave', userId: ids[Math.floor(Math.random() * ids.length)]! });
-    if (this.sim.entities.size < this.bots) this.spawnBot();
+    for (let k = 0; k < 3 && this.sim.entities.size < this.bots; k++) this.spawnBot();
   }
 
   private floatHeart() { this.events.emit('heart'); }
@@ -178,6 +194,9 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private syncViews() {
+    let fi = 0, rc = 0;
+    for (const e of this.sim.entities.values()) { if (e.mode === 'fight') fi++; else if (e.mode === 'recover') rc++; }
+    this.fighters = fi; this.recovering = rc;
     const alive = this.sim.entities;
     for (const [id, v] of this.views) if (!alive.has(id)) { v.c.destroy(); this.views.delete(id); }
     for (const [id, e] of alive) {
@@ -188,48 +207,104 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private makeView(e: Entity): View {
+    const id = e.char.linhCan;
+    const shadow = this.add.image(0, 2, 'shadow').setOrigin(0.5, 0.5);
     const aura = this.add.image(0, -4, 'aura').setOrigin(0.5, 0.5);
-    const body = this.add.image(0, 0, 'ch_' + e.char.linhCan).setOrigin(0.5, 0.96);
+    const armB = this.add.image(-SHOULDER.x, SHOULDER.y, 'arm_' + id).setOrigin(0.5, 0.1).setTint(0xb8b8b8);
+    const body = this.add.image(0, 0, 'ch_' + id).setOrigin(0.5, 0.96);
+    const armF = this.add.image(SHOULDER.x, SHOULDER.y, 'arm_' + id).setOrigin(0.5, 0.1);
+    const rig = this.add.container(0, 0, [armB, body, armF]);
     const name = this.add.text(0, -CHAR_H - 14, e.char.name, { fontFamily: FONT, fontSize: '15px', color: '#ffffff', stroke: '#0a0f1c', strokeThickness: 4 }).setOrigin(0.5, 1).setAlpha(0.85);
     const realm = this.add.text(0, -CHAR_H, '', { fontFamily: FONT, fontSize: '13px', color: '#ffe9a8', stroke: '#0a0f1c', strokeThickness: 3 }).setOrigin(0.5, 1);
     const hp = this.add.graphics();
-    const c = this.add.container(e.pos.x, e.pos.y, [aura, body, hp, name, realm]);
-    return { c, body, aura, name, realm, hp, seed: Math.random() * 6.28 };
+    const c = this.add.container(e.pos.x, e.pos.y, [shadow, aura, rig, hp, name, realm]);
+    return { c, rig, body, armF, armB, shadow, aura, name, realm, hp, seed: Math.random() * 6.28, cast: null, sitFx: 0 };
+  }
+
+  private isSeated(e: Entity) {
+    return e.mode === 'recover' && Math.hypot(e.target.x - e.pos.x, e.target.y - e.pos.y) < 6;
   }
 
   private updateView(v: View, e: Entity) {
     const t = this.time.now / 1000;
-    const moving = e.mode === 'wander' || e.mode === 'meet' || e.mode === 'boss' || (e.mode === 'recover' && Math.hypot(e.spawn.x - e.pos.x, e.spawn.y - e.pos.y) > 6);
-    const bob = moving ? Math.abs(Math.sin(t * 7 + v.seed)) * 5 : Math.sin(t * 2 + v.seed) * 1.2;
-    v.c.setPosition(e.pos.x, e.pos.y);
-    v.c.setDepth(e.pos.y).setScale(sizeMul(posOf(e.char.tuvi)));
-    v.body.setY(-bob).setFlipX(e.facing < 0);
-    v.body.setAngle(moving ? Math.sin(t * 7 + v.seed) * 3 : e.mode === 'fight' ? Math.sin(t * 14 + v.seed) * 5 : 0);
-    v.body.setAlpha(e.mode === 'recover' && e.char.hp < maxHp(posOf(e.char.tuvi)) ? 0.55 : 1);
+    const seated = this.isSeated(e);
+    const moving = !seated && (e.mode === 'wander' || e.mode === 'meet' || e.mode === 'boss' || e.mode === 'exit' || e.mode === 'recover');
+    const phase = t * 7 + v.seed;
+    const bob = moving ? Math.abs(Math.sin(phase)) * 5 : seated ? Math.sin(t * 1.6 + v.seed) * 1.5 : Math.sin(t * 2 + v.seed) * 1.2;
     const p = posOf(e.char.tuvi);
-    v.aura.setTint(AURA[p.realm]!).setAlpha(0.35 + 0.5 * (p.realm / 9)).setScale(0.8 + p.realm * 0.07 + Math.sin(t * 2 + v.seed) * 0.03);
+    const m = maxHp(p);
+    v.c.setPosition(e.pos.x, e.pos.y);
+    v.c.setDepth(e.pos.y).setScale(sizeMul(p));
+    v.rig.setScale(e.facing < 0 ? -1 : 1, 1);
+    // thân: ngồi thì thấp xuống và thở; đi thì nhún
+    v.body.setY(seated ? -2 + bob : -bob).setScale(1, seated ? 0.8 : 1);
+    v.body.setAngle(moving ? Math.sin(phase) * 3 : e.mode === 'fight' ? Math.sin(t * 14 + v.seed) * 5 : 0);
+    // tay
+    const casting = v.cast && v.cast.until > this.time.now;
+    const sy = seated ? SHOULDER.y + 14 : SHOULDER.y;
+    v.armF.setY(sy - (moving ? bob : 0)).setX(SHOULDER.x); v.armB.setY(sy - (moving ? bob : 0));
+    if (casting) {
+      v.armF.setRotation(v.cast!.r);
+      v.armB.setRotation(0.25 + Math.sin(t * 10) * 0.05);
+    } else if (seated) {
+      v.armF.setRotation(1.15); v.armB.setRotation(-1.15); // chắp tay trước bụng
+    } else if (moving) {
+      v.armF.setRotation(Math.sin(phase) * 0.55); v.armB.setRotation(-Math.sin(phase) * 0.55);
+    } else {
+      v.armF.setRotation(0.08 + Math.sin(t * 2 + v.seed) * 0.03); v.armB.setRotation(-0.08);
+    }
+    v.shadow.setAlpha(seated ? 0.35 : 1);
+    v.aura.setTint(seated ? 0x9fe8ff : AURA[p.realm]!)
+      .setAlpha(seated ? 0.5 + Math.sin(t * 1.6 + v.seed) * 0.12 : 0.35 + 0.5 * (p.realm / 9))
+      .setScale((seated ? 1.05 : 0.8 + p.realm * 0.07) + Math.sin(t * 2 + v.seed) * 0.03);
+    // nhãn: đỡ rối — người đang ngồi tu luyện không hiện tên/cảnh giới
+    const quiet = e.mode === 'recover';
+    const star = !quiet && (this.topIds.has(e.char.id) || (e.mode === 'fight' && this.fighters <= 10));
     const lbl = realmLabel(e.char.tuvi);
-    const star = this.topIds.has(e.char.id) || e.mode === 'fight';
     v.realm.setVisible(star);
-    v.name.setVisible(star || this.sim.entities.size <= 25).setColor(this.topIds.has(e.char.id) ? '#ffe08a' : '#ffffff');
+    v.name.setVisible(!quiet && (star || this.sim.entities.size <= 25)).setColor(this.topIds.has(e.char.id) ? '#ffe08a' : '#ffffff');
     if (star && v.realm.text !== lbl) v.realm.setText(lbl);
     if (v.name.text !== e.char.name) v.name.setText(e.char.name);
     v.hp.clear();
-    if (e.mode === 'fight' || e.mode === 'boss' || e.mode === 'recover') {
-      const m = maxHp(p), w = 56, f = Math.max(0, Math.min(1, e.char.hp / m));
+    const hurt = e.char.hp < m;
+    if (e.mode === 'fight' || e.mode === 'boss' || (e.mode === 'recover' && hurt && this.recovering <= 16)) {
+      const w = 56, f = Math.max(0, Math.min(1, e.char.hp / m));
       v.hp.fillStyle(0x000000, 0.6).fillRect(-w / 2 - 1, -CHAR_H + 6, w + 2, 8);
       v.hp.fillStyle(f > 0.5 ? 0x5ee08a : f > 0.25 ? 0xf2c14e : 0xf2584e, 1).fillRect(-w / 2, -CHAR_H + 7, w * f, 6);
     }
+    // ngồi hồi máu: thỉnh thoảng bay lên một đốm sáng
+    if (seated && hurt && this.liveFx < 90 && Math.random() < 0.02) this.sparkle(e.pos.x + (Math.random() - 0.5) * 30, e.pos.y - 30);
+  }
+
+  private sparkle(x: number, y: number) {
+    const s = this.add.image(x, y, 'soft').setTint(0x9fe8ff).setBlendMode(Phaser.BlendModes.ADD).setDepth(7000).setScale(0.12);
+    this.liveFx++;
+    this.tweens.add({ targets: s, y: y - 50, alpha: 0, duration: 1100, onComplete: () => { s.destroy(); this.liveFx--; } });
+  }
+
+  /** Dịch chuyển về Khu Tu Luyện: bóng mờ dần ở chỗ cũ, cột sáng ở chỗ mới. */
+  private teleportFx(from: { x: number; y: number } | null, to: { x: number; y: number }, id: string) {
+    const pillar = (x: number, y: number, col: number, up: boolean) => {
+      const b = this.add.rectangle(x, y - 70, 30, 150, col, 0.7).setBlendMode(Phaser.BlendModes.ADD).setDepth(7000);
+      this.liveFx++;
+      this.tweens.add({ targets: b, scaleX: 0.1, alpha: 0, y: up ? y - 120 : y - 20, duration: 520, onComplete: () => { b.destroy(); this.liveFx--; } });
+    };
+    if (from) pillar(from.x, from.y, 0xff9aa8, true);
+    pillar(to.x, to.y, 0x9fe8ff, false);
+    const v = this.views.get(id);
+    if (v) { v.c.setAlpha(0); this.tweens.add({ targets: v.c, alpha: 1, duration: 600 }); }
   }
 
   // ---------- Hiệu ứng ----------
   private liveFx = 0;
+  private fighters = 0;
+  private recovering = 0;
 
   /** Kỹ năng thứ r (Đại Cảnh r) mang dấu ấn của mọi kỹ năng 0..r; cấp Tiểu Cảnh chỉ đổi sát thương, không đổi hình ảnh (GDD 4.x). */
-  private castSkill(from: { x: number; y: number }, to: { x: number; y: number }, realm: number, crit: boolean) {
+  private castSkill(from: { x: number; y: number }, to: { x: number; y: number }, realm: number, crit: boolean, hand?: { x: number; y: number }) {
     const heavy = this.liveFx > 70; // đông người: chỉ vẽ lớp mới nhất để giữ FPS
     const first = heavy ? realm : 0;
-    const sx = from.x, sy = from.y - 55, tx = to.x, ty = to.y - 55;
+    const sx = hand?.x ?? from.x, sy = hand?.y ?? from.y - 55, tx = to.x, ty = to.y - 55;
     const dist = Math.hypot(tx - sx, ty - sy), dur = Math.min(420, 160 + dist * 0.5);
     for (let r = first; r <= realm; r++) {
       const col = SKILLS[r]!.color;
@@ -247,6 +322,23 @@ export class WorldScene extends Phaser.Scene {
         this.tweens.add({ targets: l, x: tx, y: ty + (k - 1) * 10, alpha: 0.2, duration: dur * 0.8, onComplete: () => { l.destroy(); this.liveFx--; } });
       }
     }
+  }
+
+  /** Giơ tay về phía mục tiêu rồi mới phóng chiêu từ bàn tay. */
+  private raiseArm(id: string, a: { x: number; y: number }, to: { x: number; y: number }, realm: number, crit: boolean, _h: number) {
+    const v = this.views.get(id), e = this.sim.entities.get(id);
+    if (!v || !e) { this.castSkill(a, to, realm, crit); return; }
+    const sc = sizeMul(posOf(e.char.tuvi));
+    const face = to.x >= a.x ? 1 : -1;
+    e.facing = face;
+    const dx = Math.abs(to.x - a.x), dy = (to.y - 55) - (a.y - 66 * sc);
+    const r = Math.max(-2.5, Math.min(-0.6, Math.atan2(-dx, dy)));
+    v.cast = { until: this.time.now + 420, r };
+    this.tweens.add({ targets: v.armF, scaleY: 1.12, duration: 90, yoyo: true });
+    this.time.delayedCall(130, () => {
+      const hand = { x: a.x + face * (SHOULDER.x - Math.sin(r) * ARM_LEN) * sc, y: a.y + (SHOULDER.y + Math.cos(r) * ARM_LEN) * sc };
+      this.castSkill(a, to, realm, crit, hand);
+    });
   }
 
   private impact(x: number, y: number, r: number, col: number) {
@@ -270,11 +362,13 @@ export class WorldScene extends Phaser.Scene {
     const at = (id: string) => this.sim.entities.get(id)?.pos;
     if (f.t === 'hit') {
       const a = at(f.from), p = at(f.to); if (!p) return;
-      if (a) this.castSkill(a, p, f.realm, f.crit);
+      if (a) this.raiseArm(f.from, a, p, f.realm, f.crit, 55);
       this.time.delayedCall(260, () => {
         this.floatText(p.x + (Math.random() - 0.5) * 24, p.y - CHAR_H - 20, String(f.dmg), f.crit ? '#ffd24a' : '#ffffff', f.crit ? 32 : 20);
         if (f.crit) { this.floatText(p.x, p.y - CHAR_H - 56, 'CHÍ MẠNG', '#ff7a5c', 18); if (f.realm >= 4) this.cameras.main.shake(120, 0.0025); }
       });
+    } else if (f.t === 'teleport') {
+      this.teleportFx(f.from, f.to, f.id);
     } else if (f.t === 'breakthrough') {
       const p = at(f.id); if (!p) return;
       const major = f.kind === 'realm';
@@ -293,7 +387,7 @@ export class WorldScene extends Phaser.Scene {
     } else if (f.t === 'bossSpawn') { this.say(`${f.name} giáng thế!`, '#ff9fb2'); this.cameras.main.shake(500, 0.004); }
     else if (f.t === 'bossHit') {
       const b = this.sim.boss, a = at(f.from); if (!b) return;
-      if (a) this.castSkill(a, { x: b.pos.x + (Math.random() - 0.5) * 120, y: b.pos.y + 20 }, f.realm, f.crit);
+      if (a) this.raiseArm(f.from, a, { x: b.pos.x + (Math.random() - 0.5) * 120, y: b.pos.y + 20 }, f.realm, f.crit, 55);
       this.time.delayedCall(280, () => this.floatText(b.pos.x + (Math.random() - 0.5) * 220, b.pos.y - 150 - Math.random() * 40, String(f.dmg), f.crit ? '#ffd24a' : '#ffe9a8', f.crit ? 28 : 20));
     } else if (f.t === 'bossHurt') {
       const p = at(f.to); if (p) this.floatText(p.x, p.y - CHAR_H - 10, String(f.dmg), '#ff6b7a', 24);

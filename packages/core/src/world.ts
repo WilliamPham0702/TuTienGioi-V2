@@ -1,5 +1,5 @@
 import { WALK_GRID } from './walkgrid';
-import { WORLD } from './config';
+import { WORLD, ZONE } from './config';
 import type { Rng } from './rng';
 
 export interface Vec { x: number; y: number }
@@ -45,13 +45,13 @@ export const WORLD_CENTER: Vec = (() => {
 })();
 
 /** Bước đi về đích; chạm vật cản thì thử trượt theo từng trục, vẫn kẹt thì báo false. */
-export function stepToward(p: Vec, target: Vec, dist: number): boolean {
+export function stepToward(p: Vec, target: Vec, dist: number, free = false): boolean {
   const dx = target.x - p.x, dy = target.y - p.y;
   const d = Math.hypot(dx, dy);
   if (d < 1e-6) return true;
   const k = Math.min(1, dist / d);
   const nx = p.x + dx * k, ny = p.y + dy * k;
-  if (isWalkable(nx, ny)) { p.x = nx; p.y = ny; return true; }
+  if (free || isWalkable(nx, ny)) { p.x = nx; p.y = ny; return true; }
   if (isWalkable(nx, p.y)) { p.x = nx; return true; }
   if (isWalkable(p.x, ny)) { p.y = ny; return true; }
   return false;
@@ -61,3 +61,21 @@ export const clampWorld = (p: Vec) => {
   p.x = Math.min(WORLD.width, Math.max(0, p.x));
   p.y = Math.min(WORLD.height, Math.max(0, p.y));
 };
+
+/** Chỗ ngồi trong Khu Tu Luyện: lưới các điểm nằm trong elip. */
+export const ZONE_SEATS: Vec[] = (() => {
+  const out: Vec[] = [];
+  const rx = ZONE.rx - 22, ry = ZONE.ry - 14;
+  for (let dy = -ry; dy <= ry; dy += ZONE.seatDy) {
+    const row = Math.round(dy / ZONE.seatDy) % 2 ? ZONE.seatDx / 2 : 0;
+    for (let dx = -rx; dx <= rx; dx += ZONE.seatDx) {
+      const x = dx + row;
+      if ((x / rx) ** 2 + (dy / ry) ** 2 <= 1) out.push({ x: ZONE.cx + x, y: ZONE.cy + dy });
+    }
+  }
+  return out;
+})();
+
+/** Điểm bước ra khỏi khu (mép dưới elip, đi được) rồi mới khám phá. */
+export const ZONE_EXIT: Vec = nearestWalkable({ x: ZONE.cx, y: ZONE.cy + ZONE.ry + 40 });
+export const inZone = (p: Vec) => ((p.x - ZONE.cx) / (ZONE.rx + 12)) ** 2 + ((p.y - ZONE.cy) / (ZONE.ry + 10)) ** 2 <= 1;
