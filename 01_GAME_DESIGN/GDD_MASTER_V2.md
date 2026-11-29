@@ -211,8 +211,15 @@ Ngưỡng Tu Vi tích lũy cũ đã xác nhận:
 **CONFIRMED — Câu 20–24, 65.**
 - Mỗi Đại Cảnh có 4 Tiểu Cảnh: Sơ Kỳ, Trung Kỳ, Hậu Kỳ, Viên Mãn.
 - Đột phá Tiểu Cảnh tự động khi đạt ngưỡng tương ứng.
-- Đột phá Đại Cảnh chỉ cần đạt ngưỡng Tu Vi.
-- Đột phá Đại Cảnh làm tăng HP tối đa và hồi đầy HP ngay lập tức.
+- ~~Đột phá Đại Cảnh chỉ cần đạt ngưỡng Tu Vi.~~ **SUPERSEDED bởi D-046 (2.6).**
+- Đột phá Đại Cảnh làm tăng HP tối đa và hồi đầy HP ngay lập tức (xảy ra khi độ kiếp xong).
+
+**CONFIRMED — PO 2026-11-29 (D-046): độ kiếp xong mới lên Đại Cảnh.**
+- Khi Tu Vi chạm ngưỡng Đại Cảnh kế tiếp, nhân vật chưa lên ngay: Tu Vi dừng sát ngưỡng, nhân vật chuyển sang trạng thái độ Thiên Kiếp (đứng yên/ngồi tụ khí, không bị ghép PvP, không vào Boss hay sự kiện).
+- Tu Vi kiếm thêm trong lúc chờ/độ kiếp được giữ lại, cộng sau khi độ kiếp xong (Tu Vi dư vẫn được giữ). Nếu phần dư vượt cả Đại Cảnh kế tiếp thì phải độ kiếp tiếp.
+- Độ kiếp không thất bại, không mất Tu Vi. Chỉ chờ đến khi đứng ở trạng thái đi dạo (đang PvP/Boss/sự kiện thì đợi xong).
+- [PROPOSED/TUNABLE] Thời gian độ kiếp = 6 giây + 0,7 giây × số thứ tự Đại Cảnh sắp lên (`KIEP` trong config.ts).
+- Rời LIVE giữa kiếp: Tu Vi chờ được cộng luôn vào nhân vật.
 
 ### 4.4 Thuộc tính tăng trưởng
 
@@ -543,6 +550,7 @@ Giới hạn chống spam: gộp tin cùng loại trong cùng một giây; khi q
 - HP = 0: animation tử vong riêng theo Đại Cảnh; sau đó hồi phục.
 - Hồi sinh: cinematic riêng theo Đại Cảnh, năng lượng/hào quang; khi HP 100% hoàn tất hồi sinh.
 - Đột phá Tiểu Cảnh: vòng năng lượng, hào quang, hiệu ứng theo Đại Cảnh và thông báo LIVE.
+- Thiên Kiếp (D-046): độ kiếp trước khi lên Đại Cảnh. Mây đen trên đầu, vòng khí dưới chân, sét đánh liên tục (4 + Đại Cảnh sắp lên tia, tia cuối cực mạnh); một người tại một thời điểm được toàn màn hình (trời tối, mây đen, mưa, chớp, rung, camera quay về người đó). Xong kiếp mới có cột sáng lên trời (to/lâu theo Đại Cảnh) và mưa hoa (Đại Cảnh 4-6)/mưa sao + ánh sáng chói (7-10) toàn màn hình.
 - Đột phá Đại Cảnh: cinematic riêng cho từng Đại Cảnh, thay đổi hào quang/năng lượng/môi trường; khác biệt rõ với Tiểu Cảnh.
 - Nếu nhiều người đột phá cùng lúc, tất cả hiệu ứng hiển thị đồng thời; camera vẫn góc rộng, không zoom/chuyển cảnh/chia màn hình.
 
@@ -699,6 +707,7 @@ Diễn biến:
 
 ## 19. Lịch sử phiên bản
 
+- **2.6 (2026-11-29 tối):** độ Thiên Kiếp xong mới lên Đại Cảnh (D-046, **SUPERSEDED** câu "chỉ cần đạt ngưỡng" ở 4.3); Thiên Kiếp toàn màn hình, cột sáng cao, mưa hoa/sao; PvP đứng đối diện cách nhau, mỗi cặp một màu; thanh máu trên đầu, Top 10 sát mép trên.
 - **1.0 (2026-11-27):** đồng bộ checkpoint 2026-11-26; gameplay 2.5D, offline BOT, Boss L1–L7, challenge/chức vụ.
 - **2.0 (2026-11-29):** cập nhật theo quyết định PO đến Câu 167; bản hợp nhất ban đầu ghi sai định dạng 3D toàn phần. Định dạng 2.5D được PO xác nhận lại và sửa trong bản hiệu chỉnh sau; các hệ thống gameplay PvP 1v1, Boss cộng đồng, offline pause, Top 10 realtime và HUD tối giản vẫn được giữ nguyên.
 - **2.5 (2026-11-29 tối):** bỏ dòng tin chạy chữ dưới Top 10 (**SUPERSEDED** 10.4); “A đã thắng B trong trận đấu pháp” hiện nổi trên đầu người thắng rồi tan, giống báo đột phá; tên nhân vật in đậm, cảnh giới in nghiêng mỗi Đại Cảnh một màu; bỏ chữ “Khu Tu Luyện”; thanh máu dời xuống chân để không che tên; khung chat LIVE tối đa 3 dòng, thấp, góc dưới trái.

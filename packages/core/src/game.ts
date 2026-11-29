@@ -1,4 +1,4 @@
-import { BOSS, BOSS_NAMES, COMBAT, DUEL, INVASION, REALMS, TU_VI, WORLD, ZONE } from './config';
+import { BOSS, BOSS_NAMES, COMBAT, DUEL, INVASION, KIEP, REALMS, TU_VI, WORLD, ZONE } from './config';
 import { addTuVi, applyPvpResult, createCharacter, linhCanMult, type Breakthrough, type Character } from './character';
 import { attackPower, castSeconds, heartPower, hitDamage } from './combat';
 import { maxHp, posOf, speedMul } from './realm';
@@ -10,8 +10,8 @@ export type GameEvent =
   | { id: string; type: 'leave'; userId: string }
   | { id: string; type: 'hearts'; userId: string; count: number };
 
-/** wander: khám phá/tìm trận; meet: đi tới đối thủ; fight: PvP; boss: đánh Boss; recover: ngồi luyện công trong Khu Tu Luyện; exit: đi ra khỏi khu; event: tham gia sự kiện Ma Vực Sâm Lấn. */
-export type Mode = 'wander' | 'meet' | 'fight' | 'boss' | 'recover' | 'exit' | 'event';
+/** wander: khám phá/tìm trận; meet: đi tới đối thủ; fight: PvP; boss: đánh Boss; recover: ngồi luyện công trong Khu Tu Luyện; exit: đi ra khỏi khu; event: tham gia sự kiện Ma Vực Sâm Lấn; kiep: đang độ Thiên Kiếp (đứng yên, xong mới lên Đại Cảnh). */
+export type Mode = 'wander' | 'meet' | 'fight' | 'boss' | 'recover' | 'exit' | 'event' | 'kiep';
 
 export interface Entity {
   char: Character;
@@ -27,6 +27,8 @@ export interface Entity {
   fightT: number;
   hearts: { t: number; n: number }[]; // tim của chính người này trong cửa sổ gần nhất
   demon: boolean; // đang bị Ma Vực xâm chiếm (chỉ trong sự kiện)
+  kiep: { t: number; total: number; to: number } | null; // đang độ kiếp để lên Đại Cảnh `to`
+  pendingTuVi: number; // Tu Vi kiếm được trong lúc chờ/độ kiếp, cộng sau khi độ kiếp xong
 }
 
 export type InvasionPhase = 'infect' | 'form' | 'battle' | 'bless';
@@ -67,6 +69,7 @@ export interface BossState {
 /** Sự kiện để client vẽ. `realm`/`sub` của người tung giúp chọn hiệu ứng kỹ năng kế thừa. */
 export type Fx =
   | { t: 'hit'; from: string; to: string; dmg: number; crit: boolean; realm: number; sub: number }
+  | { t: 'kiepStart'; id: string; realm: number; seconds: number } // bắt đầu độ kiếp để lên Đại Cảnh `realm`
   | { t: 'breakthrough'; id: string; kind: Breakthrough['kind']; realm: number }
   | { t: 'teleport'; id: string; from: Vec | null; to: Vec } // biến mất ở `from` (null = mới xuất hiện), hiện ở `to`
   | { t: 'duelEnd'; winner: string; loser: string; gain: number; loss: number }
@@ -135,7 +138,7 @@ export class Game {
     let c = this.offline.get(id);
     if (c) { this.offline.delete(id); c.name = name; c.online = true; }
     else c = createCharacter(id, name, this.rng);
-    const e: Entity = { char: c, pos: { x: 0, y: 0 }, target: { x: 0, y: 0 }, seat: -1, sitT: 0, cool: 0, mode: 'recover', facing: 1, foe: null, castTimer: this.rng() * 3, fightT: 0, hearts: [], demon: false };
+    const e: Entity = { char: c, pos: { x: 0, y: 0 }, target: { x: 0, y: 0 }, seat: -1, sitT: 0, cool: 0, mode: 'recover', facing: 1, foe: null, castTimer: this.rng() * 3, fightT: 0, hearts: [], demon: false, kiep: null, pendingTuVi: 0 };
     this.entities.set(id, e);
     this.toZone(e, null); // người mới (hoặc quay lại LIVE) luôn xuất hiện ở Khu Tu Luyện
     const full = c.hp >= maxHp(posOf(c.tuvi)) - 1e-6;
@@ -164,6 +167,7 @@ export class Game {
     if (!e) return;
     if (e.foe) { e.foe.foe = null; e.foe.mode = 'wander'; e.foe.fightT = 0; }
     this.releaseSeat(e);
+    if (e.pendingTuVi > 0 || e.kiep) { e.kiep = null; const pend = e.pendingTuVi; e.pendingTuVi = 0; addTuVi(e.char, pend + 2 * KIEP.eps); } // rời LIVE giữa chừng: lưu Tu Vi chờ vào nhân vật (lên cảnh giới luôn, không còn người xem)
     e.char.online = false;
     this.offline.set(id, e.char);
     this.entities.delete(id);
@@ -172,8 +176,34 @@ export class Game {
     e.demon = false;
   }
 
-  private gain(e: Entity, amount: number) {
-    for (const b of addTuVi(e.char, amount)) this.fx.push({ t: 'breakthrough', id: e.char.id, kind: b.kind, realm: b.to.realm });
+  private gain(e: Entity, amount: number) { this.grantTuVi(e, amount); }
+
+  /**
+   * Cộng Tu Vi có kiểm soát Đại Cảnh (PO 29/11): Tu Vi dừng sát ngưỡng Đại Cảnh kế tiếp, phần dư chờ độ kiếp xong mới cộng.
+   * `crossing` chỉ dùng khi vừa độ kiếp xong: cho vượt đúng một ngưỡng.
+   */
+  private grantTuVi(e: Entity, amount: number, crossing = false) {
+    if (amount <= 0) return;
+    const c = e.char;
+    if (!crossing && (e.kiep || e.pendingTuVi > 0)) { e.pendingTuVi += amount; return; }
+    const last = REALMS.length - 1, r = posOf(c.tuvi).realm, ceilRealm = crossing ? r + 1 : r;
+    const ceiling = ceilRealm >= last ? Infinity : REALMS[ceilRealm]!.cap - KIEP.eps;
+    const add = Math.min(amount, ceiling - c.tuvi);
+    if (add > 0) for (const b of addTuVi(c, add)) this.fx.push({ t: 'breakthrough', id: c.id, kind: b.kind, realm: b.to.realm });
+    if (amount - add > 1e-9) e.pendingTuVi += amount - add;
+  }
+
+  private startKiep(e: Entity) {
+    const to = posOf(e.char.tuvi).realm + 1, total = KIEP.baseSeconds + KIEP.perRealm * to;
+    e.mode = 'kiep'; e.kiep = { t: 0, total, to }; e.foe = null; e.target = { ...e.pos };
+    this.fx.push({ t: 'kiepStart', id: e.char.id, realm: to, seconds: total });
+  }
+
+  private finishKiep(e: Entity) {
+    e.kiep = null; e.mode = 'wander'; e.cool = DUEL.cooldown * (0.6 + this.rng() * 1.2);
+    this.newTarget(e);
+    const pend = e.pendingTuVi; e.pendingTuVi = 0;
+    this.grantTuVi(e, pend + 2 * KIEP.eps, true); // lên Đại Cảnh mới; nếu còn dư vượt cả Đại Cảnh kế tiếp thì lại chờ độ kiếp tiếp
   }
 
   allCharacters(): Character[] { return [...this.entities.values()].map((e) => e.char).concat([...this.offline.values()]); }
@@ -216,6 +246,8 @@ export class Game {
       this.regen(e, dt);
       this.move(e, dt, grid);
       if (e.mode === 'fight') this.fight(e, dt);
+      if (e.mode === 'wander' && e.pendingTuVi > 0 && !this.boss && !this.invasion) this.startKiep(e);
+      else if (e.mode === 'kiep' && e.kiep) { e.kiep.t += dt; if (e.kiep.t >= e.kiep.total) this.finishKiep(e); }
     }
     // Boss: người hồi đủ HP thì quay lại đánh
     if (this.boss) for (const e of list) if (e.mode === 'wander') this.joinBoss(e);
@@ -363,7 +395,7 @@ export class Game {
   }
 
   private finishDuel(w: Entity, l: Entity) {
-    const r = applyPvpResult(w.char, l.char);
+    const r = applyPvpResult(w.char, l.char, (_c, a) => { this.grantTuVi(w, a); return []; });
     for (const b of r.events) this.fx.push({ t: 'breakthrough', id: w.char.id, kind: b.kind, realm: b.to.realm });
     this.fx.push({ t: 'duelEnd', winner: w.char.id, loser: l.char.id, gain: r.gain, loss: r.loss });
     l.char.hp = 0; // thua: về điểm xuất phát hồi phục

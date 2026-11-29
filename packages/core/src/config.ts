@@ -119,6 +119,9 @@ export const WORLD = {
   regenHeartCap: 2,
 } as const;
 
+/** [PO 29/11] Độ kiếp: chạm ngưỡng Đại Cảnh thì phải độ Thiên Kiếp xong mới lên Đại Cảnh mới. Trong lúc độ kiếp người đó đứng yên, không bị ghép trận/Boss/sự kiện; Tu Vi kiếm thêm được giữ lại, cộng sau khi độ kiếp xong. Thời gian [PROPOSED] = baseSeconds + perRealm × Đại Cảnh sắp lên. */
+export const KIEP = { baseSeconds: 6, perRealm: 0.7, eps: 0.001 } as const;
+
 /** [PROPOSED] Ghép cặp PvP. */
 export const DUEL = {
   meetDistance: 220, // [PO 29/11] hai bên đứng đối diện cách nhau khoảng vừa (px thế giới) rồi bắn phép vào nhau

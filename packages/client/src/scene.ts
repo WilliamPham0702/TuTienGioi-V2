@@ -468,7 +468,7 @@ export class WorldScene extends Phaser.Scene {
 
   private updateView(v: View, e: Entity) {
     const t = this.time.now / 1000;
-    const seated = this.isSeated(e);
+    const seated = this.isSeated(e) || e.mode === 'kiep'; // độ kiếp: ngồi xếp bằng tụ khí
     const moving = !seated && (e.mode === 'wander' || e.mode === 'meet' || e.mode === 'boss' || e.mode === 'exit' || e.mode === 'recover');
     const phase = t * 7 + v.seed;
     const bob = moving ? Math.abs(Math.sin(phase)) * 5 : seated ? Math.sin(t * 1.6 + v.seed) * 1.5 : Math.sin(t * 2 + v.seed) * 1.2;
@@ -546,14 +546,16 @@ export class WorldScene extends Phaser.Scene {
     const target = Math.max(0.6, Math.min(2.4, (11 * Math.min(window.devicePixelRatio || 1, 2) / 15) / this.camZoom)); // chữ luôn đọc được dù camera xa hay gần
     const ls = target / kk;
     v.name.setScale(ls); v.realm.setScale(ls);
-    v.realm.setY(-CHAR_H - 2).setColor('#' + AURA[p.realm]!.toString(16).padStart(6, '0'));
-    v.name.setY(-CHAR_H - 2 - (v.realm.visible ? 14 * ls : 0)); // tên nằm trên dòng cảnh giới, không đè nhau dù chữ phóng to
-    v.hp.clear();
     const hurt = e.char.hp < m;
-    if (e.mode === 'fight' || e.mode === 'boss' || (e.mode === 'recover' && hurt && this.recovering <= 16)) {
+    const showBar = e.mode === 'fight' || e.mode === 'boss' || (e.mode === 'recover' && hurt && this.recovering <= 16);
+    const up = showBar ? 10 : 0; // có thanh máu thì chữ nhích lên một chút để thanh máu nằm ngay trên đầu, sát tên
+    v.realm.setY(-CHAR_H - 2 - up).setColor('#' + AURA[p.realm]!.toString(16).padStart(6, '0'));
+    v.name.setY(-CHAR_H - 2 - up - (v.realm.visible ? 14 * ls : 0)); // tên nằm trên dòng cảnh giới, không đè nhau dù chữ phóng to
+    v.hp.clear();
+    if (showBar) {
       const w = 56, f = Math.max(0, Math.min(1, e.char.hp / m));
-      v.hp.fillStyle(0x000000, 0.6).fillRect(-w / 2 - 1, 5, w + 2, 8); // thanh máu dưới chân, không che tên
-      v.hp.fillStyle(f > 0.5 ? 0x5ee08a : f > 0.25 ? 0xf2c14e : 0xf2584e, 1).fillRect(-w / 2, 6, w * f, 6);
+      v.hp.fillStyle(0x000000, 0.65).fillRect(-w / 2 - 1, -CHAR_H - 9, w + 2, 8); // thanh máu ngay trên đầu, dưới tên
+      v.hp.fillStyle(f > 0.5 ? 0x5ee08a : f > 0.25 ? 0xf2c14e : 0xf2584e, 1).fillRect(-w / 2, -CHAR_H - 8, w * f, 6);
     }
     // ngồi hồi máu: thỉnh thoảng bay lên một đốm sáng
     if (seated && hurt && this.liveFx < 90 && Math.random() < 0.02) this.sparkle(e.pos.x + (Math.random() - 0.5) * 30, e.pos.y - 30);
@@ -645,30 +647,63 @@ export class WorldScene extends Phaser.Scene {
     this.impact(x, y - 30, 6, 0xcfe4ff);
   }
 
-  /** Thiên Kiếp khi đột phá Đại Cảnh giới: trời tối sầm, mây đen kéo tới, sét đánh nhiều lần (nhiều hơn khi cảnh giới cao), rồi mây tan, cột sáng bắn lên. */
-  private thienKiep(id: string, realm: number) {
+  /**
+   * Thiên Kiếp thật (PO 29/11): sim đưa người đó vào trạng thái độ kiếp `seconds` giây; hết giờ mới lên Đại Cảnh.
+   * Ai độ kiếp cũng có mây đen trên đầu, vòng khí dưới chân, sét đánh liên tục (4 + Đại Cảnh tia, tia cuối cực mạnh).
+   * Một người tại một thời điểm được "toàn màn hình": trời tối, mây đen phủ, mưa, chớp, rung, camera quay về người đó.
+   */
+  private thienKiep(id: string, realm: number, seconds: number) {
     const e0 = this.sim.entities.get(id); if (!e0) return;
-    this.kiepBusy = true;
-    const name = e0.char.name;
-    let at = { x: e0.pos.x, y: e0.pos.y };
-    // quay về người độ kiếp
-    this.spot = this.spot.filter((x) => x !== id); this.spot.unshift(id); this.shot = 'wide'; this.shotT = 0;
-    const bolts = 3 + Math.floor(realm / 2), start = 900, gap = 520;
-    const total = start + bolts * gap + 500;
-    this.say(`⚡ ${name} độ Thiên Kiếp!`, '#cfe4ff');
-    this.events.emit('kiep', realm, total);
+    const ms = (seconds * 1000) / this.speed;
+    const main = this.canKiep();
+    const col = AURA[realm]!;
+    const posNow = () => this.sim.entities.get(id)?.pos ?? e0.pos;
+    const bolts = 4 + realm, first = 0.18, lastAt = 0.9;
+    if (main) {
+      this.kiepBusy = true;
+      this.spot = this.spot.filter((x) => x !== id); this.spot.unshift(id); this.shot = 'wide'; this.shotT = 0; // camera quay về người độ kiếp
+      this.say(`⚡ ${e0.char.name} độ Thiên Kiếp — lên ${REALMS[realm]!.name}!`, '#cfe4ff');
+      this.events.emit('kiep', realm, ms);
+      this.time.delayedCall(ms, () => { this.kiepBusy = false; });
+      for (let k = 0; k < Math.floor(ms / 1400); k++) this.time.delayedCall(700 + k * 1400, () => this.cameras.main.shake(260, 0.0025)); // sấm rền
+    }
+    // mây đen trên đầu + vòng khí dưới chân (mọi người độ kiếp đều có)
+    const p0 = posNow();
+    const cloud = this.add.image(p0.x, this.topY(p0) - 120, 'soft').setTint(0x0c1022).setDepth(8500).setAlpha(0).setDisplaySize(340, 150);
+    const cloud2 = this.add.image(p0.x, this.topY(p0) - 110, 'soft').setTint(realm >= 6 ? 0x6a2a9a : 0x2a3a7a).setBlendMode(Phaser.BlendModes.ADD).setDepth(8501).setAlpha(0).setDisplaySize(240, 90);
+    const rune = this.add.image(p0.x, p0.y, 'ring').setTint(col).setBlendMode(Phaser.BlendModes.ADD).setDepth(3).setAlpha(0).setScale(0.9, 0.34);
+    this.liveFx += 3;
+    this.tweens.add({ targets: [cloud, rune], alpha: 0.95, duration: 600 });
+    this.tweens.add({ targets: rune, scaleX: 1.25 + realm * 0.08, scaleY: 0.46 + realm * 0.02, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    this.tweens.add({ targets: cloud2, alpha: { from: 0.1, to: 0.7 }, duration: 260, yoyo: true, repeat: -1 }); // chớp trong mây
+    // linh khí trời đất đổ về người độ kiếp
+    const nm = Math.min(60, 14 + realm * 4);
+    for (let i = 0; i < nm; i++) this.time.delayedCall(ms * 0.05 + Math.random() * ms * 0.7, () => {
+      if (this.liveFx > 200) return;
+      const q = posNow(), a = Math.random() * 6.28, r = 90 + Math.random() * 120;
+      const m = this.add.image(q.x + Math.cos(a) * r, q.y - 30 + Math.sin(a) * r * 0.5, 'soft').setTint(col).setBlendMode(Phaser.BlendModes.ADD).setDepth(8002).setScale(0.18 + Math.random() * 0.15);
+      this.liveFx++;
+      this.tweens.add({ targets: m, x: q.x, y: q.y - 55, alpha: 0, duration: 700 + Math.random() * 500, ease: 'Quad.In', onComplete: () => { m.destroy(); this.liveFx--; } });
+    });
+    // sét: thưa lúc đầu, dày dần, tia cuối cực mạnh
     for (let i = 0; i < bolts; i++) {
-      this.time.delayedCall(start + i * gap, () => {
-        const pe = this.sim.entities.get(id); if (pe) at = { x: pe.pos.x, y: pe.pos.y };
-        const last = i === bolts - 1;
-        this.lightningBolt(at.x, at.y, last);
-        this.events.emit('flash', last ? 0.85 : 0.5);
-        this.cameras.main.shake(last ? 320 : 160, last ? 0.008 : 0.004);
+      const k = bolts === 1 ? 1 : i / (bolts - 1), at = ms * (first + (lastAt - first) * Math.pow(k, 0.85)), last = i === bolts - 1;
+      this.time.delayedCall(at, () => {
+        const q = posNow();
+        this.lightningBolt(q.x, q.y, last);
+        if (last) { // tia cuối: ba tia cùng giáng + sóng xung kích
+          for (const dx of [-90, 90]) this.time.delayedCall(60, () => this.lightningBolt(q.x + dx, q.y + 8, false));
+          for (let w = 0; w < 3; w++) this.time.delayedCall(w * 130, () => this.impact(q.x, q.y, 8 + w * 2, w === 1 ? 0xffffff : col));
+        }
+        if (main) { this.events.emit('flash', last ? 1 : 0.35 + 0.4 * k); this.cameras.main.shake(last ? 520 : 170 + 90 * k, last ? 0.014 : 0.004 + 0.004 * k); }
         const v = this.views.get(id);
-        if (v) { v.body.setTint(0xbfd8ff); this.time.delayedCall(140, () => v.body.clearTint()); }
+        if (v) { v.body.setTint(0xbfd8ff); this.time.delayedCall(150, () => v.body.clearTint()); }
       });
     }
-    this.time.delayedCall(total, () => { this.kiepBusy = false; this.breakthroughFx(id, realm, true); });
+    this.time.delayedCall(ms, () => { // hết kiếp: mây tan
+      this.tweens.killTweensOf([cloud, cloud2, rune]);
+      this.tweens.add({ targets: [cloud, cloud2, rune], alpha: 0, duration: 700, onComplete: () => { cloud.destroy(); cloud2.destroy(); rune.destroy(); this.liveFx -= 3; } });
+    });
   }
 
   // ---------- Hiệu ứng ----------
@@ -771,11 +806,9 @@ export class WorldScene extends Phaser.Scene {
       if (!f.from && this.started) { const n = this.sim.entities.get(f.id); if (n) this.floatComment(n.char.name, 'tham gia Tu Tiên Giới'); } // người vào game hiện trong khung chat LIVE, không chiếm chỗ của game
     } else if (f.t === 'breakthrough') {
       const p = at(f.id); if (!p) return;
-      const realm = Math.min(9, f.realm);
-      if (f.kind === 'realm') {
-        if (this.canKiep()) this.thienKiep(f.id, realm);
-        else this.breakthroughFx(f.id, realm, true);
-      } else this.breakthroughFx(f.id, realm, false);
+      this.breakthroughFx(f.id, Math.min(9, f.realm), f.kind === 'realm'); // Đại Cảnh: chỉ đến sau khi độ kiếp xong (kiepStart đã chạy Thiên Kiếp)
+    } else if (f.t === 'kiepStart') {
+      if (this.time.now > 2500) this.thienKiep(f.id, Math.min(9, f.realm), f.seconds);
     } else if (f.t === 'duelEnd') {
       const w = at(f.winner), l = at(f.loser);
       if (w) this.floatText(w.x, this.topY(w) - 40, `+${f.gain} Tu Vi`, '#5ee08a', 22);

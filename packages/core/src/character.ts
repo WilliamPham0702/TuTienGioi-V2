@@ -54,12 +54,12 @@ export const tuViFromSeconds = (c: Character, seconds: number) => addTuVi(c, TU_
 export const tuViFromHearts = (c: Character, hearts: number) => addTuVi(c, TU_VI.perHeart * linhCanMult(c.linhCan) * hearts);
 
 /** Kết quả PvP: thắng +10% Tu Vi đối thủ; thua −5% nhưng không dưới sàn Tiểu Cảnh (GDD 6.2). */
-export function applyPvpResult(winner: Character, loser: Character) {
+export function applyPvpResult(winner: Character, loser: Character, add: (c: Character, amount: number) => Breakthrough[] = addTuVi) {
   const gain = Math.floor(loser.tuvi * PVP_TU_VI.winGainRatio);
   const floor = subFloor(loser.tuvi);
   const loss = Math.min(Math.floor(loser.tuvi * PVP_TU_VI.loseLossRatio), loser.tuvi - floor);
   loser.tuvi -= loss;
   winner.pvpWins += 1;
-  const events = addTuVi(winner, gain);
+  const events = add(winner, gain);
   return { gain, loss, events };
 }

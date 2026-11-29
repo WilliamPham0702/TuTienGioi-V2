@@ -28,6 +28,7 @@ export class HudScene extends Phaser.Scene {
   private kFlash!: Phaser.GameObjects.Rectangle; // chớp sét
   private kGlow!: Phaser.GameObjects.Rectangle; // ánh sáng đột phá
   private showerN = 0;
+  private rainN = 0;
   private u = 1;
   private newsItems: { text: string; color: string; born: number }[] = [];
   private newsDirty = false;
@@ -85,7 +86,7 @@ export class HudScene extends Phaser.Scene {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.u = p ? W / 390 : Math.max(dpr, Math.min(W / 960, H / 540));
     const u = this.u, m = 12 * u;
-    const sh = (p ? 22 : 24) * u, sy0 = p ? 14 * u : 0;
+    const sh = (p ? 22 : 24) * u, sy0 = 0; // sát mép trên màn hình
     this.strip.clear().fillStyle(0x070b16, 0.62).fillRect(0, sy0, W, sh);
     this.board.setFontSize(Math.round((p ? 12 : 14) * u)).setStroke('#0a0f1c', Math.round(2 * u)).setY(sy0 + sh / 2);
     const sh2 = 0, sy2 = sy0 + sh; // dòng tin chạy dưới Top 10
@@ -120,7 +121,16 @@ export class HudScene extends Phaser.Scene {
   private kiep(realm: number, ms: number) {
     const W = this.scale.width, H = this.scale.height;
     this.tweens.killTweensOf(this.kShade);
-    this.tweens.add({ targets: this.kShade, alpha: 0.55 + realm * 0.02, duration: 600 });
+    this.kShade.setFillStyle(realm >= 6 ? 0x16061f : 0x050914, 1);
+    this.tweens.add({ targets: this.kShade, alpha: 0.55 + realm * 0.025, duration: 600 });
+    // mưa dông trút xuống toàn màn hình
+    const u = this.u, nRain = Math.min(600, Math.floor(ms / 18));
+    for (let i = 0; i < nRain; i++) this.time.delayedCall(300 + (i / nRain) * (ms - 300), () => {
+      if (this.rainN > 120) return;
+      const dr = this.add.rectangle(Math.random() * (W + 80 * u), -30 * u, 2 * u, (22 + Math.random() * 20) * u, 0xb8cdf2, 0.5).setDepth(-3).setRotation(0.22);
+      this.rainN++;
+      this.tweens.add({ targets: dr, x: dr.x - 90 * u, y: H + 30 * u, duration: 420 + Math.random() * 200, onComplete: () => { dr.destroy(); this.rainN--; } });
+    });
     this.tweens.add({ targets: this.kShade, alpha: 0, delay: ms - 200, duration: 1000 });
     for (let i = 0; i < 5; i++) {
       const cl = this.add.image(W * (0.1 + i * 0.2), H * (0.04 + (i % 2) * 0.06), 'soft').setTint(0x10152b).setDepth(-3).setAlpha(0).setDisplaySize(W * 0.55, H * 0.3);
@@ -201,7 +211,7 @@ export class HudScene extends Phaser.Scene {
     this.bossName.setText(b ? `${b.name}  ·  ${REALMS[b.type]!.name}` : '');
     const W = this.scale.width, u = this.u;
     if (b) {
-      const bw = Math.min(W * 0.8, 420 * u), x = W / 2 - bw / 2, y = (p ? 14 * u : 0) + (p ? 22 : 24) * u + (p ? 19 : 20) * u + 22 * u, f = Math.max(0, b.hp / b.maxHp);
+      const bw = Math.min(W * 0.8, 420 * u), x = W / 2 - bw / 2, y = (p ? 22 : 24) * u + (p ? 19 : 20) * u + 22 * u, f = Math.max(0, b.hp / b.maxHp);
       this.bossBar.fillStyle(0x000000, 0.65).fillRoundedRect(x - 2 * u, y - 2 * u, bw + 4 * u, 12 * u, 4 * u);
       this.bossBar.fillStyle(0xe5445c, 1).fillRoundedRect(x, y, bw * f, 8 * u, 3 * u);
     }
@@ -209,7 +219,7 @@ export class HudScene extends Phaser.Scene {
     const shown = v && v.phase !== 'infect';
     this.invText.setVisible(!!v);
     if (v) {
-      const y = (p ? 14 * u : 0) + (p ? 22 : 24) * u + (p ? 19 : 20) * u + 22 * u, gap = 18 * u, bw = (W - 2 * 14 * u - gap) / 2;
+      const y = (p ? 22 : 24) * u + (p ? 19 : 20) * u + 22 * u, gap = 18 * u, bw = (W - 2 * 14 * u - gap) / 2;
       const hf = Math.max(0, v.hp.human / v.maxHp.human), df = Math.max(0, v.hp.demon / v.maxHp.demon);
       const title = v.phase === 'infect' ? 'MA VỰC SÂM LẤN — ma khí đang xâm chiếm Tu Tiên Giới!' : v.phase === 'form' ? 'MA VỰC SÂM LẤN — hai bên dàn trận' : v.phase === 'battle' ? `TIÊU DIỆT MA VỰC   Tu sĩ ${v.humans.size}  ⚔  Ma ${v.demons.size}` : v.winner === 'human' ? 'TIÊN ĐẾ GIÁNG LÂM — Tu sĩ chiến thắng' : 'TIÊN ĐẾ GIÁNG LÂM — Ma Vực chiến thắng';
       this.invText.setText(title).setColor(v.phase === 'bless' ? '#ffe9a0' : '#e6c7ff');
