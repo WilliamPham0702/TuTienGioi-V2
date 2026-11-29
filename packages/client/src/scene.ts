@@ -383,7 +383,13 @@ export class WorldScene extends Phaser.Scene {
   private floatComment(name: string, text: string) { this.events.emit('comment', `${name}: ${text}`); }
 
   // ---------- Vòng lặp ----------
+  private musicAt = 0;
   update(_t: number, dtMs: number) {
+    if (this.time.now > this.musicAt) { // nhạc nền theo Đại Cảnh của người đang quay (Boss/Ma Vực thì nhạc trầm)
+      this.musicAt = this.time.now + 2000;
+      const fe = this.focusId ? this.sim.entities.get(this.focusId) : undefined;
+      sfx.music(this.sim.boss || this.sim.invasion ? 8 : fe ? posOf(fe.char.tuvi).realm : 0);
+    }
     const dt = Math.min(0.1, dtMs / 1000);
     this.acc += dt * this.speed;
     while (this.acc >= WORLD.tick) { this.acc -= WORLD.tick; this.sim.tick(); }
