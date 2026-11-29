@@ -1,0 +1,1 @@
+`ui_candidates_contact_sheet.png` là bản **derivative** do dự án dựng để xem thử font và icon. Không phải asset production. Icon trong ảnh thuộc Lorc và Delapouite (CC BY 3.0, https://game-icons.net).
