@@ -1,4 +1,4 @@
-import { BLESS, BOSS, BOSS_NAMES, COMBAT, DUEL, INVASION, KIEP, LINH_KHI_RAIN, REALMS, TU_VI, WORLD, ZONE } from './config';
+import { BLESS, BLOOD_MOON, BOSS, BOSS_NAMES, COMBAT, DUEL, INVASION, KIEP, LINH_KHI_RAIN, REALMS, TU_VI, WORLD, ZONE } from './config';
 import { addTuVi, applyPvpResult, createCharacter, linhCanMult, type Breakthrough, type Character } from './character';
 import { attackPower, castSeconds, heartPower, hitDamage } from './combat';
 import { maxHp, posOf, speedMul } from './realm';
@@ -59,6 +59,7 @@ export interface BossState {
   elapsed: number;
   hitTimer: number;
   damageScale: number;
+  moon: boolean; // Trăng Máu: Boss mạnh gấp đôi, thưởng gấp đôi
   pool: number;
   attacked: boolean;
   damage: Map<string, number>;
@@ -73,7 +74,7 @@ export type Fx =
   | { t: 'breakthrough'; id: string; kind: Breakthrough['kind']; realm: number }
   | { t: 'teleport'; id: string; from: Vec | null; to: Vec } // biến mất ở `from` (null = mới xuất hiện), hiện ở `to`
   | { t: 'duelEnd'; winner: string; loser: string; gain: number; loss: number }
-  | { t: 'bossSpawn'; name: string; type: number }
+  | { t: 'bossSpawn'; name: string; type: number; moon: boolean }
   | { t: 'bossHit'; from: string; dmg: number; crit: boolean; realm: number; sub: number }
   | { t: 'bossHurt'; to: string; dmg: number }
   | { t: 'bossEnd'; killed: boolean; name: string; top: string | null; topDmg: number }
@@ -553,13 +554,13 @@ export class Game {
 
   // ---------- Boss ----------
   /** Gọi Boss thủ công (khi thử nghiệm). Trả false nếu chưa có ai hoặc đang có Boss/sự kiện khác. */
-  startBoss(): boolean {
+  startBoss(moon = false): boolean {
     if (this.boss || this.invasion || this.entities.size === 0) return false;
-    this.spawnBoss();
+    this.spawnBoss(moon);
     return true;
   }
 
-  private spawnBoss() {
+  private spawnBoss(moon = this.rng() < BLOOD_MOON.chance) {
     const players = [...this.entities.values()];
     const eligible = players.filter((e) => e.char.hp > 0);
     const avg = eligible.reduce((s, e) => s + posOf(e.char.tuvi).realm, 0) / Math.max(1, eligible.length);
@@ -567,15 +568,15 @@ export class Game {
     const hp = Math.max(1, Math.round(players.reduce((s, e) => s + Math.max(0, e.char.hp), 0))); // tổng HP hiện tại tại thời điểm xuất hiện
     const dps = eligible.reduce((s, e) => s + attackPower(e.char.tuvi) / castSeconds(0), 0) || 1;
     this.boss = {
-      type, name: BOSS_NAMES[type]!, hp, maxHp: hp, pos: { ...WORLD_CENTER }, elapsed: 0, hitTimer: 0,
+      type, name: BOSS_NAMES[type]!, hp: hp * (moon ? BLOOD_MOON.hpMul : 1), maxHp: hp * (moon ? BLOOD_MOON.hpMul : 1), moon, pos: { ...WORLD_CENTER }, elapsed: 0, hitTimer: 0,
       damageScale: hp / (BOSS.fightSeconds * dps), // [PROPOSED] chuẩn hóa để nhóm hạ Boss trong ~fightSeconds
-      pool: BOSS.poolPerCap * REALMS[type]!.cap, attacked: false, damage: new Map(), ring: new Map(), ringRadius: BOSS.ringRadius,
+      pool: BOSS.poolPerCap * REALMS[type]!.cap * (moon ? BLOOD_MOON.poolMul : 1), attacked: false, damage: new Map(), ring: new Map(), ringRadius: BOSS.ringRadius,
     };
     for (const e of players) {
       if (e.mode === 'meet' || e.mode === 'fight') { if (e.foe) { e.foe.foe = null; } e.foe = null; e.mode = 'wander'; } // PvP tạm dừng
       if (e.mode === 'wander' && this.full(e) || e.mode === 'wander' && e.char.hp > 0) this.joinBoss(e);
     }
-    this.fx.push({ t: 'bossSpawn', name: this.boss.name, type });
+    this.fx.push({ t: 'bossSpawn', name: this.boss.name, type, moon });
   }
 
   private joinBoss(e: Entity) {
@@ -618,7 +619,7 @@ export class Game {
       const n = 1 + Math.round(b.type * BOSS.aoePerRealm);
       const alive = members.filter((t) => t.char.hp > 0).sort((x, y) => (b.damage.get(y.char.id) ?? 0) - (b.damage.get(x.char.id) ?? 0));
       for (const t of alive.slice(0, n)) {
-        const dmg = Math.round(maxHp(posOf(t.char.tuvi)) * BOSS.hitFrac);
+        const dmg = Math.round(maxHp(posOf(t.char.tuvi)) * BOSS.hitFrac * (b.moon ? BLOOD_MOON.hitMul : 1));
         t.char.hp -= dmg;
         this.fx.push({ t: 'bossHurt', to: t.char.id, dmg });
         if (t.char.hp <= 0) { t.char.hp = 0; b.ring.delete(t.char.id); this.toZone(t, t.pos); }

@@ -405,3 +405,15 @@ describe('Tiên Nhân Ban Phúc', () => {
     expect(f && f.t === 'bless' && f.id).toBe('u2');
   });
 });
+
+describe('Trăng Máu', () => {
+  it('Boss trăng máu có HP và quỹ thưởng gấp đôi, cùng điều kiện thì thường thì không', () => {
+    const mk = (moon: boolean) => { const g = new Game(9, false, false); fill(g, 8); expect(g.startBoss(moon)).toBe(true); return g; };
+    const a = mk(false), b = mk(true);
+    expect(a.boss!.moon).toBe(false); expect(b.boss!.moon).toBe(true);
+    expect(b.boss!.maxHp).toBeCloseTo(a.boss!.maxHp * 2, 0);
+    expect(b.boss!.pool).toBe(a.boss!.pool * 2);
+    expect(b.boss!.damageScale).toBeCloseTo(a.boss!.damageScale, 5);
+    const f = b.fx.find((x) => x.t === 'bossSpawn'); expect(f && f.t === 'bossSpawn' && f.moon).toBe(true);
+  });
+});
