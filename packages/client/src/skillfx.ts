@@ -55,7 +55,7 @@ export function skyBolt(sc: Phaser.Scene, x: number, y: number, col: number, bum
 
 /** Đám mây đen trên đầu mục tiêu, sét đánh xuống liên tục trong `ms`. */
 export function stormCloud(sc: Phaser.Scene, x: number, y: number, col: number, bump: Bump, ms: number, every: number) {
-  const cy = y - 270, parts: Phaser.GameObjects.Image[] = [];
+  const cy = y - 150, parts: Phaser.GameObjects.Image[] = [];
   // mây xù: nhiều cụm nhỏ chồng nhau, giữa dày hai bên mỏng, mép trên sáng hơn
   const rows = [[-2, 0], [-1, -10], [0, -14], [1, -10], [2, 0], [-1, 8], [0, 12], [1, 8], [-0.5, -2], [0.5, -2]] as const;
   rows.forEach(([cx, dy], i) => {
@@ -65,7 +65,7 @@ export function stormCloud(sc: Phaser.Scene, x: number, y: number, col: number, 
   });
   for (let t = 120; t < ms - 100; t += every) {
     sc.time.delayedCall(t, () => {
-      skyBolt(sc, x + (Math.random() - 0.5) * 36, y, col, bump, 270);
+      skyBolt(sc, x + (Math.random() - 0.5) * 36, y, col, bump, 150);
       for (const o of parts) if (o.active) { o.setTint(0x9aa4e0); sc.time.delayedCall(80, () => o.active && o.setTint(0x232844)); }
     });
   }
