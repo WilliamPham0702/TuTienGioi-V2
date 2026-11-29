@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { skillImpact, skillCharge } from './skillfx';
 import { Game, leaderboard, posOf, subStart, realmLabel, REALMS, WORLD, WORLD_CENTER, INVASION, ZONE, ZONE_SEATS, maxHp, sizeMul, SKILLS, type Entity, type Fx } from '@ttg/core';
 import { ARM_LEN, AURA, BEAM_COLORS, CHAR_H, makeBossTexture, makeCharTextures, makeFxTextures, makeGearTextures, SHOULDER } from './art';
 
@@ -764,7 +765,7 @@ export class WorldScene extends Phaser.Scene {
       this.tweens.add({
         targets: orb, x: tx, y: ty + off, duration: dur, ease: r % 2 ? 'Sine.InOut' : 'Quad.In',
         onUpdate: () => { if (r === 4 || r === 8) orb.x += (Math.random() - 0.5) * 6; }, // sấm: giật
-        onComplete: () => { orb.destroy(); this.liveFx--; this.impact(tx, ty, r, col); },
+        onComplete: () => { orb.destroy(); this.liveFx--; if (r === realm) skillImpact(this, tx, ty, r, col, (d) => { this.liveFx += d; }, heavy || this.liveFx > 50); else this.impact(tx, ty, r, col); },
       });
       if (r === 7) for (let k = 0; k < 3; k++) { // kiếm: vạch sáng song song
         const l = this.add.rectangle(sx, sy + (k - 1) * 10, 26, 3, col).setBlendMode(Phaser.BlendModes.ADD).setDepth(8000).setRotation(Math.atan2(ty - sy, tx - sx));
@@ -784,6 +785,7 @@ export class WorldScene extends Phaser.Scene {
     const dx = Math.abs(to.x - a.x), dy = (to.y - 55) - (a.y + SHOULDER.y * sc);
     const r = Math.max(-2.5, Math.min(-0.6, Math.atan2(-dx, dy)));
     v.cast = { until: this.time.now + 420, r };
+    skillCharge(this, a.x + face * 14 * sc, a.y - 50 * sc, a.y, realm, SKILLS[realm]!.color, (d) => { this.liveFx += d; }, this.liveFx > 50);
     this.tweens.add({ targets: v.armF, scaleY: 1.12, duration: 90, yoyo: true });
     this.time.delayedCall(130, () => {
       const hand = { x: a.x + face * (SHOULDER.x - Math.sin(r) * ARM_LEN) * sc, y: a.y + (SHOULDER.y + Math.cos(r) * ARM_LEN) * sc };
@@ -811,17 +813,6 @@ export class WorldScene extends Phaser.Scene {
     const ring = this.add.image(x, y, 'ring').setTint(col).setBlendMode(Phaser.BlendModes.ADD).setDepth(8001).setScale(0.12);
     this.liveFx++;
     this.tweens.add({ targets: ring, scale: 0.4 + r * 0.04, alpha: 0, duration: 300, onComplete: () => { ring.destroy(); this.liveFx--; } });
-    if (r === 4 || r === 8) { // lôi: tia sáng từ trên
-      const bolt = this.add.rectangle(x, y - 160, 6, 320, col, 0.9).setBlendMode(Phaser.BlendModes.ADD).setDepth(8001);
-      this.liveFx++;
-      this.tweens.add({ targets: bolt, alpha: 0, scaleX: 0.3, duration: 220, onComplete: () => { bolt.destroy(); this.liveFx--; } });
-    }
-    if (r === 9) for (let k = 0; k < 5; k++) { // liên hoa: cánh sen bay ra
-      const pt = this.add.image(x, y, 'petal').setTint(0xffffff).setDepth(8001).setScale(1.2);
-      this.liveFx++;
-      const a = (k / 5) * Math.PI * 2;
-      this.tweens.add({ targets: pt, x: x + Math.cos(a) * 60, y: y + Math.sin(a) * 40, alpha: 0, rotation: 3, duration: 500, onComplete: () => { pt.destroy(); this.liveFx--; } });
-    }
   }
 
   private playFx(f: Fx) {

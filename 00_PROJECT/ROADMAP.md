@@ -24,6 +24,7 @@ Cập nhật lần cuối: 2026-11-29 (tối), sau PR Thiên Kiếp 2 Đại C�
 - [x] [PO 29/11] Cột sáng đột phá đúng ý: màu đậm theo Đại Cảnh (`BEAM_COLORS` trong art.ts: bạc, lục, lam, tím, hồng, cam, vàng, đỏ, tím đậm, vàng kim), xuyên hết màn hình; cả Tiểu Cảnh cũng vậy (ngắn hơn về thời gian). Bỏ cột sáng cũ ở hiệu ứng dịch chuyển về Khu Tu Luyện (trông như cột sáng ngắn), thay bằng vòng sáng
 - [x] [PO 29/11] Top 10 sát mép trên màn hình; thanh máu nằm trên đầu, dưới tên
 - [x] [PO 29/11] Cột sáng đột phá giữ ít nhất 3 giây (rồi mờ dần 0,9 giây); số sát thương/chí mạng vẫn đỏ nhưng chữ thường, không in đậm; HP về 0 thì cổng dịch chuyển (hố đen tím + vòng sáng) mở dưới chân, người chơi chìm xuống rồi hiện ở Khu Tu Luyện (chỉ phần hình, logic core không đổi)
+- [x] [PO 29/11, D-048] Kho hiệu ứng kỹ năng `skillfx.ts`: 10 kiểu theo Đại Cảnh (gợn khí, đá vỡ, kim đan xoay, sen lửa, sấm quanh người, xoáy hư không, gió xoắn, kiếm chém chéo, vòng lôi đỏ, sen trắng); người ra chiêu có khí tụ quanh tay + vòng dưới chân; bỏ tia sét thẳng đứng (nhầm với cột sáng đột phá). Mới chụp thử ở mức phóng to, chưa xem lúc đông người
 
 ## Đang làm dở
 (trống. Agent ghi vào đây khi dừng giữa chừng: nhánh, làm tới đâu, bước kế tiếp)
