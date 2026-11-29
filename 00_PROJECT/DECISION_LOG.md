@@ -29,7 +29,7 @@ Record only decisions explicitly approved by the Product Owner. Proposals must n
 Before changing an approved product decision, record the proposed change, rationale, impact, and obtain Product Owner approval.
 
 ## Clarification
-D-006 is the approved art direction. 2D/2.5D is the preferred starting hypothesis, not a locked engine or implementation decision. Technical stack and LIVE integration remain open.
+D-006 records the original approved visual preference. The Product Owner's explicit correction dated 2026-11-29 now locks the product presentation as 2.5D (see PO correction below); it is not merely a starting hypothesis. This visual-format decision does not by itself select or change the rendering implementation.
 
 ## PO correction — 2026-11-29: restore 2.5D format
 
