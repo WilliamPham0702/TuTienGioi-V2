@@ -210,9 +210,9 @@ export class WorldScene extends Phaser.Scene {
     const id = e.char.linhCan;
     const shadow = this.add.image(0, 2, 'shadow').setOrigin(0.5, 0.5);
     const aura = this.add.image(0, -4, 'aura').setOrigin(0.5, 0.5);
-    const armB = this.add.image(-SHOULDER.x, SHOULDER.y, 'arm_' + id).setOrigin(0.5, 0.1).setTint(0xb8b8b8);
+    const armB = this.add.image(-SHOULDER.x, SHOULDER.y, 'arm_' + id).setOrigin(0.5, 0.12).setTint(0xb8b8b8);
     const body = this.add.image(0, 0, 'ch_' + id).setOrigin(0.5, 0.96);
-    const armF = this.add.image(SHOULDER.x, SHOULDER.y, 'arm_' + id).setOrigin(0.5, 0.1);
+    const armF = this.add.image(SHOULDER.x, SHOULDER.y, 'arm_' + id).setOrigin(0.5, 0.12);
     const rig = this.add.container(0, 0, [armB, body, armF]);
     const name = this.add.text(0, -CHAR_H - 14, e.char.name, { fontFamily: FONT, fontSize: '15px', color: '#ffffff', stroke: '#0a0f1c', strokeThickness: 4 }).setOrigin(0.5, 1).setAlpha(0.85);
     const realm = this.add.text(0, -CHAR_H, '', { fontFamily: FONT, fontSize: '13px', color: '#ffe9a8', stroke: '#0a0f1c', strokeThickness: 3 }).setOrigin(0.5, 1);
@@ -241,7 +241,7 @@ export class WorldScene extends Phaser.Scene {
     v.body.setAngle(moving ? Math.sin(phase) * 3 : e.mode === 'fight' ? Math.sin(t * 14 + v.seed) * 5 : 0);
     // tay
     const casting = v.cast && v.cast.until > this.time.now;
-    const sy = seated ? SHOULDER.y + 14 : SHOULDER.y;
+    const sy = seated ? SHOULDER.y + 9 : SHOULDER.y;
     v.armF.setY(sy - (moving ? bob : 0)).setX(SHOULDER.x); v.armB.setY(sy - (moving ? bob : 0));
     if (casting) {
       v.armF.setRotation(v.cast!.r);
@@ -331,7 +331,7 @@ export class WorldScene extends Phaser.Scene {
     const sc = sizeMul(posOf(e.char.tuvi));
     const face = to.x >= a.x ? 1 : -1;
     e.facing = face;
-    const dx = Math.abs(to.x - a.x), dy = (to.y - 55) - (a.y - 66 * sc);
+    const dx = Math.abs(to.x - a.x), dy = (to.y - 55) - (a.y + SHOULDER.y * sc);
     const r = Math.max(-2.5, Math.min(-0.6, Math.atan2(-dx, dy)));
     v.cast = { until: this.time.now + 420, r };
     this.tweens.add({ targets: v.armF, scaleY: 1.12, duration: 90, yoyo: true });

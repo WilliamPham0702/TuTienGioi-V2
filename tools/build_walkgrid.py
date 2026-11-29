@@ -5,7 +5,7 @@ from PIL import Image
 V = 'Assets/World Map/vector'
 CELL = 10
 W, H = 1920 // CELL, 1080 // CELL
-ZONE = dict(cx=780, cy=792, rx=170, ry=58)
+ZONE = dict(cx=480, cy=805, rx=140, ry=44)
 meta = json.load(open(V + '/world_map_meta.json'))
 mask = Image.open(V + '/walkable_mask.png').convert('L').resize((W, H), Image.BOX).load()
 
@@ -18,8 +18,8 @@ for w in meta['animation']['water_regions']:
     blocked.append(lambda x, y, w=w: ell(x, y, w['cx'], w['cy'], w['rx'] + 28, w['ry'] + 22))
 for t in meta['animation']['trees']:
     px, py = t['pivot']
-    rx = 30 if 'pine' in t['id'] else 26
-    blocked.append(lambda x, y, px=px, py=py, rx=rx: ell(x, y, px, py - 4, rx, 16))
+    rx = 12 if 'pine' in t['id'] else 10  # chỉ chặn đúng thân cây; vùng bóng tán lá vẫn đi được
+    blocked.append(lambda x, y, px=px, py=py, rx=rx: ell(x, y, px, py - 2, rx, 7))
 blocked.append(lambda x, y: ell(x, y, ZONE['cx'], ZONE['cy'], ZONE['rx'] + 22, ZONE['ry'] + 16))
 rows = []
 for gy in range(H):
