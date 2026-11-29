@@ -883,7 +883,10 @@ export class WorldScene extends Phaser.Scene {
       const we = this.sim.entities.get(f.winner), le = this.sim.entities.get(f.loser);
       if (we && le) {
         if (w) this.floatText(w.x, this.topY(w) - 78, `${we.char.name} đã thắng ${le.char.name} trong trận đấu pháp`, '#ffffff', 20);
-        if ([3, 5, 10, 20, 50].includes(we.char.pvpWins)) this.news(`🔥 ${we.char.name} đã thắng ${we.char.pvpWins} trận đấu pháp!`, '#ffb36b');
+        if ([3, 5, 10, 20, 50].includes(we.char.pvpWins)) {
+          this.news(`🔥 ${we.char.name} đã thắng ${we.char.pvpWins} trận đấu pháp!`, '#ffb36b');
+          if (w) this.floatText(w.x, this.topY(w) - 116, `🔥 Thắng ${we.char.pvpWins} trận!`, '#ffb36b', 22);
+        }
       }
     } else if (f.t === 'bossSpawn') { sfx.boss(); if (f.moon) { this.events.emit('moon', true); this.say('🌑 TRĂNG MÁU! Boss mạnh gấp đôi, thưởng gấp đôi', '#ff6b7a'); } this.say(`${f.name} giáng thế!`, '#ff9fb2'); this.news(`⚠ ${f.name} · ${REALMS[f.type]!.name} giáng thế! Cùng nhau hạ Boss!`, '#ff9fb2'); }
     else if (f.t === 'bossHit') {
@@ -975,7 +978,10 @@ export class WorldScene extends Phaser.Scene {
     const prev = this.topIds;
     this.topIds = new Set(top.map((r) => r.id));
     this.topFirst = top[0]?.id ?? '';
-    if (this.started && prev.size) for (const r of top) if (!prev.has(r.id)) this.news(`📈 ${r.name} vừa lọt vào Top 10 Tu Tiên!`, '#ffe08a');
+    if (this.started && prev.size) for (const r of top) if (!prev.has(r.id)) {
+      this.news(`📈 ${r.name} vừa lọt vào Top 10 Tu Tiên!`, '#ffe08a');
+      const ep = this.sim.entities.get(r.id)?.pos; if (ep) this.floatText(ep.x, this.topY(ep) - 100, '📈 Lọt Top 10!', '#ffe08a', 22); // nổi trên đầu rồi tan, như tin thắng
+    }
     const lines = ['TOP 10 TU TIÊN'];
     top.forEach((r, i) => lines.push(`${i + 1}. ${r.name}  ·  ${realmLabel(r.tuvi)}`));
     this.boardRows = lines;

@@ -32,6 +32,7 @@ Cập nhật lần cuối: 2026-11-29 (tối), sau PR Thiên Kiếp 2 Đại C�
 - [x] [D-050] Sự kiện Mưa Linh Khí (core có test, client: mưa hạt sáng + nhãn đếm ngược, nút dev `Mưa`, `?event=rain`). Mốc 150 tim/30s là số AI chọn, chưa thử với tim thật
 - [x] [D-051] Tiên Nhân Ban Phúc (core có test, client: ánh vàng + hoa vàng + chữ nổi + nút dev `Phúc`)
 - [x] [D-052] Trăng Máu (core có test: HP/thưởng ×2, đánh trả ×2; client: trời đỏ + trăng đỏ + nút dev `Trăng`)
+- [x] Tin lọt Top 10 và mốc thắng liên tiếp (3/5/10/20/50 trận) nổi trên đầu người đó rồi tan
 
 ## Đang làm dở
 (trống. Agent ghi vào đây khi dừng giữa chừng: nhánh, làm tới đâu, bước kế tiếp)
@@ -39,7 +40,7 @@ Cập nhật lần cuối: 2026-11-29 (tối), sau PR Thiên Kiếp 2 Đại C�
 ## Việc tiếp theo (gợi ý, thứ tự ưu tiên)
 1. [x] Màn dọc điện thoại (xong đợt 1-2, chờ PO xem trên máy thật)
 2. [~] Sự kiện GDD 20.2 [PO 29/11: tự làm hết, không hỏi]: thứ tự đã làm/sẽ làm: Mưa Linh Khí (xong), Tiên Nhân Ban Phúc, Trăng Máu, Bí Cảnh Mở Cửa, Lôi Đài (Thiên Kiếp đã có từ trước)
-3. [ ] Tin lọt Top 10 và mốc thắng liên tiếp: làm nổi trên đầu người đó như tin thắng (PO cho tự quyết)
+3. [x] Tin lọt Top 10 / thắng liên tiếp nổi trên đầu (xong)
 4. [~] Âm thanh hiệu ứng đã có; còn nhạc nền, cinematic từng Đại Cảnh (chờ PO nghe thử rồi quyết)
 5. [ ] Đồ họa nhân vật/Boss đẹp hơn (hiện vẽ bằng code)
 6. [ ] Đo hiệu năng và tải (PC, iPad, điện thoại), cần PO thử trên máy thật
