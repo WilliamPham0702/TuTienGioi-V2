@@ -1,6 +1,6 @@
 # Delivery Report
 
-Ngày: 2026-11-29 · Branch: `research/art-assets-acquisition` · Nền: `main` @ `47d52f7` · PR: PR_URL_PLACEHOLDER
+Ngày: 2026-11-29 · Branch: `research/art-assets-acquisition` · Nền: `main` @ `47d52f7` · PR: https://github.com/WilliamPham0702/TuTienGioi-V2/pull/3
 
 ## Kết luận
 Có bộ báo cáo và một kho nhỏ asset phụ trợ có nguồn gốc rõ. **Nhiệm vụ chưa đạt đầy đủ tiêu chí hoàn thành:** chưa có asset nhân vật, Boss, môi trường, VFX kỹ năng; chưa phân tích được gameplay/hình ảnh thực tế.
