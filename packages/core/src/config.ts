@@ -141,6 +141,17 @@ export const BI_CANH = {
   touchRadius: 28,
 } as const;
 
+/** [PROPOSED, PO 29/11 cho làm không cần duyệt] Lôi Đài Đại Cảnh (GDD 20.2): loại trực tiếp giữa Top 8 (hoặc Top 4 nếu chỉ đủ 4-7 người) của một Đại Cảnh. */
+export const ARENA = {
+  meanSpawnSeconds: 1200,
+  minSpawnGap: 400,
+  minEntrants: 4, // cần ít nhất 4 người cùng Đại Cảnh (đủ HP)
+  maxEntrants: 8,
+  matchTimeout: 45, // nếu hai người không gặp nhau/đánh quá lâu thì ghép lại
+  championCapFrac: 0.1, // thưởng Quán quân = 10% ngưỡng Đại Cảnh
+  runnerUpCapFrac: 0.05, // Á quân 5%
+} as const;
+
 /** [PROPOSED] Thế giới và di chuyển. Hệ tọa độ 1920x1080 (khớp bản đồ). */
 export const WORLD = {
   width: 1920,

@@ -701,7 +701,7 @@ Diễn biến:
 - **Mưa Linh Khí (ĐÃ LÀM, D-050, mốc TUNABLE):** khi tổng tim của LIVE đạt mốc (150 tim trong 30 giây), 60 giây Tu Vi nhận từ tim tăng gấp đôi, nghỉ 120 giây rồi mới mưa lại; người xem thấy mình đóng góp cho cả cộng đồng.
 - **Bí Cảnh Mở Cửa (ĐÃ LÀM, D-053):** một cổng sáng xuất hiện, người đến chạm trước nhận thưởng nhỏ; thưởng lớn hơn nếu đi theo nhóm.
 - **Dị Tượng Trời Đất (Trăng Máu) (ĐÃ LÀM, D-052):** Boss trong lúc này mạnh gấp đôi nhưng thưởng gấp đôi.
-- **Lôi Đài Đại Cảnh:** thi đấu loại trực tiếp giữa Top 8 của một Đại Cảnh, có cinematic từng trận.
+- **Lôi Đài Đại Cảnh:** thi đấu loại trực tiếp giữa Top 8 của một Đại Cảnh, có cinematic từng trận. **ĐÃ LÀM (D-054, PROPOSED/TUNABLE).**
 - **Tiên Nhân Ban Phúc (ĐÃ LÀM, D-051):** ngẫu nhiên một người đang yếu thế được ban hồi đầy HP, tạo khoảnh khắc “được chọn”.
 
 ---
@@ -709,6 +709,7 @@ Diễn biến:
 ## 19. Lịch sử phiên bản
 
 - **3.3 (2026-11-29 tối):** Bí Cảnh Mở Cửa làm xong (D-053).
+- **3.4 (2026-11-29 tối):** Lôi Đài Đại Cảnh làm xong (D-054). Hết nhóm sự kiện 20.2.
 - **3.2 (2026-11-29 tối):** Trăng Máu làm xong (D-052).
 - **3.1 (2026-11-29 tối):** Tiên Nhân Ban Phúc làm xong (D-051).
 - **3.0 (2026-11-29 tối):** Mưa Linh Khí làm xong (20.2, D-050): tim cả LIVE ≥150 trong 30s thì 60s Tu Vi từ tim ×2.

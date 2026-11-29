@@ -435,3 +435,24 @@ describe('Bí Cảnh Mở Cửa', () => {
     expect(after.some((v, i) => v > before[i]! + 20)).toBe(true);
   });
 });
+
+describe('Lôi Đài Đại Cảnh', () => {
+  it('Top 8 cùng Đại Cảnh đấu loại trực tiếp, có Quán quân và thưởng', () => {
+    const g = new Game(11, false, false); fill(g, 8);
+    for (const e of g.entities.values()) { e.mode = 'wander'; e.pos = { x: 700 + Math.random() * 600, y: 700 }; e.target = { ...e.pos }; }
+    expect(g.startArena()).toBe(true);
+    expect(g.arena!.rounds).toBe(3);
+    run(g, 600);
+    const end = g.fx.find((f) => f.t === 'arenaEnd');
+    expect(end).toBeTruthy();
+    const matches = g.fx.filter((f) => f.t === 'arenaMatch').length;
+    expect(matches).toBe(7);
+    expect(g.arena).toBeNull();
+    if (end && end.t === 'arenaEnd') { expect(end.champion).toBeTruthy(); expect(end.reward).toBeGreaterThan(0); }
+  });
+  it('không đủ 4 người cùng Đại Cảnh thì không mở', () => {
+    const g = new Game(12, false, false); fill(g, 3);
+    for (const e of g.entities.values()) e.mode = 'wander';
+    expect(g.startArena()).toBe(false);
+  });
+});

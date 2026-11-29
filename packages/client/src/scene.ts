@@ -99,6 +99,7 @@ export class WorldScene extends Phaser.Scene {
   triggerEvent(kind: string): boolean {
     if (kind === 'boss') return this.sim.startBoss();
     if (kind === 'gate') return this.sim.startGate();
+    if (kind === 'arena') return this.sim.startArena();
     if (kind === 'moon') return this.sim.startBoss(true);
     if (kind === 'invasion') return this.sim.startInvasion();
     if (kind === 'bless') { // thử: ép một người đi dạo yếu đi rồi ban phúc
@@ -927,6 +928,19 @@ export class WorldScene extends Phaser.Scene {
       const a = at(f.from), p = at(f.to); if (!p) return;
       if (a) this.raiseArm(f.from, a, p, f.realm, f.crit, 55);
       if (this.liveFx < 120) this.time.delayedCall(260, () => this.floatText(p.x + (Math.random() - 0.5) * 24, this.topY(p) - 20, `−${f.dmg}`, f.side === 'demon' ? '#d9a8ff' : '#7fe3ff', f.crit ? 28 : 18, false));
+    } else if (f.t === 'arenaStart') {
+      this.say(`🏟 Lôi Đài ${REALMS[f.realm]?.name ?? ''} khai mở! ${f.ids.length} người tranh ngôi`, '#ffe08a'); sfx.boss();
+    } else if (f.t === 'arenaMatch') {
+      const A = this.sim.entities.get(f.a), B = this.sim.entities.get(f.b);
+      const lab = f.round === f.rounds ? 'CHUNG KẾT' : f.round === f.rounds - 1 && f.rounds > 1 ? 'BÁN KẾT' : `Vòng ${f.round}`;
+      if (A && B) {
+        this.focusZone = false; this.focusId = f.a; this.shot = 'mid'; this.shotT = this.shotLen = 12; this.bkCamUntil = this.time.now + 12000;
+        this.floatText((A.pos.x + B.pos.x) / 2, Math.min(this.topY(A.pos), this.topY(B.pos)) - 60, `🏟 ${lab}: ${A.char.name} ⚔ ${B.char.name}`, '#ffe08a', 22);
+      }
+    } else if (f.t === 'arenaEnd') {
+      const C = f.champion ? this.sim.entities.get(f.champion) : undefined;
+      if (C) { this.floatText(C.pos.x, this.topY(C.pos) - 60, `🏆 Quán quân Lôi Đài: ${C.char.name}`, '#ffe08a', 26); this.lightPillar(C.pos.x, C.pos.y, 6, true); sfx.breakthrough(true, 6); this.focusId = C.char.id; this.shotT = this.shotLen = 6; }
+      this.say(C ? `🏆 ${C.char.name} đoạt Quán quân Lôi Đài (+${f.reward} Tu Vi thưởng)` : 'Lôi Đài kết thúc', '#ffe08a');
     } else if (f.t === 'gateOpen') {
       this.gateFx(f.pos);
     } else if (f.t === 'gateClaim') {
