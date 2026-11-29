@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { Game, leaderboard, posOf, subStart, realmLabel, REALMS, WORLD, WORLD_CENTER, INVASION, ZONE, ZONE_SEATS, maxHp, sizeMul, SKILLS, type Entity, type Fx } from '@ttg/core';
+import { mountTestPanel, type TestEvent } from './testpanel';
 import { ARM_LEN, AURA, CHAR_H, makeBossTexture, makeCharTextures, makeFxTextures, makeGearTextures, SHOULDER } from './art';
 
 interface Meta {
@@ -88,6 +89,10 @@ export class WorldScene extends Phaser.Scene {
     this.spotlight('williampham');
     (window as unknown as { __ttg: unknown }).__ttg = { sim: this.sim, scene: this };
     this.scale.on('resize', () => this.fitCamera());
+    if (q.get('test') !== '0') mountTestPanel({ // ?test=0 để ẩn nút (khi quay/phát LIVE)
+      trigger: (k) => this.triggerEvent(k),
+      busy: () => !!(this.sim.boss || this.sim.invasion),
+    });
   }
 
   // ---------- Bản đồ + hiệu ứng sống ----------
@@ -217,6 +222,13 @@ export class WorldScene extends Phaser.Scene {
     if (m === 'me') { this.shot = 'mid'; this.shotSeq = 0; this.pickFocusTarget(); this.shotT = 7; }
     else if (m !== 'auto') { this.shot = m; this.pickFocusTarget(); this.shotT = 7; }
     this.events.emit('cam', m);
+  }
+
+  /** Bật tay sự kiện khi xem thử; thành công thì camera quay tới ngay, không chờ hết cảnh đang quay. */
+  triggerEvent(kind: TestEvent): boolean {
+    const ok = kind === 'boss' ? this.sim.summonBoss() : this.sim.startInvasion();
+    if (ok) { this.camMode = 'auto'; this.shot = 'wide'; this.focusZone = false; this.shotT = 0; }
+    return ok;
   }
 
   /** Chọn đối tượng quay: người đang đánh nhau (ưu tiên), không có thì Boss, rồi người đứng đầu; thỉnh thoảng quay Khu Tu Luyện. */

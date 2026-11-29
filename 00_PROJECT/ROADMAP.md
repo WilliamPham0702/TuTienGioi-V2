@@ -15,10 +15,14 @@ Cập nhật lần cuối: 2026-11-29 (tối), sau PR #45.
 - [x] 10 kỹ năng theo Đại Cảnh, hiệu ứng kế thừa, chí mạng, tim và bình luận bay
 
 ## Đang làm dở
-(trống. Agent ghi vào đây khi dừng giữa chừng: nhánh, làm tới đâu, bước kế tiếp)
+Nút bật tay Boss / Ma Vực Sâm Lấn. Nhánh `claude/nut-thu-su-kien` (PR nháp, CHƯA merge).
+- Đã xong: `Game.summonBoss()`, nút "Thử sự kiện" ở mép phải dưới (`client/src/testpanel.ts`, ẩn bằng `?test=0`), camera quay tới sự kiện ngay.
+- Đã kiểm tra: `bun test` 40/40 (không phải vitest); tsc riêng `core/src/index.ts` và `testpanel.ts` đạt; bấm thử nút trong Chromium với lõi game thật, trên trang giả (không có Phaser).
+- CHƯA kiểm tra (phiên cũ không cài được thư viện): 2 lệnh tsc theo CLAUDE.md, `npx vitest run`, build client, chụp ảnh game thật, bản chạy thử cho PO.
+- Bước kế tiếp: trong phiên cài được thư viện: `npm ci`, chạy đủ 4 lệnh, chụp màn dọc + ngang lúc có Boss và Ma Vực (kiểm tra nút không đè khung chat/HUD, camera chuyển đúng), rồi merge và đăng bản chạy thử.
 
 ## Việc tiếp theo (gợi ý, thứ tự ưu tiên)
-1. [ ] Nút/đường dẫn bật tay sự kiện (Boss, Ma Vực Sâm Lấn) để PO xem thử nhanh
+1. [~] Nút/đường dẫn bật tay sự kiện (Boss, Ma Vực Sâm Lấn) để PO xem thử nhanh
 2. [ ] Màn dọc điện thoại: chỉ thấy khoảng 1/4 bề ngang bản đồ, tìm cách để PO thấy hai bên đánh nhau và Boss đủ rõ
 3. [ ] Các sự kiện đề xuất trong GDD mục 20.2 (Thiên Kiếp, Mưa Linh Khí, Bí Cảnh, Trăng Máu, Lôi Đài, Tiên Nhân Ban Phúc): hỏi PO chọn cái nào trước
 4. [ ] Tin lọt Top 10 và mốc thắng liên tiếp hiện nay không có chỗ hiển thị (đã bỏ dòng chạy chữ): hỏi PO muốn nổi trên đầu như tin thắng không
