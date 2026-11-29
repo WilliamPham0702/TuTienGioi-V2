@@ -28,6 +28,7 @@ Cập nhật lần cuối: 2026-11-29 (tối), sau PR Thiên Kiếp 2 Đại C�
 - [x] [PO 29/11, D-049] Sét ziczac thật (Thần Lôi), mây đen + sét liên tục (Thiên Kiếp Lôi), vạn kiếm bay A→B và mưa kiếm (Vạn Kiếm); camera dịch về người đột phá Đại Cảnh từ số 6 trở lên. Camera mới thử logic, chưa quay thử cảnh đột phá thật
 - [x] Màn dọc, đợt 1: [PO 29/11: KHÔNG giảm/bỏ số sát thương, luôn hiện đủ]; mây đen Thiên Kiếp Lôi vẽ thành cụm mây xù. Mới chụp thử bot ở màn dọc 390x780; Boss nhìn rõ, Ma Vực chưa thấy hai bên rõ, vẫn cần PO xem thử
 - [x] Màn dọc, đợt 2: Ma Vực xếp hàng hẹp lại (`INVASION.sideOffset` 220→150, cột cách 30px) để màn dọc 390x780 thấy cả hai bên Tu Sĩ và Ma cùng lúc. Đã chụp thử trên giả lập, chưa thử điện thoại thật
+- [x] Âm thanh tạo bằng code `audio.ts` (WebAudio, không cần file): tiếng ra chiêu và trúng chiêu theo Đại Cảnh, sấm, đột phá (nhỏ/lớn), cổng dịch chuyển, Boss/Ma Vực xuất hiện; giới hạn 14 tiếng/250ms; nút 🔊/🔇 nhỏ ở mép phải trên (nhớ lựa chọn). Trình duyệt chỉ phát sau khi chạm màn hình một lần. KHÔNG có nhạc nền. Chỉ chạy thử không lỗi, chưa nghe được thật: cần PO nghe
 
 ## Đang làm dở
 (trống. Agent ghi vào đây khi dừng giữa chừng: nhánh, làm tới đâu, bước kế tiếp)
@@ -36,7 +37,7 @@ Cập nhật lần cuối: 2026-11-29 (tối), sau PR Thiên Kiếp 2 Đại C�
 1. [x] Màn dọc điện thoại (xong đợt 1-2, chờ PO xem trên máy thật)
 2. [ ] Các sự kiện đề xuất trong GDD mục 20.2 (Thiên Kiếp, Mưa Linh Khí, Bí Cảnh, Trăng Máu, Lôi Đài, Tiên Nhân Ban Phúc): hỏi PO chọn cái nào trước
 3. [ ] Tin lọt Top 10 và mốc thắng liên tiếp hiện nay không có chỗ hiển thị (đã bỏ dòng chạy chữ): hỏi PO muốn nổi trên đầu như tin thắng không
-4. [ ] Âm thanh, nhạc, cinematic từng Đại Cảnh
+4. [~] Âm thanh hiệu ứng đã có; còn nhạc nền, cinematic từng Đại Cảnh (chờ PO nghe thử rồi quyết)
 5. [ ] Đồ họa nhân vật/Boss đẹp hơn (hiện vẽ bằng code)
 6. [ ] Đo hiệu năng và tải (PC, iPad, điện thoại), cần PO thử trên máy thật
 7. [?] Kết nối TikTok LIVE thật: CHỜ PO cho phép (D-007). Hiện dữ liệu người chơi là bot mô phỏng
