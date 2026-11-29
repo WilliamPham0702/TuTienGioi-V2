@@ -722,7 +722,7 @@ export class WorldScene extends Phaser.Scene {
     }
     sfx.breakthrough(major, realm);
     this.lightPillar(p.x, p.y, realm, major);
-    if (major && realm >= 5 && this.camMode === 'auto' && this.started && !this.sim.boss && !this.sim.invasion && this.time.now > this.bkCamUntil) {
+    if (major && realm >= 3 && this.camMode === 'auto' && this.started && !this.sim.boss && !this.sim.invasion && this.time.now > this.bkCamUntil) {
       // đột phá cảnh giới cao: camera dịch về người đó, lấy họ làm trung tâm (nhiều người cùng lúc thì lấy người đầu tiên)
       this.bkCamUntil = this.time.now + 5000;
       this.focusZone = false; this.focusId = id; this.shot = 'mid'; this.shotLen = this.shotT = 5;
@@ -730,7 +730,8 @@ export class WorldScene extends Phaser.Scene {
     if (major) {
       this.events.emit('shower', realm);
       this.floatText(p.x, this.topY(p) - 50, 'Đột phá!', '#ffe08a', 30);
-      const bn = this.sim.entities.get(id); if (bn && this.started) this.news(`🌟 ${bn.char.name} đột phá lên ${REALMS[realm]!.name}!`, '#ffe08a');
+      const bn = this.sim.entities.get(id);
+      if (bn && this.started) this.events.emit('realmCard', realm, REALMS[realm]!.name, bn.char.name); // cinematic riêng từng Đại Cảnh (HUD) if (bn && this.started) this.news(`🌟 ${bn.char.name} đột phá lên ${REALMS[realm]!.name}!`, '#ffe08a');
     }
   }
 
@@ -1031,7 +1032,7 @@ export class WorldScene extends Phaser.Scene {
     const lines = ['TOP 10 TU TIÊN'];
     top.forEach((r, i) => lines.push(`${i + 1}. ${r.name}  ·  ${realmLabel(r.tuvi)}`));
     this.boardRows = lines;
-    this.infoLine = (`Mô phỏng nội bộ · ${this.sim.entities.size} tu sĩ · ${this.sim.duelsFinished} trận PvP · Boss hạ: ${this.sim.bossesKilled} · b6`);
+    this.infoLine = (`Mô phỏng nội bộ · ${this.sim.entities.size} tu sĩ · ${this.sim.duelsFinished} trận PvP · Boss hạ: ${this.sim.bossesKilled} · b7`);
     this.pickFocus();
   }
 }

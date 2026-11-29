@@ -67,6 +67,7 @@ export class HudScene extends Phaser.Scene {
     this.w.events.on('flash', (a: number) => { this.kFlash.setAlpha(a); this.tweens.add({ targets: this.kFlash, alpha: 0, duration: 320 }); });
     this.w.events.on('shower', (realm: number) => this.shower(realm));
     this.w.events.on('moon', (on: boolean) => this.moon(on));
+    this.w.events.on('realmCard', (realm: number, name: string, who: string) => this.realmCard(realm, name, who));
     this.w.events.on('heart', () => this.heart());
     this.w.events.on('comment', (t: string) => this.comment(t));
     this.scale.on('resize', () => this.layout());
@@ -149,6 +150,29 @@ export class HudScene extends Phaser.Scene {
   /** Đột phá Đại Cảnh thành công: Đại Cảnh 1-6 mưa hoa rơi, Đại Cảnh 7-10 mưa sao rơi (kèm ánh sáng), khắp màn hình. */
   private moonImg?: Phaser.GameObjects.Container;
   /** Trăng Máu: trời ửng đỏ, vầng trăng đỏ treo trên cao suốt trận Boss. */
+  private cardUntil = 0;
+  /**
+   * Cinematic đột phá Đại Cảnh (mỗi Đại Cảnh một màu/độ dài/độ hoành tráng): tấm thẻ tên Đại Cảnh nổi giữa màn hình, dải sáng quét ngang.
+   * Chỉ một thẻ một lúc; từ Đại Cảnh 2 (Kim Đan) trở lên mới có thẻ để không rối khi nhiều người đột phá thấp.
+   */
+  private realmCard(realm: number, name: string, who: string) {
+    if (realm < 2 || this.time.now < this.cardUntil) return;
+    const W = this.scale.width, H = this.scale.height, u = this.u, col = BEAM_COLORS[realm]!, hex = '#' + col.toString(16).padStart(6, '0');
+    const dur = 1800 + realm * 220, y = H * 0.3;
+    this.cardUntil = this.time.now + dur + 400;
+    const bar = this.add.rectangle(W / 2, y, 0, (2 + realm * 0.5) * u, col, 0.9).setBlendMode(Phaser.BlendModes.ADD).setDepth(30);
+    const t = this.add.text(W / 2, y, name.toUpperCase(), { fontFamily: FONT, fontStyle: 'bold', fontSize: Math.round((26 + realm * 3.5) * u) + 'px', color: '#ffffff', stroke: hex, strokeThickness: Math.round((4 + realm * 0.4) * u) }).setOrigin(0.5).setDepth(31).setAlpha(0).setScale(1.5);
+    const sub = this.add.text(W / 2, y + (22 + realm * 2.5) * u, `${who} đột phá`, { fontFamily: FONT, fontSize: Math.round(13 * u) + 'px', color: hex, stroke: '#0a0f1c', strokeThickness: Math.round(3 * u) }).setOrigin(0.5).setDepth(31).setAlpha(0);
+    this.tweens.add({ targets: bar, width: W * (0.5 + realm * 0.05), duration: 450, ease: 'Cubic.Out' });
+    this.tweens.add({ targets: t, alpha: 1, scale: 1, duration: 420, ease: 'Back.Out' });
+    this.tweens.add({ targets: sub, alpha: 1, duration: 600, delay: 250 });
+    this.tweens.add({ targets: [bar, t, sub], alpha: 0, duration: 600, delay: dur - 600, onComplete: () => { bar.destroy(); t.destroy(); sub.destroy(); } });
+    if (realm >= 6) { // Đại Cảnh cao: thêm chớp sáng toàn màn hình
+      this.kGlow.setFillStyle(col, 1); this.kGlow.setAlpha(0);
+      this.tweens.add({ targets: this.kGlow, alpha: 0.25, duration: 300, yoyo: true });
+    }
+  }
+
   private moon(on: boolean) {
     const u = this.u, W = this.scale.width;
     this.tweens.killTweensOf(this.kShade);
