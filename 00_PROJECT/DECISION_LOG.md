@@ -106,3 +106,7 @@ Bản ghi các quyết định PO đưa ra trong cuộc hội thoại ngày 2026
 | ID | Topic | Decision / status | Owner | Date |
 |---|---|---|---|---|
 | D-036 | Cảnh giới, camera, phân tán | PO: (1) Khu Tu Luyện tách hẳn khỏi trung tâm (góc trái, trên đỉnh vách đảo). (2) Bản trình diễn dùng ít nhân vật (40), luân phiên đủ 10 Đại Cảnh để thấy trang phục, hào quang, chiêu của từng cảnh giới. (3) Camera đạo diễn: toàn/trung/cận cảnh, tự chuyển như phim; có chế độ "Theo tôi" lấy nhân vật của người xem làm trung tâm. (4) Người đi dạo chọn nơi vắng và tránh khu đang có trận đánh (`DUEL.avoidRadius` 260px, số đề xuất). **Chưa xác nhận:** camera riêng từng người chỉ có khi người xem dùng client của game; video LIVE TikTok là một luồng chung cho mọi người. | Product Owner | 2026-11-29 |
+
+| ID | Topic | Decision / status | Owner | Date |
+|---|---|---|---|---|
+| D-037 | Camera LIVE và số nổi | PO: vì là game LIVE TikTok nên **bỏ nút chọn camera**; chỉ còn camera tự động kiểu điện ảnh, chủ yếu toàn cảnh + trung cảnh, cận cảnh hiếm, đẩy máy chậm trong mỗi cảnh. Khu Tu Luyện dời xuống đáy bản đồ bên phải, rộng và không bị che. Số nổi: **trừ máu = "−123" đỏ**, **cộng Tu Vi = "+123 Tu Vi" xanh lá**, **trừ Tu Vi = "−123 Tu Vi" tím**. | Product Owner | 2026-11-29 |

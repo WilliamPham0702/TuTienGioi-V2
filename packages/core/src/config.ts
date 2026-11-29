@@ -151,4 +151,4 @@ export const SKILLS = [
  * [PO 2026-11-29] Khu Tu Luyện: nơi người chơi mới xuất hiện; HP = 0 (PvP hoặc Boss) thì biến về đây, ngồi luyện công
  * hồi HP đến đầy rồi mới đi ra. Đặt ở vòng pháp trận phía dưới bên trái bản đồ (hệ 1920x1080).
  */
-export const ZONE = { cx: 190, cy: 838, rx: 150, ry: 34, regenMul: 1.5, newcomerSit: 2.5, seatDx: 20, seatDy: 12 } as const;
+export const ZONE = { cx: 1330, cy: 935, rx: 210, ry: 55, regenMul: 1.5, newcomerSit: 2.5, seatDx: 34, seatDy: 20 } as const;

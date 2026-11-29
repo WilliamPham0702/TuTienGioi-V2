@@ -74,8 +74,6 @@ export class WorldScene extends Phaser.Scene {
     this.started = true;
     (window as unknown as { __ttg: unknown }).__ttg = { sim: this.sim, scene: this };
     this.scale.on('resize', () => this.fitCamera());
-    const kb = this.input.keyboard;
-    if (kb) { kb.on('keydown-ONE', () => this.setCamMode('wide')); kb.on('keydown-TWO', () => this.setCamMode('mid')); kb.on('keydown-THREE', () => this.setCamMode('close')); kb.on('keydown-FOUR', () => this.setCamMode('auto')); kb.on('keydown-FIVE', () => this.setCamMode('me')); }
   }
 
   // ---------- Bản đồ + hiệu ứng sống ----------
@@ -129,7 +127,7 @@ export class WorldScene extends Phaser.Scene {
     const ring = this.add.ellipse(ZONE.cx, ZONE.cy, ZONE.rx * 2, ZONE.ry * 2).setStrokeStyle(3, 0xbff3ff, 0.55).setDepth(-64);
     this.tweens.add({ targets: ring, alpha: 0.35, duration: 1800, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     for (const s of ZONE_SEATS) this.add.image(s.x, s.y + 2, 'mat').setDepth(-63);
-    this.add.text(ZONE.cx, ZONE.cy - ZONE.ry - 22, 'KHU TU LUYỆN', { fontFamily: FONT, fontSize: '22px', color: '#d8f6ff', stroke: '#0a2a3c', strokeThickness: 5, fontStyle: 'bold' }).setOrigin(0.5).setDepth(ZONE.cy - ZONE.ry - 22 + 300).setAlpha(0.9);
+    this.add.text(ZONE.cx, ZONE.cy - ZONE.ry - 42, 'KHU TU LUYỆN', { fontFamily: FONT, fontSize: '22px', color: '#d8f6ff', stroke: '#0a2a3c', strokeThickness: 5, fontStyle: 'bold' }).setOrigin(0.5).setDepth(6000).setAlpha(0.9);
   }
 
   // ---------- Camera đạo diễn: toàn cảnh / trung cảnh / cận cảnh, tự chuyển hoặc chọn tay ----------
@@ -137,6 +135,7 @@ export class WorldScene extends Phaser.Scene {
   private camMode: CamMode = 'auto';
   private shot: Shot = 'wide';
   private shotT = 0;
+  private shotLen = 8;
   private shotSeq = 0;
   private focusId: string | null = null;
   private focusZone = false;
@@ -210,22 +209,25 @@ export class WorldScene extends Phaser.Scene {
         this.shotSeq++;
         this.shotT = this.shot === 'wide' ? 4 : 8;
       } else if (this.camMode === 'auto') {
-        const order: Shot[] = ['wide', 'mid', 'close', 'mid'];
+        const order: Shot[] = ['wide', 'mid', 'mid', 'wide', 'mid', 'wide', 'mid', 'close']; // chủ yếu toàn/trung cảnh, cận cảnh hiếm
         this.shot = order[this.shotSeq % order.length]!;
         this.shotSeq++;
-        this.shotT = this.shot === 'wide' ? 6 : this.shot === 'mid' ? 8 : 7;
+        this.shotT = this.shot === 'wide' ? 8 + Math.random() * 3 : this.shot === 'mid' ? 9 + Math.random() * 3 : 4;
+        this.shotLen = this.shotT;
       } else this.shotT = 6;
       this.pickFocusTarget();
     }
     const W = this.scale.width, H = this.scale.height;
-    const k = this.portrait ? { mid: 1.5, close: 2.4 } : { mid: 1.9, close: 3.2 };
-    const zt = this.baseZoom * (this.shot === 'wide' ? 1 : k[this.shot]);
+    const k = this.portrait ? { mid: 1.35, close: 2.0 } : { mid: 1.6, close: 2.5 };
+    const prog = Math.min(1, Math.max(0, 1 - this.shotT / Math.max(1, this.shotLen)));
+    const drift = 1 + 0.07 * prog; // đẩy máy chậm (dolly in) trong mỗi cảnh quay cho có chất điện ảnh
+    const zt = this.baseZoom * (this.shot === 'wide' ? 1 : k[this.shot]) * drift;
     let tp = this.shot === 'wide' ? { x: this.portrait ? this.focusX : WORLD.width / 2, y: WORLD.height / 2 } : this.focusPoint();
-    this.camZoom += (zt - this.camZoom) * Math.min(1, dt * 2.2);
+    this.camZoom += (zt - this.camZoom) * Math.min(1, dt * 1.1);
     const halfW = W / this.camZoom / 2, halfH = H / this.camZoom / 2;
     const clamp = (v: number, h: number, size: number) => (h * 2 >= size ? size / 2 : Math.min(size - h, Math.max(h, v)));
     tp = { x: clamp(tp.x, halfW, WORLD.width), y: clamp(tp.y, halfH, WORLD.height) };
-    const f = Math.min(1, dt * 2.6);
+    const f = Math.min(1, dt * 1.3);
     this.camPos.x += (tp.x - this.camPos.x) * f; this.camPos.y += (tp.y - this.camPos.y) * f;
     cam.setZoom(this.camZoom);
     cam.centerOn(this.camPos.x, this.camPos.y);
@@ -471,7 +473,7 @@ export class WorldScene extends Phaser.Scene {
       const a = at(f.from), p = at(f.to); if (!p) return;
       if (a) this.raiseArm(f.from, a, p, f.realm, f.crit, 55);
       this.time.delayedCall(260, () => {
-        this.floatText(p.x + (Math.random() - 0.5) * 24, p.y - CHAR_H - 20, String(f.dmg), f.crit ? '#ffd24a' : '#ffffff', f.crit ? 32 : 20);
+        this.floatText(p.x + (Math.random() - 0.5) * 24, p.y - CHAR_H - 20, `−${f.dmg}`, f.crit ? '#ff3b4e' : '#ff6b7a', f.crit ? 32 : 22);
         if (f.crit) { this.floatText(p.x, p.y - CHAR_H - 56, 'CHÍ MẠNG', '#ff7a5c', 18); if (f.realm >= 4) this.cameras.main.shake(120, 0.0025); }
       });
     } else if (f.t === 'teleport') {
@@ -489,15 +491,15 @@ export class WorldScene extends Phaser.Scene {
       }
     } else if (f.t === 'duelEnd') {
       const w = at(f.winner), l = at(f.loser);
-      if (w) this.floatText(w.x, w.y - CHAR_H - 40, `+${f.gain} Tu Vi`, '#8fe3ff', 22);
-      if (l && f.loss) this.floatText(l.x, l.y - CHAR_H - 40, `−${f.loss} Tu Vi`, '#ff9aa8', 20);
+      if (w) this.floatText(w.x, w.y - CHAR_H - 40, `+${f.gain} Tu Vi`, '#5ee08a', 22);
+      if (l && f.loss) this.floatText(l.x, l.y - CHAR_H - 40, `−${f.loss} Tu Vi`, '#c58bff', 20);
     } else if (f.t === 'bossSpawn') { this.say(`${f.name} giáng thế!`, '#ff9fb2'); this.cameras.main.shake(500, 0.004); }
     else if (f.t === 'bossHit') {
       const b = this.sim.boss, a = at(f.from); if (!b) return;
       if (a) this.raiseArm(f.from, a, { x: b.pos.x + (Math.random() - 0.5) * 120, y: b.pos.y + 20 }, f.realm, f.crit, 55);
-      this.time.delayedCall(280, () => this.floatText(b.pos.x + (Math.random() - 0.5) * 220, b.pos.y - 150 - Math.random() * 40, String(f.dmg), f.crit ? '#ffd24a' : '#ffe9a8', f.crit ? 28 : 20));
+      this.time.delayedCall(280, () => this.floatText(b.pos.x + (Math.random() - 0.5) * 220, b.pos.y - 150 - Math.random() * 40, `−${f.dmg}`, f.crit ? '#ff3b4e' : '#ff8a5c', f.crit ? 30 : 22));
     } else if (f.t === 'bossHurt') {
-      const p = at(f.to); if (p) this.floatText(p.x, p.y - CHAR_H - 10, String(f.dmg), '#ff6b7a', 24);
+      const p = at(f.to); if (p) this.floatText(p.x, p.y - CHAR_H - 10, `−${f.dmg}`, '#ff6b7a', 24);
     } else if (f.t === 'bossEnd') {
       this.say(f.killed ? `Hạ ${f.name}! Chia thưởng Tu Vi` : `${f.name} biến mất`, f.killed ? '#ffd87a' : '#b8c4d6');
       if (f.killed) this.cameras.main.shake(600, 0.006);
