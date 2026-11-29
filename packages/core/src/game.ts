@@ -1,4 +1,4 @@
-import { BOSS, BOSS_NAMES, COMBAT, DUEL, INVASION, KIEP, REALMS, TU_VI, WORLD, ZONE } from './config';
+import { BOSS, BOSS_NAMES, COMBAT, DUEL, INVASION, KIEP, LINH_KHI_RAIN, REALMS, TU_VI, WORLD, ZONE } from './config';
 import { addTuVi, applyPvpResult, createCharacter, linhCanMult, type Breakthrough, type Character } from './character';
 import { attackPower, castSeconds, heartPower, hitDamage } from './combat';
 import { maxHp, posOf, speedMul } from './realm';
@@ -77,6 +77,8 @@ export type Fx =
   | { t: 'bossHit'; from: string; dmg: number; crit: boolean; realm: number; sub: number }
   | { t: 'bossHurt'; to: string; dmg: number }
   | { t: 'bossEnd'; killed: boolean; name: string; top: string | null; topDmg: number }
+  | { t: 'rainStart'; seconds: number }
+  | { t: 'rainEnd' }
   | { t: 'invStart'; humans: number; demons: number }
   | { t: 'invHit'; from: string; to: string; side: Side; dmg: number; crit: boolean; realm: number; sub: number }
   | { t: 'invEnd'; winner: Side; humans: number; demons: number; top: string | null; topDmg: number; reward: number };
@@ -100,6 +102,11 @@ export class Game {
   private nextBossAt: number;
   private secClock = 0;
   private liveHearts: { t: number; n: number }[] = []; // tổng tim toàn LIVE
+  private rainWin: { t: number; n: number }[] = [];
+  private rainUntil = 0;
+  private rainReadyAt = 0;
+  /** Mưa Linh Khí đang diễn ra (Tu Vi từ tim nhân đôi). */
+  get raining() { return this.rainUntil > this.time; }
   private lastRingCount = -1;
   private seats: (string | null)[] = ZONE_SEATS.map(() => null);
 
@@ -122,9 +129,12 @@ export class Game {
     else {
       const e = this.entities.get(ev.userId);
       if (e && ev.count > 0) {
-        this.gain(e, TU_VI.perHeart * linhCanMult(e.char.linhCan) * ev.count);
+        this.gain(e, TU_VI.perHeart * linhCanMult(e.char.linhCan) * ev.count * (this.raining ? LINH_KHI_RAIN.mul : 1));
         e.hearts.push({ t: this.time, n: ev.count });
         this.liveHearts.push({ t: this.time, n: ev.count });
+        this.rainWin.push({ t: this.time, n: ev.count });
+        this.rainWin = this.rainWin.filter((h) => this.time - h.t <= LINH_KHI_RAIN.windowSeconds);
+        if (!this.raining && this.time >= this.rainReadyAt && this.rainWin.reduce((a, h) => a + h.n, 0) >= LINH_KHI_RAIN.threshold) this.startRain();
       }
     }
     return true;
@@ -218,6 +228,14 @@ export class Game {
     for (const h of log) s += h.n;
     return s;
   }
+  /** Bắt đầu Mưa Linh Khí (tự động khi đủ tim; hoặc gọi tay để thử). */
+  startRain() {
+    this.rainUntil = this.time + LINH_KHI_RAIN.durationSeconds;
+    this.rainReadyAt = this.rainUntil + LINH_KHI_RAIN.cooldownSeconds;
+    this.rainWin = [];
+    this.fx.push({ t: 'rainStart', seconds: LINH_KHI_RAIN.durationSeconds });
+  }
+
   liveHeartsRecent() { return this.recent(this.liveHearts); }
 
   // ---------- Vòng lặp ----------
@@ -229,6 +247,7 @@ export class Game {
       this.secClock -= s;
       for (const e of this.entities.values()) this.gain(e, TU_VI.perSecond * linhCanMult(e.char.linhCan) * s);
     }
+    if (this.rainUntil > 0 && this.time >= this.rainUntil) { this.rainUntil = 0; this.fx.push({ t: 'rainEnd' }); }
     if (this.bossEnabled && !this.boss && !this.invasion && this.time >= this.nextBossAt && this.entities.size >= BOSS.minPlayers) this.spawnBoss();
     if (this.invasionEnabled && !this.boss && !this.invasion && this.time >= this.nextInvasionAt && this.eventPlayers().length >= INVASION.minPlayers) this.startInvasion();
     if (this.boss) this.tickBoss(dt);
