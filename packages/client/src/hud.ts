@@ -63,8 +63,8 @@ export class HudScene extends Phaser.Scene {
     this.devButtons();
     const showDev = new URLSearchParams(location.search).get('dev') === '1';
     this.devBtns.forEach((b) => b.setVisible(showDev));
-    // nút 🧪 nhỏ dưới nút âm thanh: bấm để hiện/ẩn các nút thử sự kiện (không cần gõ ?dev=1)
-    this.devToggle = this.add.text(0, 0, '🧪', { ...st, color: '#ffffff' }).setOrigin(1, 0).setAlpha(0.55).setInteractive({ useHandCursor: true });
+    // nút "Thử" nhỏ dưới nút âm thanh: bấm để hiện/ẩn các nút thử sự kiện (không cần gõ ?dev=1)
+    this.devToggle = this.add.text(0, 0, 'Thử', { ...st, color: '#ffffff', backgroundColor: '#000000aa', padding: { x: 8, y: 5 } }).setOrigin(1, 0).setAlpha(0.8).setInteractive({ useHandCursor: true });
     this.devToggle.on('pointerdown', () => { const on = !this.devBtns[0]!.visible; this.devBtns.forEach((b) => b.setVisible(on)); });
     this.w.events.on('news', (t: string, c: string) => this.news(t, c));
     this.w.events.on('say', (t: string, c: string) => this.say(t, c));
@@ -80,7 +80,7 @@ export class HudScene extends Phaser.Scene {
 
   private devBtns: Phaser.GameObjects.Text[] = [];
   private devToggle!: Phaser.GameObjects.Text;
-  /** Các nút thử sự kiện sát mép dưới phải; ẩn mặc định, bấm 🧪 (hoặc mở ?dev=1) để hiện. */
+  /** Các nút thử sự kiện sát mép dưới phải; ẩn mặc định, bấm nút "Thử" (hoặc mở ?dev=1) để hiện. */
   private devButtons() {
     const mk = (label: string, kind: string) => {
       const t = this.add.text(0, 0, label, { fontFamily: FONT, color: '#ffffff', backgroundColor: '#000000aa', padding: { x: 8, y: 5 } }).setOrigin(1, 1).setAlpha(0.75).setInteractive({ useHandCursor: true });
