@@ -3,4 +3,3 @@ dist
 *.log
 .DS_Store
 packages/client/public/pix/
-packages/client/public/audio/bgm_zh.mp3
