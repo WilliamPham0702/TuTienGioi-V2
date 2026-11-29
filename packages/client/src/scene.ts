@@ -176,7 +176,6 @@ export class WorldScene extends Phaser.Scene {
     const ring = this.add.ellipse(ZONE.cx, ZONE.cy, ZONE.rx * 2, ZONE.ry * 2).setStrokeStyle(3, 0xbff3ff, 0.55).setDepth(-64);
     this.tweens.add({ targets: ring, alpha: 0.35, duration: 1800, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     for (const s of ZONE_SEATS) this.add.image(s.x, s.y + 2, 'mat').setDepth(-63);
-    this.add.text(ZONE.cx, ZONE.cy - ZONE.ry - 42, 'KHU TU LUYỆN', { fontFamily: FONT, fontSize: '22px', color: '#d8f6ff', stroke: '#0a2a3c', strokeThickness: 5, fontStyle: 'bold' }).setOrigin(0.5).setDepth(6000).setAlpha(0.9);
   }
 
   // ---------- Camera đạo diễn: toàn cảnh / trung cảnh / cận cảnh, tự chuyển hoặc chọn tay ----------
@@ -402,8 +401,8 @@ export class WorldScene extends Phaser.Scene {
     const rig = this.add.container(0, 0, [halo, gearB, armB, body, gearF, armF]);
     const sparks: Phaser.GameObjects.Image[] = [];
     for (let i = 0; i < 6; i++) sparks.push(this.add.image(0, 0, 'soft').setBlendMode(Phaser.BlendModes.ADD).setScale(0.14).setVisible(false));
-    const name = this.add.text(0, -CHAR_H - 14, e.char.name, { fontFamily: FONT, fontSize: '15px', color: '#ffffff', stroke: '#0a0f1c', strokeThickness: 4 }).setOrigin(0.5, 1).setAlpha(0.85);
-    const realm = this.add.text(0, -CHAR_H, '', { fontFamily: FONT, fontSize: '13px', color: '#ffe9a8', stroke: '#0a0f1c', strokeThickness: 3 }).setOrigin(0.5, 1);
+    const name = this.add.text(0, -CHAR_H - 14, e.char.name, { fontFamily: FONT, fontSize: '15px', fontStyle: 'bold', color: '#ffffff', stroke: '#0a0f1c', strokeThickness: 4 }).setOrigin(0.5, 1).setAlpha(0.85);
+    const realm = this.add.text(0, -CHAR_H, '', { fontFamily: FONT, fontSize: '13px', fontStyle: 'italic', color: '#ffe9a8', stroke: '#0a0f1c', strokeThickness: 3 }).setOrigin(0.5, 1);
     const hp = this.add.graphics();
     // tiên khí: vòng khí dưới chân + đốm linh quang bay lên quanh người
     const ring = this.add.image(0, 0, 'ring').setBlendMode(Phaser.BlendModes.ADD).setScale(0.5, 0.18);
@@ -495,12 +494,14 @@ export class WorldScene extends Phaser.Scene {
     const target = Math.max(0.6, Math.min(2.4, (11 * Math.min(window.devicePixelRatio || 1, 2) / 15) / this.camZoom)); // chữ luôn đọc được dù camera xa hay gần
     const ls = target / kk;
     v.name.setScale(ls); v.realm.setScale(ls);
+    v.realm.setY(-CHAR_H - 2).setColor('#' + AURA[p.realm]!.toString(16).padStart(6, '0'));
+    v.name.setY(-CHAR_H - 2 - (v.realm.visible ? 14 * ls : 0)); // tên nằm trên dòng cảnh giới, không đè nhau dù chữ phóng to
     v.hp.clear();
     const hurt = e.char.hp < m;
     if (e.mode === 'fight' || e.mode === 'boss' || (e.mode === 'recover' && hurt && this.recovering <= 16)) {
       const w = 56, f = Math.max(0, Math.min(1, e.char.hp / m));
-      v.hp.fillStyle(0x000000, 0.6).fillRect(-w / 2 - 1, -CHAR_H + 6, w + 2, 8);
-      v.hp.fillStyle(f > 0.5 ? 0x5ee08a : f > 0.25 ? 0xf2c14e : 0xf2584e, 1).fillRect(-w / 2, -CHAR_H + 7, w * f, 6);
+      v.hp.fillStyle(0x000000, 0.6).fillRect(-w / 2 - 1, 5, w + 2, 8); // thanh máu dưới chân, không che tên
+      v.hp.fillStyle(f > 0.5 ? 0x5ee08a : f > 0.25 ? 0xf2c14e : 0xf2584e, 1).fillRect(-w / 2, 6, w * f, 6);
     }
     // ngồi hồi máu: thỉnh thoảng bay lên một đốm sáng
     if (seated && hurt && this.liveFx < 90 && Math.random() < 0.02) this.sparkle(e.pos.x + (Math.random() - 0.5) * 30, e.pos.y - 30);
@@ -634,7 +635,7 @@ export class WorldScene extends Phaser.Scene {
       if (l && f.loss) this.floatText(l.x, this.topY(l) - 40, `−${f.loss} Tu Vi`, '#c58bff', 20);
       const we = this.sim.entities.get(f.winner), le = this.sim.entities.get(f.loser);
       if (we && le) {
-        this.news(`⚔ ${we.char.name} đã thắng ${le.char.name} trong trận đấu pháp (+${f.gain} Tu Vi)`, '#ffffff');
+        if (w) this.floatText(w.x, this.topY(w) - 78, `${we.char.name} đã thắng ${le.char.name} trong trận đấu pháp`, '#ffffff', 20);
         if ([3, 5, 10, 20, 50].includes(we.char.pvpWins)) this.news(`🔥 ${we.char.name} đã thắng ${we.char.pvpWins} trận đấu pháp!`, '#ffb36b');
       }
     } else if (f.t === 'bossSpawn') { this.say(`${f.name} giáng thế!`, '#ff9fb2'); this.news(`⚠ ${f.name} · ${REALMS[f.type]!.name} giáng thế! Cùng nhau hạ Boss!`, '#ff9fb2'); }

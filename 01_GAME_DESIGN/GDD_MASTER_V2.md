@@ -701,6 +701,7 @@ Diễn biến:
 
 - **1.0 (2026-11-27):** đồng bộ checkpoint 2026-11-26; gameplay 2.5D, offline BOT, Boss L1–L7, challenge/chức vụ.
 - **2.0 (2026-11-29):** cập nhật theo quyết định PO đến Câu 167; bản hợp nhất ban đầu ghi sai định dạng 3D toàn phần. Định dạng 2.5D được PO xác nhận lại và sửa trong bản hiệu chỉnh sau; các hệ thống gameplay PvP 1v1, Boss cộng đồng, offline pause, Top 10 realtime và HUD tối giản vẫn được giữ nguyên.
+- **2.5 (2026-11-29 tối):** bỏ dòng tin chạy chữ dưới Top 10 (**SUPERSEDED** 10.4); “A đã thắng B trong trận đấu pháp” hiện nổi trên đầu người thắng rồi tan, giống báo đột phá; tên nhân vật in đậm, cảnh giới in nghiêng mỗi Đại Cảnh một màu; bỏ chữ “Khu Tu Luyện”; thanh máu dời xuống chân để không che tên; khung chat LIVE tối đa 3 dòng, thấp, góc dưới trái.
 - **2.4 (2026-11-29 tối):** sự kiện Ma Vực Sâm Lấn (đổi tên từ Hóa Ma), thưởng Tu Vi không trần; Khu Tu Luyện đặt đúng tâm bệ tròn ở sân bậc thang; Boss và sự kiện xuất hiện đúng tâm vòng tròn đồng tâm giữa bản đồ.
 - **2.3 (2026-11-29 chiều tối):** game là chính, bỏ bảng tin che màn hình; thông báo thắng chạy chữ dưới Top 10, người vào game hiện trong khung chat; màn dọc lấp đầy màn hình; chỉ Top 1 có hào quang Phật, bỏ mão.
 - **2.2 (2026-11-29 chiều):** PvP chỉ ghép trong cùng một Đại Cảnh (thay ±1 Tiểu Cảnh); thông báo “A thắng B trong trận đấu pháp”; hệ thống thông báo (10.4); sự kiện thế giới và Hóa Ma (20); ảnh nền gốc, vùng cấm, phối cảnh nhân vật (2.2); tiên khí (2.3); Khu Tu Luyện chuyển xuống sân bậc thang dưới trái; camera toàn cảnh thấy trọn bản đồ cả màn dọc.

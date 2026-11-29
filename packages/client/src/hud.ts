@@ -65,7 +65,7 @@ export class HudScene extends Phaser.Scene {
     const sh = (p ? 22 : 24) * u, sy0 = p ? 14 * u : 0;
     this.strip.clear().fillStyle(0x070b16, 0.62).fillRect(0, sy0, W, sh);
     this.board.setFontSize(Math.round((p ? 12 : 14) * u)).setStroke('#0a0f1c', Math.round(2 * u)).setY(sy0 + sh / 2);
-    const sh2 = (p ? 19 : 20) * u, sy2 = sy0 + sh; // dòng tin chạy dưới Top 10
+    const sh2 = 0, sy2 = sy0 + sh; // dòng tin chạy dưới Top 10
     this.newsStrip.clear().fillStyle(0x2a1208, 0.6).fillRect(0, sy2, W, sh2);
     this.newsText.setFontSize(Math.round((p ? 11 : 12) * u)).setStroke('#0a0f1c', Math.round(2 * u)).setY(sy2 + sh2 / 2);
     this.info.setFontSize(Math.round((p ? 9 : 10) * u)).setStroke('#0a0f1c', Math.round(2.2 * u)).setPosition(m, sy2 + sh2 + 34 * u); // dưới vùng thanh máu Boss/sự kiện
@@ -76,7 +76,8 @@ export class HudScene extends Phaser.Scene {
   }
 
   /** Tin chạy ngay dưới Top 10: ai thắng ai, đột phá, hạ Boss... (không chiếm chỗ của game; người vào game đã hiện trong khung chat của LIVE). */
-  news(text: string, color: string) {
+  news(_text: string, _color: string) { return; } // đã bỏ dòng thông báo chạy chữ (PO: rối); tin hiện ngay trên đầu nhân vật
+  private newsOld(text: string, color: string) {
     const now = this.time.now;
     this.newsItems.push({ text, color, born: now });
     if (this.newsItems.length > 12) this.newsItems.shift();
@@ -92,14 +93,19 @@ export class HudScene extends Phaser.Scene {
 
   private heart() {
     const u = this.u, H = this.scale.height;
-    const h = this.add.image((14 + Math.random() * 22) * u, H - (110 + Math.random() * 60) * u, 'heart').setAlpha(0.9).setScale(u * (0.5 + Math.random() * 0.3));
-    this.tweens.add({ targets: h, y: h.y - 130 * u, x: h.x + (Math.random() - 0.5) * 20 * u, alpha: 0, duration: 2200, onComplete: () => h.destroy() });
+    const h = this.add.image((14 + Math.random() * 22) * u, H - (40 + Math.random() * 20) * u, 'heart').setAlpha(0.9).setScale(u * (0.5 + Math.random() * 0.3));
+    this.tweens.add({ targets: h, y: h.y - 60 * u, x: h.x + (Math.random() - 0.5) * 20 * u, alpha: 0, duration: 2200, onComplete: () => h.destroy() });
   }
 
+  private chat: Phaser.GameObjects.Text[] = [];
+  /** Khung chat LIVE nhỏ gọn ở góc dưới trái: tối đa 3 dòng, thấp, để màn hình dành cho game. */
   private comment(text: string) {
-    const u = this.u, H = this.scale.height, p = this.portrait();
-    const t = this.add.text(36 * u, H - 30 * u, text, { fontFamily: FONT, fontSize: Math.round((p ? 11 : 11) * u) + 'px', color: '#ffffff', stroke: '#0a0f1c', strokeThickness: Math.round(2.5 * u) }).setAlpha(0.95);
-    this.tweens.add({ targets: t, y: H * 0.55, alpha: 0, duration: 7000, ease: 'Sine.Out', onComplete: () => t.destroy() });
+    const u = this.u, H = this.scale.height, lh = 14 * u;
+    const t = this.add.text(10 * u, H - 12 * u, text, { fontFamily: FONT, fontSize: Math.round(10 * u) + 'px', color: '#ffffff', stroke: '#0a0f1c', strokeThickness: Math.round(2.5 * u) }).setOrigin(0, 1).setAlpha(0.9);
+    for (const o of this.chat) o.y -= lh;
+    this.chat.push(t);
+    while (this.chat.length > 3) this.chat.shift()!.destroy();
+    this.tweens.add({ targets: t, alpha: 0, delay: 4500, duration: 800, onComplete: () => { this.chat = this.chat.filter((x) => x !== t); t.destroy(); } });
   }
 
   update() {
@@ -113,7 +119,7 @@ export class HudScene extends Phaser.Scene {
       if (!had && this.newsItems.length) this.newsX = this.scale.width; // tin đầu tiên chạy từ mép phải vào
     }
     const hasNews = this.newsItems.length > 0;
-    this.newsStrip.setVisible(hasNews); this.newsText.setVisible(hasNews);
+    this.newsStrip.setVisible(false); this.newsText.setVisible(false);
     if (hasNews) {
       this.newsX -= 40 * this.u * dt;
       if (this.newsX < -this.newsText.width) this.newsX = this.scale.width; // hết một lượt thì chạy lại từ đầu với tin còn hiệu lực
