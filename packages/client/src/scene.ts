@@ -71,6 +71,7 @@ export class WorldScene extends Phaser.Scene {
     this.scene.launch('hud');
     // khởi động: người vào lần lượt (như LIVE thật), để khi mở màn hình mọi người đã tản ra khỏi Khu Tu Luyện
     for (let i = 0, n = 0; i < this.bots * 3 + 260; i++) { if (i % 3 === 0 && n < this.bots) { this.spawnBot(); n++; } this.sim.tick(); }
+    this.started = true;
     (window as unknown as { __ttg: unknown }).__ttg = { sim: this.sim, scene: this };
     this.scale.on('resize', () => this.fitCamera());
     const kb = this.input.keyboard;
@@ -140,6 +141,16 @@ export class WorldScene extends Phaser.Scene {
   private focusId: string | null = null;
   private focusZone = false;
   private meId = 'bot0';
+  private started = false;
+  private spot: string[] = [];
+  private spotCool = new Map<string, number>();
+  /** Người xem vào bằng bình luận: người mới vào hoặc gõ "cam" (30 giây một lần) thì được quay cận cảnh một lúc. */
+  spotlight(id: string) {
+    const now = this.time.now / 1000;
+    if ((this.spotCool.get(id) ?? -99) + 30 > now || this.spot.includes(id) || this.spot.length >= 4) return;
+    this.spotCool.set(id, now);
+    this.spot.push(id);
+  }
   private camPos = { x: 960, y: 540 };
   private camZoom = 1;
 
@@ -185,7 +196,14 @@ export class WorldScene extends Phaser.Scene {
   private directCamera(dt: number) {
     const cam = this.cameras.main;
     this.shotT -= dt;
-    if (this.shotT <= 0) {
+    if (this.shotT <= 0 && this.camMode === 'auto' && this.spot.length && !this.sim.boss) {
+      const id = this.spot.shift()!;
+      const e = this.sim.entities.get(id);
+      if (e) { // quay cận cảnh người vừa vào / vừa gọi "cam"
+        this.shot = 'close'; this.shotT = 4; this.focusZone = false; this.focusId = id;
+        this.say(`${e.char.name} · ${realmLabel(e.char.tuvi)}`, '#8fe3ff');
+      }
+    } else if (this.shotT <= 0) {
       if (this.camMode === 'me') {
         const order: Shot[] = ['mid', 'close', 'mid', 'close', 'wide'];
         this.shot = order[this.shotSeq % order.length]!;
@@ -244,9 +262,10 @@ export class WorldScene extends Phaser.Scene {
       this.sim.handle({ id: 'h-' + Math.random(), type: 'hearts', userId: ids[Math.floor(Math.random() * ids.length)]!, count: 1 + Math.floor(Math.random() * 5) });
       if (i < 6) this.floatHeart();
     }
+    if (Math.random() < 0.04 && ids.length) { const w = ids[Math.floor(Math.random() * ids.length)]!; this.floatComment(this.sim.entities.get(w)!.char.name, 'cam'); this.spotlight(w); }
     if (Math.random() < 0.5 && ids.length) this.floatComment(this.sim.entities.get(ids[Math.floor(Math.random() * ids.length)]!)!.char.name, COMMENTS[Math.floor(Math.random() * COMMENTS.length)]!);
     if (Math.random() < 0.15 && ids.length > 20) this.sim.handle({ id: 'l-' + Math.random(), type: 'leave', userId: ids[Math.floor(Math.random() * ids.length)]! });
-    for (let k = 0; k < 3 && this.sim.entities.size < this.bots; k++) this.spawnBot();
+    for (let k = 0; k < 3 && this.sim.entities.size < this.bots; k++) { this.spawnBot(); if (this.started) this.spotlight('bot' + (this.botSeq - 1)); }
   }
 
   private floatHeart() { this.events.emit('heart'); }
@@ -351,6 +370,8 @@ export class WorldScene extends Phaser.Scene {
     if (e.char.id === this.meId) { v.name.setVisible(true); v.realm.setVisible(true); }
     if (star && v.realm.text !== lbl) v.realm.setText(lbl);
     if (v.name.text !== e.char.name) v.name.setText(e.char.name);
+    const ls = Math.min(1, 1.2 / Math.max(1, this.camZoom / this.baseZoom)); // cận cảnh: chữ không phình to
+    v.name.setScale(ls); v.realm.setScale(ls);
     v.hp.clear();
     const hurt = e.char.hp < m;
     if (e.mode === 'fight' || e.mode === 'boss' || (e.mode === 'recover' && hurt && this.recovering <= 16)) {
