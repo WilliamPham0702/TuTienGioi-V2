@@ -277,7 +277,8 @@ Công thức trên cần được chuẩn hóa đơn vị và giới hạn kết
 
 **CONFIRMED — PO 2026-11-29.**
 - Bản đồ có một **Khu Tu Luyện** đặt ở rìa bản đồ (đáy bên phải), tách khỏi khu trung tâm; khu trung tâm là nơi diễn ra PvP và đánh Boss.
-- Người chơi mới xuất hiện tại Khu Tu Luyện, ngồi tu luyện vài giây rồi đi ra.
+- Người chơi mới (bình luận lần đầu để vào game) xuất hiện tại Khu Tu Luyện với **HP = 0** và ngồi luyện công hồi phục; HP đầy mới đi ra khám phá và tìm PvP. **CONFIRMED — PO 2026-11-29 (chiều).** **SUPERSEDED:** “ngồi vài giây rồi đi ra”. Người quay lại LIVE giữ nguyên HP đã lưu.
+- Bản chạy thử luôn có nhân vật **WilliamPham** (PO) đại diện người chơi mới vừa vào game.
 - Người HP = 0 (thua PvP hoặc bị Boss đánh gục) dịch chuyển về Khu Tu Luyện, ngồi luyện công để HP tăng dần (nhanh hơn hồi thường: **TUNABLE** ×1,5), chỉ khi HP đầy mới đi ra.
 - Người đang ngồi tu luyện không hiện tên/cảnh giới để bản đồ bớt rối; chỉ hiện thanh HP đang tăng khi số người hồi phục ít.
 - Nhân vật đi dạo phân tán đều trên bản đồ: chọn nơi vắng người và tránh khu đang có trận PvP (**TUNABLE** bán kính 260px) để không che trận đang diễn ra.
@@ -640,5 +641,5 @@ Công thức trên cần được chuẩn hóa đơn vị và giới hạn kết
 
 - **1.0 (2026-11-27):** đồng bộ checkpoint 2026-11-26; gameplay 2.5D, offline BOT, Boss L1–L7, challenge/chức vụ.
 - **2.0 (2026-11-29):** cập nhật theo quyết định PO đến Câu 167; bản hợp nhất ban đầu ghi sai định dạng 3D toàn phần. Định dạng 2.5D được PO xác nhận lại và sửa trong bản hiệu chỉnh sau; các hệ thống gameplay PvP 1v1, Boss cộng đồng, offline pause, Top 10 realtime và HUD tối giản vẫn được giữ nguyên.
-- **2.1 (2026-11-29 chiều):** PvP chỉ ghép đối thủ ±1 Tiểu Cảnh; Khu Tu Luyện (6.5) thay “điểm xuất phát”; cooldown sau trận; Boss hiện Đại Cảnh cạnh tên và đánh trả theo cấp (7.3b); Top 10 chữ chạy; camera tự động và quy ước số nổi (10.2b).
+- **2.1 (2026-11-29 chiều):** người chơi mới vào với HP = 0 (6.5); PvP chỉ ghép đối thủ ±1 Tiểu Cảnh; Khu Tu Luyện (6.5) thay “điểm xuất phát”; cooldown sau trận; Boss hiện Đại Cảnh cạnh tên và đánh trả theo cấp (7.3b); Top 10 chữ chạy; camera tự động và quy ước số nổi (10.2b).
 - **2.0.1 (2026-11-29):** khôi phục định dạng game 2.5D theo chỉ đạo trực tiếp của PO; sửa các mô tả hình ảnh, pipeline Vertical Slice và tài liệu liên quan. Không thay đổi luật gameplay đã chốt.

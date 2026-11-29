@@ -1,8 +1,25 @@
 import { describe, expect, it } from 'vitest';
 import { Game, inZone, isWalkable, maxHp, posOf, subStart, ZONE_SEATS } from '../src';
 
-const fill = (g: Game, n: number) => { for (let i = 0; i < n; i++) g.handle({ id: 'j' + i, type: 'join', userId: 'u' + i, name: 'U' + i }); };
+const fill = (g: Game, n: number) => { for (let i = 0; i < n; i++) { g.handle({ id: 'j' + i, type: 'join', userId: 'u' + i, name: 'U' + i }); const c = g.entities.get('u' + i)!.char; c.hp = maxHp(posOf(c.tuvi)); } }; // người đã chơi lâu: HP đầy
 const run = (g: Game, sec: number) => { for (let t = 0; t < sec * 10; t++) g.tick(0.1); };
+
+describe('Người chơi mới', () => {
+  it('vào game với HP = 0, ngồi ở Khu Tu Luyện, hồi đầy mới đi ra', () => {
+    const g = new Game(77);
+    g.handle({ id: 'jw', type: 'join', userId: 'w', name: 'WilliamPham' });
+    const e = g.entities.get('w')!;
+    expect(e.char.hp).toBe(0);
+    expect(e.mode).toBe('recover');
+    expect(inZone(e.pos)).toBe(true);
+    run(g, 5);
+    expect(e.char.hp).toBeGreaterThan(0);
+    expect(e.mode).toBe('recover');
+    run(g, 120);
+    expect(e.char.hp).toBeGreaterThan(0);
+    expect(e.mode).not.toBe('recover');
+  });
+});
 
 describe('Game mô phỏng', () => {
   it('chống xử lý trùng sự kiện', () => {

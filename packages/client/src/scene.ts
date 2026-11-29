@@ -72,6 +72,10 @@ export class WorldScene extends Phaser.Scene {
     // khởi động: người vào lần lượt (như LIVE thật), để khi mở màn hình mọi người đã tản ra khỏi Khu Tu Luyện
     for (let i = 0, n = 0; i < this.bots * 3 + 260; i++) { if (i % 3 === 0 && n < this.bots) { this.spawnBot(); n++; } this.sim.tick(); }
     this.started = true;
+    // WilliamPham = PO, đại diện người chơi mới vừa bình luận để vào game (HP = 0, ngồi hồi phục ở Khu Tu Luyện)
+    this.sim.handle({ id: 'j-william', type: 'join', userId: 'williampham', name: 'WilliamPham' });
+    this.floatComment('WilliamPham', 'cam');
+    this.spotlight('williampham');
     (window as unknown as { __ttg: unknown }).__ttg = { sim: this.sim, scene: this };
     this.scale.on('resize', () => this.fitCamera());
   }

@@ -24,7 +24,7 @@ export function rollLinhCan(rng: Rng): LinhCanId {
 
 export function createCharacter(id: string, name: string, rng: Rng): Character {
   const c: Character = { id, name, linhCan: rollLinhCan(rng), tuvi: 0, hp: 0, pvpWins: 0, online: true };
-  c.hp = maxHp(posOf(0));
+  c.hp = 0; // người chơi mới vào game có HP = 0: ngồi tu luyện ở Khu Tu Luyện cho đến khi đầy HP mới ra (PO 2026-11-29)
   return c;
 }
 
