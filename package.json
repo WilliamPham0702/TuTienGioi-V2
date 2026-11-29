@@ -1,0 +1,16 @@
+{
+  "name": "tutiengioi-v2",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/*"],
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p packages/core --noEmit",
+    "dev": "npm run dev -w @ttg/client",
+    "build": "npm run build -w @ttg/client"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0"
+  }
+}
