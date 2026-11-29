@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { sfx } from './audio';
 import { REALMS } from '@ttg/core';
 import { BEAM_COLORS } from './art';
 import type { WorldScene } from './scene';
@@ -16,6 +17,7 @@ export class HudScene extends Phaser.Scene {
   private tickText = '';
   private tickX = 0;
   private info!: Phaser.GameObjects.Text;
+  private snd!: Phaser.GameObjects.Text; // nút bật/tắt âm thanh, nhỏ ở mép phải
   private bossName!: Phaser.GameObjects.Text;
   private bossBar!: Phaser.GameObjects.Graphics;
   private banner!: Phaser.GameObjects.Text;
@@ -47,6 +49,8 @@ export class HudScene extends Phaser.Scene {
     this.strip = this.add.graphics();
     this.board = this.add.text(0, 0, '', { ...st }).setOrigin(0, 0.5); // Top 10 chạy chữ trên cùng
     this.info = this.add.text(0, 0, '', { ...st, color: '#cfe6ff' });
+    this.snd = this.add.text(0, 0, sfx.muted ? '🔇' : '🔊', { ...st, color: '#ffffff' }).setOrigin(1, 0).setAlpha(0.55).setInteractive({ useHandCursor: true });
+    this.snd.on('pointerdown', () => { this.snd.setText(sfx.toggle() ? '🔇' : '🔊'); });
     this.bossName = this.add.text(0, 0, '', { ...st, color: '#ffb3c0' }).setOrigin(0.5, 0);
     this.bossBar = this.add.graphics();
     this.shade = this.add.rectangle(0, 0, 10, 10, 0x2a0a4a, 1).setOrigin(0).setAlpha(0);
@@ -93,6 +97,7 @@ export class HudScene extends Phaser.Scene {
     this.newsStrip.clear().fillStyle(0x2a1208, 0.6).fillRect(0, sy2, W, sh2);
     this.newsText.setFontSize(Math.round((p ? 11 : 12) * u)).setStroke('#0a0f1c', Math.round(2 * u)).setY(sy2 + sh2 / 2);
     this.info.setFontSize(Math.round((p ? 9 : 10) * u)).setStroke('#0a0f1c', Math.round(2.2 * u)).setPosition(m, sy2 + sh2 + 34 * u); // dưới vùng thanh máu Boss/sự kiện
+    this.snd.setFontSize(Math.round((p ? 14 : 15) * u)).setPosition(W - 8 * u, sy2 + sh2 + 30 * u);
     this.bossName.setFontSize(Math.round(14 * u)).setStroke('#0a0f1c', Math.round(3 * u)).setPosition(W / 2, sy2 + sh2 + 3 * u);
     this.devBtns.forEach((b, i) => b.setFontSize(Math.round((p ? 11 : 12) * u)).setPosition(W - 8 * u, H - (8 + i * 28) * u));
     this.kShade.setSize(W, H); this.kGlow.setSize(W, H); this.kFlash.setSize(W, H);
