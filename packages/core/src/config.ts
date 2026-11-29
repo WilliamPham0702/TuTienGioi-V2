@@ -109,6 +109,7 @@ export const DUEL = {
   searchRadius: 420,
   meetDistance: 90,
   pairEvery: 1, // giây giữa các lần ghép cặp
+  avoidRadius: 260, // người đi dạo tránh xa khu đang có trận đánh trong bán kính này (px)
   cooldown: 12, // [PO 29/11] giây đi dạo sau mỗi trận/lần hồi phục trước khi bị ghép trận tiếp, để bản đồ bớt đông
 } as const;
 
@@ -150,4 +151,4 @@ export const SKILLS = [
  * [PO 2026-11-29] Khu Tu Luyện: nơi người chơi mới xuất hiện; HP = 0 (PvP hoặc Boss) thì biến về đây, ngồi luyện công
  * hồi HP đến đầy rồi mới đi ra. Đặt ở vòng pháp trận phía dưới bên trái bản đồ (hệ 1920x1080).
  */
-export const ZONE = { cx: 480, cy: 805, rx: 140, ry: 44, regenMul: 1.5, newcomerSit: 2.5, seatDx: 26, seatDy: 17 } as const;
+export const ZONE = { cx: 190, cy: 838, rx: 150, ry: 34, regenMul: 1.5, newcomerSit: 2.5, seatDx: 20, seatDy: 12 } as const;

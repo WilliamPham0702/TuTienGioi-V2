@@ -102,3 +102,7 @@ Bản ghi các quyết định PO đưa ra trong cuộc hội thoại ngày 2026
 | ID | Topic | Decision / status | Owner | Date |
 |---|---|---|---|---|
 | D-035 | Vị trí Khu Tu Luyện | PO: Khu Tu Luyện đặt ở **một góc bản đồ (góc dưới trái)**, không đặt giữa; khu giữa bản đồ là chỗ PvP và đánh Boss. Chỉ chặn đúng thân cây; vùng bóng tán lá vẫn đi được. Tay nhân vật gắn ở vai. | Product Owner | 2026-11-29 |
+
+| ID | Topic | Decision / status | Owner | Date |
+|---|---|---|---|---|
+| D-036 | Cảnh giới, camera, phân tán | PO: (1) Khu Tu Luyện tách hẳn khỏi trung tâm (góc trái, trên đỉnh vách đảo). (2) Bản trình diễn dùng ít nhân vật (40), luân phiên đủ 10 Đại Cảnh để thấy trang phục, hào quang, chiêu của từng cảnh giới. (3) Camera đạo diễn: toàn/trung/cận cảnh, tự chuyển như phim; có chế độ "Theo tôi" lấy nhân vật của người xem làm trung tâm. (4) Người đi dạo chọn nơi vắng và tránh khu đang có trận đánh (`DUEL.avoidRadius` 260px, số đề xuất). **Chưa xác nhận:** camera riêng từng người chỉ có khi người xem dùng client của game; video LIVE TikTok là một luồng chung cho mọi người. | Product Owner | 2026-11-29 |
