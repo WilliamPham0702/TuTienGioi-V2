@@ -54,7 +54,7 @@
 4. **PvP tự động 1v1:** nhân vật tự tìm đối thủ hợp lệ; không cần người xem điều khiển từng thao tác.
 5. **Boss cộng đồng:** khi Boss xuất hiện, PvP tạm dừng và người chơi cùng tham gia.
 6. **TikTok LIVE là lớp tương tác:** tim, bình luận, tên người chơi, người xem, bảng xếp hạng và thông báo sự kiện được tích hợp vào trải nghiệm.
-7. **Trình diễn điện ảnh nhưng dễ đọc:** thế giới 3D là trung tâm; UI tối giản, không che gameplay.
+7. **Trình diễn 2.5D điện ảnh nhưng dễ đọc:** cảnh quan tu tiên nhiều lớp có chiều sâu là trung tâm; UI tối giản, không che gameplay.
 
 ### 1.2 Không thuộc phạm vi
 
@@ -72,12 +72,12 @@
 
 ### 2.1 Art direction
 
-**CONFIRMED — Câu 145, lựa chọn E.** Phong cách kết hợp:
-- Nhân vật Anime 3D.
-- Thế giới tu tiên chân thực, giàu chiều sâu và cảnh quan.
-- Hiệu ứng điện ảnh cho kỹ năng, đột phá, hồi sinh và Boss.
-
-Không quay lại định hướng 2.5D của checkpoint cũ.
+**ĐỊNH HƯỚNG ĐƯỢC PO XÁC NHẬN LẠI — 2026-11-29:** Game giữ định dạng **2.5D**, không phải game 3D toàn phần.
+- Nhân vật chibi/Anime thể hiện theo phong cách 2.5D.
+- Thế giới tu tiên trình bày bằng các lớp cảnh quan có chiều sâu, phối cảnh và parallax để tạo cảm giác không gian.
+- Gameplay vận hành trên mặt phẳng 2D; camera mặc định cố định ở góc nhìn rộng, chỉ chuyển focus ngắn theo các cinematic đã quy định.
+- Hiệu ứng kỹ năng, đột phá, hồi sinh và Boss có chất điện ảnh nhưng phải phù hợp góc nhìn 2.5D.
+- Có thể dùng asset 2D hoặc asset được render/phối cảnh để tạo hình ảnh 2.5D; không mặc định mô hình 3D realtime, thế giới 3D tự do hoặc camera 3D.
 
 ### 2.2 Đại lục
 
@@ -405,7 +405,7 @@ Công thức trên cần được chuẩn hóa đơn vị và giới hạn kết
 
 ### 10.1 Nguyên tắc
 
-**CONFIRMED — Câu 153–167.** Thế giới 3D chiếm gần toàn bộ màn hình; HUD tối giản và chỉ hiển thị các thành phần cần thiết. Không dùng UI dày đặc che gameplay.
+**CONFIRMED — Câu 153–167, cập nhật định dạng hiển thị:** Cảnh game 2.5D chiếm gần toàn bộ màn hình; HUD tối giản và chỉ hiển thị các thành phần cần thiết. Không dùng UI dày đặc che gameplay.
 
 ### 10.2 Bố cục đã chốt
 
@@ -418,7 +418,7 @@ Công thức trên cần được chuẩn hóa đơn vị và giới hạn kết
 | Giữa màn hình | Thông báo sự kiện; tự biến mất sau 3 giây |
 
 - Top 10 hiển thị thứ hạng, tên nhân vật, Cảnh Giới, Tu Vi và số trận thắng PvP.
-- Bình luận TikTok hiển thị nổi trực tiếp trên thế giới 3D, từ phía dưới chạy lần lượt lên.
+- Bình luận TikTok hiển thị nổi trực tiếp trên cảnh game 2.5D, từ phía dưới chạy lần lượt lên.
 - Thời gian tồn tại bình luận, tốc độ, giới hạn đồng thời và kiểu chữ: **PROPOSED/TUNABLE**, AI tự chọn để bảo đảm dễ đọc và không che nhân vật.
 - Thông báo sự kiện quan trọng xuất hiện giữa màn hình và tự biến mất sau 3 giây.
 - Sự kiện UI phải không che khuất thông tin Boss, thanh HP và các trận đang diễn ra.
@@ -446,7 +446,7 @@ Công thức trên cần được chuẩn hóa đơn vị và giới hạn kết
 ### 11.2 Bình luận
 
 **CONFIRMED.**
-- Bình luận hiển thị nổi trực tiếp trên thế giới 3D, xuất hiện phía dưới và chạy lần lượt từ dưới lên.
+- Bình luận hiển thị nổi trực tiếp trên cảnh game 2.5D, xuất hiện phía dưới và chạy lần lượt từ dưới lên.
 - Người xem có thể hỏi AI về lịch sử của chính mình bằng ngôn ngữ tự nhiên.
 - Nội dung bình luận không được phép làm lộ lịch sử riêng của người khác.
 
@@ -547,8 +547,8 @@ Công thức trên cần được chuẩn hóa đơn vị và giới hạn kết
 - Mô phỏng công thức combat và tiến trình để phát hiện runaway/one-shot.
 
 ### Phase 1 — Vertical Slice
-- Một phần đại lục 3D đại diện.
-- Nhân vật 3D, di chuyển tự do, biên bản đồ, tránh va chạm.
+- Một lát cắt đại lục 2.5D đại diện, có mặt phẳng gameplay và các lớp cảnh quan tạo chiều sâu.
+- Nhân vật 2.5D di chuyển tự do trên mặt phẳng gameplay 2D; có biên bản đồ và tránh va chạm.
 - Tu Vi, Cảnh Giới, HP, hồi phục và đột phá.
 - PvP tự động 1v1 với một kỹ năng mẫu.
 - Một Boss cộng đồng với cơ chế tham gia và thưởng theo sát thương.
@@ -609,4 +609,5 @@ Công thức trên cần được chuẩn hóa đơn vị và giới hạn kết
 ## 19. Lịch sử phiên bản
 
 - **1.0 (2026-11-27):** đồng bộ checkpoint 2026-11-26; gameplay 2.5D, offline BOT, Boss L1–L7, challenge/chức vụ.
-- **2.0 (2026-11-29):** cập nhật theo quyết định PO đến Câu 167; chuyển sang thế giới Anime 3D, AI autonomous PvP 1v1, Boss cộng đồng mới, offline pause, Top 10 realtime và HUD tối giản. Các luật cũ mâu thuẫn được đánh dấu SUPERSEDED.
+- **2.0 (2026-11-29):** cập nhật theo quyết định PO đến Câu 167; bản hợp nhất ban đầu ghi sai định dạng 3D toàn phần. Định dạng 2.5D được PO xác nhận lại và sửa trong bản hiệu chỉnh sau; các hệ thống gameplay PvP 1v1, Boss cộng đồng, offline pause, Top 10 realtime và HUD tối giản vẫn được giữ nguyên.
+- **2.0.1 (2026-11-29):** khôi phục định dạng game 2.5D theo chỉ đạo trực tiếp của PO; sửa các mô tả hình ảnh, pipeline Vertical Slice và tài liệu liên quan. Không thay đổi luật gameplay đã chốt.
