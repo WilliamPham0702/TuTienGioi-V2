@@ -123,6 +123,11 @@ export function makeFxTextures(scene: Phaser.Scene) {
   const pg = px.createRadialGradient(64, 64, 0, 64, 64, 62);
   pg.addColorStop(0, 'rgba(4,0,16,1)'); pg.addColorStop(0.62, 'rgba(18,4,52,0.98)'); pg.addColorStop(0.8, 'rgba(150,90,255,0.95)'); pg.addColorStop(0.92, 'rgba(190,150,255,0.55)'); pg.addColorStop(1, 'rgba(190,150,255,0)');
   px.fillStyle = pg; px.fillRect(0, 0, 128, 128); pc.refresh();
+  // thanh kiếm (mũi chỉ sang phải)
+  const sg = scene.make.graphics({ x: 0, y: 0 }, false);
+  sg.fillStyle(0xffffff, 1); sg.fillTriangle(14, 1, 70, 8, 14, 15); sg.fillStyle(0xdfeaff, 1); sg.fillTriangle(14, 6, 70, 8, 14, 8);
+  sg.fillStyle(0xffd45e, 1); sg.fillRect(8, 0, 5, 16); sg.fillRect(0, 6, 8, 4);
+  sg.generateTexture('sword', 72, 16); sg.destroy();
   // tim
   const hg = scene.make.graphics({ x: 0, y: 0 }, false);
   hg.fillStyle(0xff4f7a, 1); hg.fillCircle(9, 9, 7); hg.fillCircle(21, 9, 7); hg.fillTriangle(3, 12, 27, 12, 15, 27);

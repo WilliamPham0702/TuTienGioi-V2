@@ -708,6 +708,7 @@ Diễn biến:
 
 ## 19. Lịch sử phiên bản
 
+- **2.9 (2026-11-29 tối):** sét ziczac, mây đen, kiếm bay/mưa kiếm cho các chiêu cấp cao; camera dịch về người đột phá cảnh giới cao (D-049).
 - **2.8 (2026-11-29 tối):** hiệu ứng kỹ năng riêng cho từng Đại Cảnh, bao quanh nhân vật; tia lên trời chỉ dành cho đột phá (D-048).
 - **2.7 (2026-11-29 tối):** Thiên Kiếp chỉ cho 2 Đại Cảnh cuối (D-047); tia sáng đột phá (cả Tiểu Cảnh) bắn vượt khỏi màn hình; mưa hoa (Đại Cảnh 1-6) hoặc mưa sao (7-10); bỏ vạch nối cặp đấu dưới đất.
 - **2.6 (2026-11-29 tối):** độ Thiên Kiếp xong mới lên Đại Cảnh (D-046, **SUPERSEDED** câu "chỉ cần đạt ngưỡng" ở 4.3); Thiên Kiếp toàn màn hình, cột sáng cao, mưa hoa/sao; PvP đứng đối diện cách nhau, mỗi cặp một màu; thanh máu trên đầu, Top 10 sát mép trên.

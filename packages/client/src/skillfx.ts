@@ -32,6 +32,56 @@ function arc(sc: Phaser.Scene, x: number, y: number, ang: number, len: number, c
   go(sc, g, { alpha: 0 }, bump, 260 + Math.random() * 120);
 }
 
+
+/** Tia sét thật: ziczac từ trên trời đánh xuống (x, y), có nhánh phụ, chớp sáng chỗ trúng. */
+export function skyBolt(sc: Phaser.Scene, x: number, y: number, col: number, bump: Bump, h = 260) {
+  const g = sc.add.graphics().setDepth(8003).setBlendMode(ADD);
+  const pts: { x: number; y: number }[] = [];
+  const n = 9; let cx = x + (Math.random() - 0.5) * 60;
+  for (let i = 0; i <= n; i++) {
+    const t = i / n; cx += ((x - cx) * 0.25) + (Math.random() - 0.5) * 34 * (1 - t * 0.7);
+    pts.push({ x: i === n ? x : cx, y: y - h + h * t });
+  }
+  const draw = (arr: { x: number; y: number }[], w: number, c: number, a: number) => {
+    g.lineStyle(w, c, a); g.beginPath(); g.moveTo(arr[0]!.x, arr[0]!.y); for (let i = 1; i < arr.length; i++) g.lineTo(arr[i]!.x, arr[i]!.y); g.strokePath();
+  };
+  const br = (from: number) => { const p = pts[from]!, d = Math.random() < 0.5 ? -1 : 1; return [p, { x: p.x + d * 22, y: p.y + 26 }, { x: p.x + d * 40, y: p.y + 40 + Math.random() * 20 }]; };
+  const b1 = br(3), b2 = br(6);
+  draw(pts, 9, col, 0.35); draw(pts, 4, col, 0.9); draw(pts, 1.6, 0xffffff, 1);
+  for (const b of [b1, b2]) { draw(b, 3, col, 0.8); draw(b, 1, 0xffffff, 1); }
+  go(sc, g, { alpha: 0 }, bump, 280);
+  go(sc, img(sc, x, y, 'soft', 0xffffff, 0.7), { scale: 1.3, alpha: 0 }, bump, 220);
+}
+
+/** Đám mây đen trên đầu mục tiêu, sét đánh xuống liên tục trong `ms`. */
+export function stormCloud(sc: Phaser.Scene, x: number, y: number, col: number, bump: Bump, ms: number, every: number) {
+  const cy = y - 170, parts: Phaser.GameObjects.Image[] = [];
+  for (let i = 0; i < 12; i++) {
+    const o = sc.add.image(x + ((i % 6) - 2.5) * 26 + (Math.random() - 0.5) * 12, cy + (i < 6 ? 0 : -14) + (Math.random() - 0.5) * 14, 'soft').setTint(i % 2 ? 0x0c0e1c : 0x1b1f36).setDepth(8004).setScale(1.5 + Math.random() * 0.6, 0.85).setAlpha(0);
+    parts.push(o); bump(1);
+    sc.tweens.add({ targets: o, alpha: 1, duration: 160, yoyo: true, hold: ms - 320, onComplete: () => { o.destroy(); bump(-1); } });
+  }
+  for (let t = 120; t < ms - 100; t += every) {
+    sc.time.delayedCall(t, () => {
+      skyBolt(sc, x + (Math.random() - 0.5) * 40, y, col, bump, 150);
+      for (const o of parts) if (o.active) { o.setTint(0x8a94d0); sc.time.delayedCall(80, () => o.active && o.setTint(0x1b1f36)); }
+    });
+  }
+}
+
+/** Nhiều thanh kiếm bay từ tay người ra chiêu sang mục tiêu (quạt ra rồi hội tụ). */
+export function swordVolley(sc: Phaser.Scene, sx: number, sy: number, tx: number, ty: number, bump: Bump, light: boolean, dur: number) {
+  const n = light ? 3 : 7, base = Math.atan2(ty - sy, tx - sx);
+  for (let i = 0; i < n; i++) {
+    const spread = (i - (n - 1) / 2) * 0.16;
+    const o = sc.add.image(sx, sy, 'sword').setDepth(8002).setRotation(base + spread).setScale(0.55).setAlpha(0);
+    const ex = tx + (Math.random() - 0.5) * 36, ey = ty + (Math.random() - 0.5) * 26;
+    bump(1);
+    sc.tweens.add({ targets: o, x: ex, y: ey, rotation: Math.atan2(ey - sy, ex - sx), alpha: 1, duration: dur * 0.9, delay: i * 45, ease: 'Quad.In', onComplete: () => { o.destroy(); bump(-1); } });
+    go(sc, img(sc, sx, sy, 'soft', 0xfff1a8, 0.12), { x: ex, y: ey, alpha: 0 }, bump, dur * 0.9, 'Quad.In', i * 45);
+  }
+}
+
 /** Chiêu trúng đích: hiệu ứng riêng của Đại Cảnh r, bao quanh mục tiêu tại (x, y). */
 export function skillImpact(sc: Phaser.Scene, x: number, y: number, r: number, col: number, bump: Bump, light: boolean) {
   const k = light ? 0.5 : 1;
@@ -70,9 +120,9 @@ export function skillImpact(sc: Phaser.Scene, x: number, y: number, r: number, c
       go(sc, img(sc, x, y - 6, 'soft', 0xff8fb8, 0.3), { scale: 1.3, alpha: 0, y: y - 26 }, bump, 480); ring(0.1, 0.5, 0xffc0dc);
       break;
     }
-    case 4: { // Thần Lôi Chú: sấm chớp ngắn bao quanh
-      const n = N(5); for (let i = 0; i < n; i++) arc(sc, x, y - 8, (i / n) * 6.28 + Math.random() * 0.5, 40 + Math.random() * 25, col, bump);
-      go(sc, img(sc, x, y - 8, 'soft', 0xffffff, 0.5), { scale: 1.1, alpha: 0 }, bump, 200);
+    case 4: { // Thần Lôi Chú: sét thật từ trời đánh xuống + tia điện nhỏ quanh người
+      skyBolt(sc, x, y, col, bump, 300);
+      const n = N(4); for (let i = 0; i < n; i++) arc(sc, x, y - 8, (i / n) * 6.28 + Math.random() * 0.5, 34 + Math.random() * 20, col, bump);
       break;
     }
     case 5: { // Hư Không Toàn: xoáy tím hút vào
@@ -89,17 +139,22 @@ export function skillImpact(sc: Phaser.Scene, x: number, y: number, r: number, c
       ring(0.1, 0.55, col, 420);
       break;
     }
-    case 7: { // Vạn Kiếm Quy Tông: nhiều nhát kiếm chém chéo quanh
-      for (let i = 0; i < N(5); i++) { const a = -0.6 + i * 0.5 + (Math.random() - 0.5) * 0.3, ox = (Math.random() - 0.5) * 40, oy = (Math.random() - 0.5) * 30;
-        const l = sc.add.rectangle(x + ox, y - 8 + oy, 4, 3, i % 2 ? 0xffffff : col).setBlendMode(ADD).setDepth(8002).setRotation(a).setScale(1, 1);
-        go(sc, l, { scaleX: 30, alpha: 0 }, bump, 260, 'Quad.Out', i * 50); }
-      ring(0.1, 0.45, 0xfff1a8, 300);
+    case 7: { // Vạn Kiếm Quy Tông: mưa kiếm từ trời rơi cắm quanh mục tiêu
+      const n = N(9);
+      for (let i = 0; i < n; i++) {
+        const ox = (Math.random() - 0.5) * 100, oy = (Math.random() - 0.5) * 30, d = i * 45;
+        const sw = sc.add.image(x + ox, y + oy - 280, 'sword').setDepth(8002).setRotation(Math.PI / 2 + (Math.random() - 0.5) * 0.2).setScale(0.6).setAlpha(0);
+        bump(1);
+        sc.tweens.add({ targets: sw, y: y + oy - 6, alpha: 1, duration: 200, delay: d, ease: 'Quad.In', onComplete: () => {
+          ring(0.05, 0.16, 0xfff1a8, 240);
+          sc.tweens.add({ targets: sw, alpha: 0, duration: 380, delay: 160, onComplete: () => { sw.destroy(); bump(-1); } }); } });
+      }
+      ring(0.1, 0.55, 0xfff1a8, 420, 200);
       break;
     }
-    case 8: { // Thiên Kiếp Lôi: vòng sấm đỏ rộng, nứt đất
-      const n = N(7); for (let i = 0; i < n; i++) arc(sc, x, y - 6, (i / n) * 6.28, 55 + Math.random() * 35, i % 2 ? 0xff6b6b : 0xffd0d0, bump);
-      ring(0.12, 0.85, 0xff4a4a, 460); ring(0.1, 0.55, 0xffffff, 300, 60);
-      go(sc, img(sc, x, y - 6, 'soft', 0xff5555, 0.4), { scale: 1.8, alpha: 0 }, bump, 360);
+    case 8: { // Thiên Kiếp Lôi: mây đen trên đầu, sét đánh xuống liên tục + vòng lôi đỏ
+      stormCloud(sc, x, y, 0xff6b6b, bump, light ? 800 : 1500, light ? 260 : 170);
+      ring(0.12, 0.85, 0xff4a4a, 460, 150); ring(0.1, 0.55, 0xffffff, 300, 300);
       break;
     }
     default: { // Tiên Quang Liên Hoa: sen trắng nở, cánh bay xoáy, quầng sáng
