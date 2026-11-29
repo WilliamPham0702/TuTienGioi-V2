@@ -100,6 +100,8 @@
 - Trang phục tự động nâng cấp khi đột phá mỗi Đại Cảnh.
 - Tên nhân vật lấy từ TikTok display name và cập nhật ngay khi tên hiển thị thay đổi.
 - TikTok User ID là định danh duy nhất; display name có thể trùng.
+**Hào quang Top 1 (CONFIRMED — PO 2026-11-29 chiều tối):** bỏ mão/vương miện và hào quang cố định trên đầu mọi nhân vật Top 10; **chỉ người đứng Top 1** có vầng hào quang sau đầu như Phật (vòng sáng vàng, tia xoay chậm), mất khi không còn Top 1.
+
 **Tiên khí (CONFIRMED — PO 2026-11-29 chiều, thể hiện):** mọi nhân vật có vòng linh khí dưới chân và linh quang bay quanh người; cảnh giới càng cao càng nhiều linh quang, vòng khí sáng và rộng hơn. Từ **Kim Đan trở lên** nhân vật đứng **lơ lửng trên mặt đất**, càng cao càng cao hơn mặt đất. Ngồi tu luyện thì linh khí màu xanh ngọc. Thế giới có linh quang trôi lên, cánh hoa đào rơi và sương mỏng trên vực để tạo không khí tiên cảnh.
 - Người chơi lần đầu xuất hiện có diện mạo bình thường, tên và cảnh giới; không có cinematic hoặc hiệu ứng chào sân đặc biệt.
 
@@ -453,7 +455,7 @@ Công thức trên cần được chuẩn hóa đơn vị và giới hạn kết
 - Vì là game LIVE TikTok (một luồng hình chung), **không có nút chọn camera**; camera hoàn toàn tự động, kiểu điện ảnh.
 - Mặc định **toàn cảnh** cả bản đồ. Chỉ chuyển **trung cảnh** khi có sự kiện nổi bật: Boss, một trận PvP, người mới vào/bình luận “cam”; sau đó lùi lại toàn cảnh. Không dùng cận cảnh.
 - Camera lia chậm và êm (không rung màn hình). Mục tiêu chính phải nằm gọn trong khung hình: Boss thì lấy cả Boss và vòng người đánh; PvP thì lấy cả hai người.
-- **CONFIRMED — PO 2026-11-29 (chiều):** toàn cảnh phải **thấy trọn bản đồ**, cả màn dọc (điện thoại): bản đồ vừa chiều ngang, phần trời kéo dài phía trên, bảng tin phía dưới. Trung cảnh zoom vào sự kiện. **SUPERSEDED:** “cắt giữa và lia theo trận đánh/Boss”.
+- **CONFIRMED — PO 2026-11-29 (chiều):** màn ngang: toàn cảnh thấy trọn bản đồ. Màn dọc (điện thoại): game luôn chiếm toàn màn hình, không bảng che; camera thấy khoảng 45% bề ngang bản đồ và lia theo hành động, hình game nằm nửa trên (nửa dưới là khung chat của LIVE, nền mây). Trung cảnh zoom vào sự kiện. **SUPERSEDED:** bản “thấy trọn bản đồ cả màn dọc kèm bảng tin phía dưới” (che game, PO không chấp nhận).
 - Người xem vào bằng bình luận nên không có camera riêng từng người.
 - Số nổi: **trừ máu = “−123” đỏ**; **cộng Tu Vi = “+123 Tu Vi” xanh lá**; **trừ Tu Vi = “−123 Tu Vi” tím**.
 
@@ -468,8 +470,12 @@ Nguyên tắc (người xem LIVE ở lại khi thấy mình và cộng đồng �
 - **Thất bại không bị nêu tên như bị bêu:** chỉ thông báo người thắng và đối thủ trong khung trung tính (“A thắng B”); thua Boss/bị gục chỉ hiện số nổi, không đưa lên bảng tin.
 - **Chào mừng người mới:** “X vừa gia nhập Tu Tiên Giới. Chào mừng tân tu sĩ!”.
 
+**CONFIRMED — PO 2026-11-29 (chiều tối):** **game là chính, không được có bảng hay khung che cảnh game.** Trên TikTok LIVE, nửa dưới màn hình còn là khung chat của người xem. Vì vậy:
+- **Người vào game** hiện trong **khung chat của LIVE** (họ vào bằng bình luận); game không tự lập bảng riêng cho việc này.
+- **Ai thắng ai** (và các tin khác bên dưới) chạy chữ trên **dòng thông báo ngay dưới Top 10**. **SUPERSEDED:** bảng tin cố định dưới/bên cạnh bản đồ.
+
 Kênh hiển thị:
-1. **Bảng tin** (dưới bản đồ khi màn dọc, góc trên trái khi màn ngang): tối đa 7/5 dòng, mỗi dòng hiện ~22 giây rồi mờ dần, màu theo loại tin.
+1. **Dòng thông báo chạy chữ dưới Top 10:** “A đã thắng B trong trận đấu pháp (+N Tu Vi)”, đột phá Đại Cảnh, mốc thắng, lọt Top 10, Boss giáng thế/hạ Boss. Tin còn hiệu lực 60 giây rồi bỏ.
 2. **Banner giữa màn hình** chỉ cho tin lớn: Boss giáng thế, hạ Boss, sự kiện thế giới (mục 20). Tối đa một banner mỗi vài giây, không chồng nhau.
 3. **Số nổi trên đầu nhân vật** (10.2b) và hiệu ứng đột phá.
 4. **Top 10 chữ chạy** (10.2).
@@ -695,6 +701,7 @@ Diễn biến:
 
 - **1.0 (2026-11-27):** đồng bộ checkpoint 2026-11-26; gameplay 2.5D, offline BOT, Boss L1–L7, challenge/chức vụ.
 - **2.0 (2026-11-29):** cập nhật theo quyết định PO đến Câu 167; bản hợp nhất ban đầu ghi sai định dạng 3D toàn phần. Định dạng 2.5D được PO xác nhận lại và sửa trong bản hiệu chỉnh sau; các hệ thống gameplay PvP 1v1, Boss cộng đồng, offline pause, Top 10 realtime và HUD tối giản vẫn được giữ nguyên.
+- **2.3 (2026-11-29 chiều tối):** game là chính, bỏ bảng tin che màn hình; thông báo thắng chạy chữ dưới Top 10, người vào game hiện trong khung chat; màn dọc lấp đầy màn hình; chỉ Top 1 có hào quang Phật, bỏ mão.
 - **2.2 (2026-11-29 chiều):** PvP chỉ ghép trong cùng một Đại Cảnh (thay ±1 Tiểu Cảnh); thông báo “A thắng B trong trận đấu pháp”; hệ thống thông báo (10.4); sự kiện thế giới và Hóa Ma (20); ảnh nền gốc, vùng cấm, phối cảnh nhân vật (2.2); tiên khí (2.3); Khu Tu Luyện chuyển xuống sân bậc thang dưới trái; camera toàn cảnh thấy trọn bản đồ cả màn dọc.
 - **2.1 (2026-11-29 chiều):** người chơi mới vào với HP = 0 (6.5); PvP chỉ ghép đối thủ ±1 Tiểu Cảnh; Khu Tu Luyện (6.5) thay “điểm xuất phát”; cooldown sau trận; Boss hiện Đại Cảnh cạnh tên và đánh trả theo cấp (7.3b); Top 10 chữ chạy; camera tự động và quy ước số nổi (10.2b).
 - **2.0.1 (2026-11-29):** khôi phục định dạng game 2.5D theo chỉ đạo trực tiếp của PO; sửa các mô tả hình ảnh, pipeline Vertical Slice và tài liệu liên quan. Không thay đổi luật gameplay đã chốt.

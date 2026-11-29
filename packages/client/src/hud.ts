@@ -19,9 +19,11 @@ export class HudScene extends Phaser.Scene {
   private bossBar!: Phaser.GameObjects.Graphics;
   private banner!: Phaser.GameObjects.Text;
   private u = 1;
-  private feed: { t: Phaser.GameObjects.Text; born: number }[] = [];
-  private panel!: Phaser.GameObjects.Graphics;
-  private panelTitle!: Phaser.GameObjects.Text;
+  private newsItems: { text: string; color: string; born: number }[] = [];
+  private newsDirty = false;
+  private newsStrip!: Phaser.GameObjects.Graphics;
+  private newsText!: Phaser.GameObjects.Text;
+  private newsX = 0;
 
   constructor() { super('hud'); }
 
@@ -34,8 +36,8 @@ export class HudScene extends Phaser.Scene {
     this.bossName = this.add.text(0, 0, '', { ...st, color: '#ffb3c0' }).setOrigin(0.5, 0);
     this.bossBar = this.add.graphics();
     this.banner = this.add.text(0, 0, '', { ...st, color: '#ffd87a' }).setOrigin(0.5).setAlpha(0);
-    this.panel = this.add.graphics();
-    this.panelTitle = this.add.text(0, 0, 'TIN TỨC TU TIÊN GIỚI', { ...st, color: '#9fe8ff' });
+    this.newsStrip = this.add.graphics();
+    this.newsText = this.add.text(0, 0, '', { ...st, color: '#ffe9a8' }).setOrigin(0, 0.5);
     this.w.events.on('news', (t: string, c: string) => this.news(t, c));
     this.w.events.on('say', (t: string, c: string) => this.say(t, c));
     this.w.events.on('heart', () => this.heart());
@@ -54,34 +56,20 @@ export class HudScene extends Phaser.Scene {
     const sh = (p ? 22 : 24) * u, sy0 = p ? 14 * u : 0;
     this.strip.clear().fillStyle(0x070b16, 0.62).fillRect(0, sy0, W, sh);
     this.board.setFontSize(Math.round((p ? 12 : 14) * u)).setStroke('#0a0f1c', Math.round(2 * u)).setY(sy0 + sh / 2);
-    this.info.setFontSize(Math.round((p ? 9 : 10) * u)).setStroke('#0a0f1c', Math.round(2.2 * u)).setPosition(m, (p ? 14 * u : 0) + sh + 6 * u);
-    this.bossName.setFontSize(Math.round((p ? 14 : 14) * u)).setStroke('#0a0f1c', Math.round(3 * u)).setPosition(W / 2, (p ? 14 * u : 0) + sh + 8 * u);
-    this.layoutFeed();
+    const sh2 = (p ? 19 : 20) * u, sy2 = sy0 + sh; // dòng tin chạy dưới Top 10
+    this.newsStrip.clear().fillStyle(0x2a1208, 0.6).fillRect(0, sy2, W, sh2);
+    this.newsText.setFontSize(Math.round((p ? 11 : 12) * u)).setStroke('#0a0f1c', Math.round(2 * u)).setY(sy2 + sh2 / 2);
+    this.info.setFontSize(Math.round((p ? 9 : 10) * u)).setStroke('#0a0f1c', Math.round(2.2 * u)).setPosition(m, sy2 + sh2 + 5 * u);
+    this.bossName.setFontSize(Math.round((p ? 14 : 14) * u)).setStroke('#0a0f1c', Math.round(3 * u)).setPosition(W / 2, sy2 + sh2 + 6 * u);
     this.banner.setFontSize(Math.round((p ? 22 : 36) * u)).setStroke('#0a0f1c', Math.round(4 * u)).setPosition(W / 2, H * 0.36);
   }
 
-  /** Bảng tin: người chơi thấy mình và người khác được ghi nhận (thắng trận, đột phá, hạ Boss, người mới...). */
+  /** Tin chạy ngay dưới Top 10: ai thắng ai, đột phá, hạ Boss... (không chiếm chỗ của game; người vào game đã hiện trong khung chat của LIVE). */
   news(text: string, color: string) {
-    const t = this.add.text(0, 0, text, { fontFamily: FONT, color, stroke: '#0a0f1c' });
-    this.feed.unshift({ t, born: this.time.now });
-    while (this.feed.length > (this.portrait() ? 7 : 5)) this.feed.pop()!.t.destroy();
-    this.layout();
-  }
-
-  private layoutFeed() {
-    const W = this.scale.width, H = this.scale.height, u = this.u, p = this.portrait();
-    const mapBottom = H / 2 + 540 * Math.min(W / 1920, H / 1080);
-    const x = 12 * u, fs = Math.round((p ? 13 : 8.5) * u);
-    let y = p ? mapBottom + 40 * u : 76 * u;
-    const ww = p ? W - 24 * u : Math.min(W * 0.27, 300 * u);
-    this.panel.clear();
-    if (p) this.panel.fillStyle(0x070b16, 0.85).fillRect(0, mapBottom, W, H - mapBottom);
-    else if (this.feed.length) this.panel.fillStyle(0x070b16, 0.34).fillRoundedRect(x - 6 * u, y - 18 * u, ww + 12 * u, Math.min(H * 0.4, 7 * 26 * u), 8 * u);
-    this.panelTitle.setFontSize(Math.round(11 * u)).setStroke('#0a0f1c', Math.round(2 * u)).setPosition(x, y - (p ? 28 : 15) * u).setVisible(this.feed.length > 0);
-    for (const f of this.feed) {
-      f.t.setFontSize(fs).setStroke('#0a0f1c', Math.round(2.4 * u)).setWordWrapWidth(ww).setPosition(x, y);
-      y += f.t.height + 5 * u;
-    }
+    const now = this.time.now;
+    this.newsItems.push({ text, color, born: now });
+    if (this.newsItems.length > 12) this.newsItems.shift();
+    this.newsDirty = true;
   }
 
   say(text: string, color: string) {
@@ -105,12 +93,21 @@ export class HudScene extends Phaser.Scene {
 
   update() {
     const now = this.time.now;
-    for (let i = this.feed.length - 1; i >= 0; i--) {
-      const f = this.feed[i]!, age = (now - f.born) / 1000;
-      f.t.setAlpha(age > 22 ? Math.max(0, 1 - (age - 22) / 4) : 1);
-      if (age > 26) { f.t.destroy(); this.feed.splice(i, 1); }
+    while (this.newsItems.length && now - this.newsItems[0]!.born > 60000) { this.newsItems.shift(); this.newsDirty = true; }
+    const dt = this.game.loop.delta / 1000;
+    if (this.newsDirty) {
+      this.newsDirty = false;
+      const had = this.newsText.text.length > 0;
+      this.newsText.setText(this.newsItems.map((n) => n.text).join('     ✦     ') + (this.newsItems.length ? '     ✦     ' : ''));
+      if (!had && this.newsItems.length) this.newsX = this.scale.width; // tin đầu tiên chạy từ mép phải vào
     }
-    if (this.feed.length) this.layoutFeed();
+    const hasNews = this.newsItems.length > 0;
+    this.newsStrip.setVisible(hasNews); this.newsText.setVisible(hasNews);
+    if (hasNews) {
+      this.newsX -= 40 * this.u * dt;
+      if (this.newsX < -this.newsText.width) this.newsX = this.scale.width; // hết một lượt thì chạy lại từ đầu với tin còn hiệu lực
+      this.newsText.setX(this.newsX);
+    }
     const rows = this.w.boardRows;
     const p = this.portrait();
     const txt = rows.length ? rows.join('     ✦     ') + '     ✦     ' : '';

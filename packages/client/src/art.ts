@@ -50,6 +50,14 @@ const GOLD = 0xffd24a;
 /** Trang phục theo Đại Cảnh, vẽ thành hai lớp (sau thân / trước thân) cùng gốc với thân: 'gb_r' và 'gf_r'. */
 export function makeGearTextures(scene: Phaser.Scene) {
   const X = (GEAR_W - CHAR_W) / 2;
+  // Hào quang sau đầu kiểu Phật: chỉ dành cho người đứng đầu bảng (Top 1)
+  const hg = scene.make.graphics({ x: 0, y: 0 }, false);
+  hg.fillStyle(0xffd56a, 0.16); hg.fillCircle(60, 60, 58);
+  hg.fillStyle(0xfff0b0, 0.22); hg.fillCircle(60, 60, 44);
+  for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; hg.lineStyle(3, 0xffe08a, 0.85); hg.lineBetween(60 + Math.cos(a) * 46, 60 + Math.sin(a) * 46, 60 + Math.cos(a) * 58, 60 + Math.sin(a) * 58); }
+  hg.lineStyle(4, 0xffd56a, 0.95); hg.strokeCircle(60, 60, 42);
+  hg.lineStyle(2, 0xffffff, 0.8); hg.strokeCircle(60, 60, 36);
+  hg.generateTexture('halo', 120, 120); hg.destroy();
   for (let r = 0; r < 10; r++) {
     const c = AURA[r]!;
     const gb = scene.make.graphics({ x: 0, y: 0 }, false);
@@ -58,7 +66,6 @@ export function makeGearTextures(scene: Phaser.Scene) {
       gb.fillStyle(0xffffff, 0.5); gb.fillTriangle(X + 28, 62, X - 2, 36, X + 6, 70); gb.fillTriangle(X + 36, 62, X + 66, 36, X + 58, 70);
     }
     if (r >= 5) { gb.fillStyle(c, 0.6); gb.fillTriangle(X + 4, 100, X + 60, 100, X + 32, 44); } // áo choàng
-    if (r >= 7) { gb.lineStyle(3, r === 9 ? GOLD : c, 0.9); gb.strokeCircle(X + 32, 26, 29); } // hào quang sau đầu
     gb.generateTexture('gb_' + r, GEAR_W, CHAR_H); gb.destroy();
 
     const gf = scene.make.graphics({ x: 0, y: 0 }, false);
@@ -67,10 +74,6 @@ export function makeGearTextures(scene: Phaser.Scene) {
     if (r >= 1) { gf.fillStyle(c, 1); gf.fillRect(X + 12, 20, 40, 4); } // băng đầu
     if (r >= 2) { gf.fillStyle(GOLD, 1); gf.fillRect(X + 40, 2, 3, 14); gf.fillCircle(X + 41.5, 2, 3); } // trâm
     if (r >= 4) { gf.fillStyle(0xff4d8d, 1); gf.fillCircle(X + 32, 22, 4); gf.fillStyle(0xffffff, 0.8); gf.fillCircle(X + 31, 21, 1.2); } // ngọc trán
-    if (r >= 6) { // mão
-      gf.fillStyle(GOLD, 1); gf.fillRect(X + 20, 6, 24, 4);
-      gf.fillTriangle(X + 20, 6, X + 24, -2, X + 28, 6); gf.fillTriangle(X + 29, 6, X + 32, -6, X + 35, 6); gf.fillTriangle(X + 36, 6, X + 40, -2, X + 44, 6);
-    }
     if (r >= 9) { gf.lineStyle(2, GOLD, 1); gf.strokeTriangle(X + 14, 96, X + 50, 96, X + 32, 46); gf.fillStyle(0xffffff, 1); gf.fillCircle(X + 32, -4, 3); } // viền vàng
     gf.generateTexture('gf_' + r, GEAR_W, CHAR_H); gf.destroy();
   }
