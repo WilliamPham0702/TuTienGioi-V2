@@ -31,6 +31,10 @@ Before changing an approved product decision, record the proposed change, ration
 ## Clarification
 D-006 is the approved art direction. 2D/2.5D is the preferred starting hypothesis, not a locked engine or implementation decision. Technical stack and LIVE integration remain open.
 
+## PO correction — 2026-11-29: restore 2.5D format
+
+The Product Owner explicitly reaffirmed that the game format is **2.5D**, not full 3D. This instruction supersedes any 2026-11-29 GDD/checkpoint wording that changed the game to a fully 3D world. Current presentation: 2.5D characters and layered cultivation scenery with depth/parallax; gameplay on a 2D plane; wide fixed camera with only the already-defined brief cinematic focus exceptions. Assets may be 2D or rendered/composited to achieve the 2.5D look. Do not assume a realtime 3D world, free 3D movement, or free 3D camera. This correction changes visual format/presentation only; it does not reopen or alter the approved gameplay rules.
+
 > Ghi chú 2026-11-27 (GDD sync, Issue #40): đoạn trên là bản gốc, giữ nguyên lịch sử. Theo D-005 (đã khóa 2026-11-25), stack kỹ thuật **đã được khóa**; chỉ tích hợp LIVE (D-007) còn mở. Xem `00_PROJECT/GDD_CONFLICT_REPORT.md`, mục C-43.
 
 ## Checkpoint decisions (2026-11-26) — bổ sung ngày 2026-11-27
@@ -72,7 +76,7 @@ The PO confirmed the updated game direction through Questions 1–167 on 2026-11
 
 - This supplement is append-only; all original D-001 to D-030 entries and the 2026-11-27 status update remain unchanged.
 - The 2026-11-29 decisions supersede older rules only where the conflict report records a direct conflict. Compatible older decisions remain inherited.
-- Key current rules: Anime 3D shared cultivation continent; autonomous PvP 1v1; shared Boss encounter; offline pause/save; real-time Top 10 using equal thirds for Tu Vi, Cảnh Giới and PvP wins; minimal LIVE HUD.
+- Key current rules: 2.5D shared cultivation world; autonomous PvP 1v1; shared Boss encounter; offline pause/save; real-time Top 10 using equal thirds for Tu Vi, Cảnh Giới and PvP wins; minimal LIVE HUD.
 - The AI roster is ChatGPT + Claude only. GitHub is project infrastructure, not an AI participant.
 - All unapproved balance values and implementation details remain TUNABLE/OPEN; no proposal becomes an approved decision by appearing in the GDD.
 
