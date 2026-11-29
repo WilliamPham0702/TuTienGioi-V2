@@ -1,4 +1,4 @@
-import { BLESS, BLOOD_MOON, BOSS, BOSS_NAMES, COMBAT, DUEL, INVASION, KIEP, LINH_KHI_RAIN, REALMS, TU_VI, WORLD, ZONE } from './config';
+import { BI_CANH, BLESS, BLOOD_MOON, BOSS, BOSS_NAMES, COMBAT, DUEL, INVASION, KIEP, LINH_KHI_RAIN, REALMS, TU_VI, WORLD, ZONE } from './config';
 import { addTuVi, applyPvpResult, createCharacter, linhCanMult, type Breakthrough, type Character } from './character';
 import { attackPower, castSeconds, heartPower, hitDamage } from './combat';
 import { maxHp, posOf, speedMul } from './realm';
@@ -78,6 +78,9 @@ export type Fx =
   | { t: 'bossHit'; from: string; dmg: number; crit: boolean; realm: number; sub: number }
   | { t: 'bossHurt'; to: string; dmg: number }
   | { t: 'bossEnd'; killed: boolean; name: string; top: string | null; topDmg: number }
+  | { t: 'gateOpen'; pos: Vec; seconds: number }
+  | { t: 'gateClaim'; id: string; first: boolean }
+  | { t: 'gateClose'; claimed: number; reward: number }
   | { t: 'bless'; id: string; hpBefore: number }
   | { t: 'rainStart'; seconds: number }
   | { t: 'rainEnd' }
@@ -97,6 +100,9 @@ export class Game {
   invasionsDone = 0;
   private nextInvasionAt: number;
   private nextBlessAt: number;
+  private nextGateAt: number;
+  /** Bí Cảnh đang mở (null nếu không). */
+  gate: { pos: Vec; until: number; goers: Set<string>; claimed: string[] } | null = null;
   fx: Fx[] = [];
   duelsFinished = 0;
   bossesKilled = 0;
@@ -117,6 +123,7 @@ export class Game {
     this.rng = makeRng(seed);
     this.nextInvasionAt = INVASION.minSpawnGap + this.expo(INVASION.meanSpawnSeconds - INVASION.minSpawnGap);
     this.nextBossAt = BOSS.minSpawnGap + this.expo(BOSS.meanSpawnSeconds - BOSS.minSpawnGap);
+    this.nextGateAt = BI_CANH.minSpawnGap + this.expo(BI_CANH.meanSpawnSeconds - BI_CANH.minSpawnGap);
     this.nextBlessAt = BLESS.minSpawnGap + this.expo(BLESS.meanSpawnSeconds - BLESS.minSpawnGap);
   }
 
@@ -232,6 +239,46 @@ export class Game {
     for (const h of log) s += h.n;
     return s;
   }
+  /** Mở Bí Cảnh ở chỗ ngẫu nhiên; những người đi dạo gần nhất bị thu hút. Trả true nếu mở được. */
+  startGate(): boolean {
+    this.nextGateAt = this.time + BI_CANH.minSpawnGap + this.expo(BI_CANH.meanSpawnSeconds - BI_CANH.minSpawnGap);
+    if (this.gate || this.boss || this.invasion) return false;
+    const walkers = [...this.entities.values()].filter((e) => e.mode === 'wander' && e.char.hp > 0);
+    if (!walkers.length) return false;
+    const pos = nearestWalkable({ x: 500 + this.rng() * 900, y: 420 + this.rng() * 360 });
+    walkers.sort((a, b) => Math.hypot(a.pos.x - pos.x, a.pos.y - pos.y) - Math.hypot(b.pos.x - pos.x, b.pos.y - pos.y));
+    const n = Math.max(1, Math.min(BI_CANH.goerMax, Math.round(walkers.length * BI_CANH.goerFrac)));
+    this.gate = { pos, until: this.time + BI_CANH.openSeconds, goers: new Set(walkers.slice(0, n).map((e) => e.char.id)), claimed: [] };
+    this.fx.push({ t: 'gateOpen', pos: { ...pos }, seconds: BI_CANH.openSeconds });
+    return true;
+  }
+
+  private tickGate() {
+    const g = this.gate!;
+    for (const id of [...g.goers]) {
+      const e = this.entities.get(id);
+      if (!e) { g.goers.delete(id); continue; }
+      if (e.mode !== 'wander') continue; // đang đấu/độ kiếp/Boss thì tạm không đi
+      if (Math.hypot(e.pos.x - g.pos.x, e.pos.y - g.pos.y) <= BI_CANH.touchRadius) {
+        g.goers.delete(id); g.claimed.push(id); this.newTarget(e);
+        this.fx.push({ t: 'gateClaim', id, first: g.claimed.length === 1 });
+      }
+    }
+    if (this.boss || this.invasion || this.time >= g.until || (!g.goers.size && g.claimed.length)) this.closeGate();
+  }
+
+  private closeGate() {
+    const g = this.gate!; this.gate = null;
+    const n = g.claimed.length; let total = 0;
+    const mul = Math.min(BI_CANH.groupMax, 1 + BI_CANH.groupBonus * Math.max(0, n - 1));
+    g.claimed.forEach((id, i) => {
+      const e = this.entities.get(id); if (!e) return;
+      const amt = Math.floor(REALMS[posOf(e.char.tuvi).realm]!.cap * BI_CANH.capFrac * mul * (i === 0 ? 1 + BI_CANH.firstBonus : 1));
+      this.gain(e, amt); total += amt;
+    });
+    this.fx.push({ t: 'gateClose', claimed: n, reward: total });
+  }
+
   /** Tiên Nhân Ban Phúc: chọn ngẫu nhiên một người đang yếu (đang đi dạo/đấu, HP dưới ngưỡng) hồi đầy HP. Trả true nếu có người được ban. */
   startBless(): boolean {
     this.nextBlessAt = this.time + BLESS.minSpawnGap + this.expo(BLESS.meanSpawnSeconds - BLESS.minSpawnGap);
@@ -263,6 +310,8 @@ export class Game {
       this.secClock -= s;
       for (const e of this.entities.values()) this.gain(e, TU_VI.perSecond * linhCanMult(e.char.linhCan) * s);
     }
+    if (this.bossEnabled && !this.boss && !this.invasion && !this.gate && this.time >= this.nextGateAt && this.entities.size >= BI_CANH.minPlayers) this.startGate();
+    if (this.gate) this.tickGate();
     if (this.bossEnabled && !this.boss && !this.invasion && this.time >= this.nextBlessAt && this.entities.size >= BLESS.minPlayers) this.startBless();
     if (this.rainUntil > 0 && this.time >= this.rainUntil) { this.rainUntil = 0; this.fx.push({ t: 'rainEnd' }); }
     if (this.bossEnabled && !this.boss && !this.invasion && this.time >= this.nextBossAt && this.entities.size >= BOSS.minPlayers) this.spawnBoss();
@@ -305,6 +354,8 @@ export class Game {
     if (e.cool > 0) e.cool -= dt;
     if (e.mode === 'event') {
       if (Math.hypot(e.target.x - e.pos.x, e.target.y - e.pos.y) > 4) stepToward(e.pos, e.target, step * 2, true);
+    } else if (e.mode === 'wander' && this.gate?.goers.has(e.char.id)) {
+      stepToward(e.pos, this.gate.pos, step * 1.4); // bị cổng Bí Cảnh thu hút
     } else if (e.mode === 'wander') {
       const d = Math.hypot(e.target.x - e.pos.x, e.target.y - e.pos.y);
       if (d < 6 || !stepToward(e.pos, e.target, step)) this.newTarget(e); // chạm biên: quay đầu chọn hướng khác

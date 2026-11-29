@@ -417,3 +417,21 @@ describe('Trăng Máu', () => {
     const f = b.fx.find((x) => x.t === 'bossSpawn'); expect(f && f.t === 'bossSpawn' && f.moon).toBe(true);
   });
 });
+
+describe('Bí Cảnh Mở Cửa', () => {
+  it('cổng mở, người đi dạo chạy tới chạm, đóng cổng thì có thưởng; đông thì thưởng nhiều hơn', () => {
+    const g = new Game(4, false, false); fill(g, 10);
+    for (const e of g.entities.values()) { e.mode = 'wander'; e.pos = { x: 900 + Math.random() * 40, y: 700 }; e.target = { ...e.pos }; }
+    expect(g.startGate()).toBe(true);
+    expect(g.gate).not.toBeNull();
+    const before = [...g.entities.values()].map((e) => e.char.tuvi);
+    run(g, 45);
+    expect(g.gate).toBeNull();
+    const claims = g.fx.filter((f) => f.t === 'gateClaim');
+    const close = g.fx.find((f) => f.t === 'gateClose');
+    expect(close && close.t === 'gateClose' && close.claimed).toBe(claims.length);
+    expect(claims.length).toBeGreaterThan(0);
+    const after = [...g.entities.values()].map((e) => e.char.tuvi);
+    expect(after.some((v, i) => v > before[i]! + 20)).toBe(true);
+  });
+});
