@@ -1,7 +1,7 @@
 # ROADMAP
 
 Claude sở hữu và cập nhật file này sau mỗi việc. Trạng thái: [x] xong, [~] đang làm, [ ] chưa, [?] chờ PO.
-Cập nhật lần cuối: 2026-11-29 (tối), sau PR độ kiếp thật.
+Cập nhật lần cuối: 2026-11-29 (tối), sau PR Thiên Kiếp 2 Đại Cảnh cuối.
 
 ## Đã làm
 - [x] Chốt luật chơi (GDD 2.5, Decision Log đến D-045)
@@ -17,7 +17,9 @@ Cập nhật lần cuối: 2026-11-29 (tối), sau PR độ kiếp thật.
 - [x] PvP đứng đối diện [PO 29/11: khoảng vừa + phép bay thật]: `DUEL.meetDistance` 90→220, hai người đứng ngang hàng (lệch dọc tối đa `DUEL.alignY`), phép bay ~0,3-0,5 giây, số sát thương chỉ nổi trên người bị trúng khi phép chạm, người bị trúng nháy đỏ; vùng tránh trận `avoidRadius` 260→340
 - [x] Làm rõ ai đấu ai [PO 29/11]: mỗi cặp một màu (vòng dưới chân, vạch nối dưới đất, tên người đấu cùng màu), tên luôn hiện khi đang đấu, dòng "A ⚔ B" nổi lúc bắt đầu
 - [x] Hiệu ứng đột phá mới [PO 29/11]: cột sáng bắn thẳng lên trời (Đại Cảnh càng cao càng to/lâu, màu theo Đại Cảnh), linh quang bay dọc cột; Đại Cảnh 4-6 có mưa hoa toàn màn, 7-10 thêm mưa sao + ánh sáng chói
-- [x] Độ kiếp thật + Thiên Kiếp hoành tráng [PO 29/11, D-046]: chạm ngưỡng Đại Cảnh thì độ kiếp (6s + 0,7s × Đại Cảnh sắp lên), xong mới lên; mây đen + vòng khí + sét (4 + Đại Cảnh tia, tia cuối ba tia + sóng xung kích); một người được toàn màn hình (tối, mây, mưa, chớp, rung, camera quay về); xong kiếp mới có cột sáng + mưa hoa/sao. `KIEP` trong config.ts, 3 test mới
+- [x] Độ kiếp thật + Thiên Kiếp hoành tráng [PO 29/11, D-046, D-047: chỉ khi lên Đại Cảnh số 8 và 9, `KIEP.minRealm`; các Đại Cảnh trước lên thẳng]: chạm ngưỡng thì độ kiếp (6s + 0,7s × Đại Cảnh sắp lên), xong mới lên; mây đen + vòng khí + sét (4 + Đại Cảnh tia, tia cuối ba tia + sóng xung kích); một người được toàn màn hình (tối, mây, mưa, chớp, rung, camera quay về); xong kiếp mới có cột sáng + mưa hoa/sao. `KIEP` trong config.ts, 3 test mới
+
+- [x] [PO 29/11 D-047] Tia sáng đột phá (cả Tiểu Cảnh) bắn vượt khỏi màn hình; đột phá Đại Cảnh thì mưa hoa (Đại Cảnh 1-6) hoặc mưa sao (7-10); bỏ vạch nối cặp đấu dưới đất (còn vòng mảnh dưới chân, tên và nhãn A ⚔ B cùng màu)
 
 ## Đang làm dở
 (trống. Agent ghi vào đây khi dừng giữa chừng: nhánh, làm tới đâu, bước kế tiếp)

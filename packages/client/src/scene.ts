@@ -420,12 +420,7 @@ export class WorldScene extends Phaser.Scene {
         if (this.started && e.char.id < e.foe.char.id) this.vsLabel(e, e.foe, this.pairCol.get(key)!);
       }
       const col = this.pairCol.get(key)!, f = e.foe, k = this.kOf(e);
-      g.fillStyle(col, 0.28).fillEllipse(e.pos.x, e.pos.y + 2, 74 * k, 24 * k);
-      g.lineStyle(lw, col, 0.95).strokeEllipse(e.pos.x, e.pos.y + 2, 74 * k, 24 * k);
-      if (e.char.id < f.char.id) {
-        g.lineStyle(lw * 2.6, col, 0.2).lineBetween(e.pos.x, e.pos.y + 2, f.pos.x, f.pos.y + 2);
-        g.lineStyle(lw, col, 0.85).lineBetween(e.pos.x, e.pos.y + 2, f.pos.x, f.pos.y + 2);
-      }
+      g.lineStyle(lw * 0.6, col, 0.9).strokeEllipse(e.pos.x, e.pos.y + 2, 74 * k, 24 * k); // chỉ còn vòng mảnh dưới chân (bỏ vạch nối)
     }
     for (const k of this.pairCol.keys()) if (!live.has(k)) this.pairCol.delete(k);
   }
@@ -588,7 +583,8 @@ export class WorldScene extends Phaser.Scene {
   /** Cột sáng bắn thẳng lên trời: Đại Cảnh càng cao càng to, càng lâu. `major` = đột phá Đại Cảnh giới. */
   private lightPillar(x: number, y: number, realm: number, major: boolean) {
     const col = AURA[realm]!;
-    const H = major ? 3200 : 900, hold = major ? 1500 + realm * 220 : 450;
+    const H = 6000, // cả Đại Cảnh lẫn Tiểu Cảnh: bắn thẳng lên trời, vượt khỏi màn hình
+       hold = major ? 1500 + realm * 220 : 450;
     const wGlow = major ? 120 + realm * 18 : 52, wCore = major ? 34 + realm * 4 : 16;
     const mk = (w: number, tint: number, alpha: number) => {
       const im = this.add.image(x, y, 'beam').setOrigin(0.5, 1).setTint(tint).setBlendMode(Phaser.BlendModes.ADD).setDepth(7999).setAlpha(alpha).setScale(w / 64, 0.02);

@@ -140,21 +140,18 @@ export class HudScene extends Phaser.Scene {
     }
   }
 
-  /** Mưa hoa/sao rơi khắp màn hình khi Đại Cảnh giới cao đột phá: Đại Cảnh 4-6 hoa rơi, Đại Cảnh 7-10 thêm sao rơi và ánh sáng chói. */
+  /** Đột phá Đại Cảnh thành công: Đại Cảnh 1-6 mưa hoa rơi, Đại Cảnh 7-10 mưa sao rơi (kèm ánh sáng), khắp màn hình. */
   private shower(realm: number) {
-    const tier = realm >= 6 ? 2 : realm >= 3 ? 1 : 0;
-    if (!tier) return;
-    const W = this.scale.width, H = this.scale.height, u = this.u, col = AURA[realm]!;
-    const dur = tier === 2 ? 6500 : 4200, n = tier === 2 ? 150 : 80;
+    const star = realm >= 6, W = this.scale.width, H = this.scale.height, u = this.u, col = AURA[realm]!;
+    const dur = star ? 6500 : 4200, n = star ? 150 : 70 + realm * 10;
     this.kGlow.setFillStyle(col, 1);
     this.tweens.killTweensOf(this.kGlow);
     this.kGlow.setAlpha(0);
-    this.tweens.add({ targets: this.kGlow, alpha: tier === 2 ? 0.4 : 0.2, duration: 500, yoyo: true, hold: 700, ease: 'Sine.Out' });
+    this.tweens.add({ targets: this.kGlow, alpha: star ? 0.4 : 0.15, duration: 500, yoyo: true, hold: 700, ease: 'Sine.Out' });
     if (realm >= 8) { this.kFlash.setAlpha(0.7); this.tweens.add({ targets: this.kFlash, alpha: 0, duration: 1100 }); }
     for (let i = 0; i < n; i++) {
       this.time.delayedCall(Math.random() * dur * 0.7, () => {
         if (this.showerN > 240) return;
-        const star = tier === 2 && Math.random() < 0.55;
         const im = this.add.image(Math.random() * W, -24 * u, star ? 'star' : 'petal').setDepth(-3).setAlpha(0.95);
         if (star) im.setTint(Math.random() < 0.5 ? 0xfff2b0 : col).setBlendMode(Phaser.BlendModes.ADD).setScale(u * (0.5 + Math.random() * 0.7));
         else im.setTint(Math.random() < 0.6 ? 0xffffff : col).setScale(u * (0.9 + Math.random() * 1.0));
