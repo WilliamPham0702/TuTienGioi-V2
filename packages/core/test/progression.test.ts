@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { REALMS, LINH_CAN, addTuVi, applyPvpResult, createCharacter, leaderboard, makeRng, posOf, subFloor, subStart, tuViFromHearts, tuViFromSeconds, maxHp, rollLinhCan } from '../src';
+import { REALMS, addTuVi, applyPvpResult, createCharacter, leaderboard, makeRng, posOf, subFloor, subStart, tuViFromSeconds, maxHp } from '../src';
 
 const mk = (id = 'u1', seed = 1) => createCharacter(id, 'Test ' + id, makeRng(seed));
 
@@ -42,13 +42,10 @@ describe('Tu Vi và đột phá', () => {
     expect(c.hp).toBe(maxHp(posOf(c.tuvi)));
     expect(c.hp).toBeGreaterThan(100);
   });
-  it('thời gian: 1/giây × hệ số; tim: 5 × hệ số', () => {
+  it('thời gian: 1 Tu Vi mỗi giây, không hệ số', () => {
     const c = mk();
-    c.linhCan = 'song'; // ×2
     tuViFromSeconds(c, 10);
-    expect(c.tuvi).toBe(20);
-    tuViFromHearts(c, 3);
-    expect(c.tuvi).toBe(20 + 5 * 2 * 3);
+    expect(c.tuvi).toBe(10);
   });
   it('cộng số âm hoặc 0 không đổi gì', () => {
     const c = mk();
@@ -58,18 +55,6 @@ describe('Tu Vi và đột phá', () => {
   });
 });
 
-describe('Linh Căn', () => {
-  it('phân bố gần đúng trọng số D-022 (100.000 lần)', () => {
-    const rng = makeRng(42);
-    const n = 100_000;
-    const count: Record<string, number> = {};
-    for (let i = 0; i < n; i++) {
-      const id = rollLinhCan(rng);
-      count[id] = (count[id] ?? 0) + 1;
-    }
-    for (const l of LINH_CAN) expect(Math.abs((count[l.id] ?? 0) / n - l.weight / 100)).toBeLessThan(0.01);
-  });
-});
 
 describe('PvP Tu Vi', () => {
   it('thắng +10% Tu Vi đối thủ; thua −5%', () => {

@@ -67,8 +67,6 @@ export class HudScene extends Phaser.Scene {
     this.w.events.on('flash', (a: number) => { this.kFlash.setAlpha(a); this.tweens.add({ targets: this.kFlash, alpha: 0, duration: 320 }); });
     this.w.events.on('shower', (realm: number) => this.shower(realm));
     this.w.events.on('moon', (on: boolean) => this.moon(on));
-    this.w.events.on('rain', (secs: number) => this.rain(secs));
-    this.w.events.on('rainEnd', () => { this.rainTag.setVisible(false); this.rainOn = false; });
     this.w.events.on('heart', () => this.heart());
     this.w.events.on('comment', (t: string) => this.comment(t));
     this.scale.on('resize', () => this.layout());
@@ -83,7 +81,7 @@ export class HudScene extends Phaser.Scene {
       t.on('pointerdown', () => { const ok = this.w.triggerEvent(kind); t.setAlpha(ok ? 0.3 : 0.75); this.time.delayedCall(600, () => t.setAlpha(0.75)); });
       return t;
     };
-    this.devBtns = [mk('Boss', 'boss'), mk('Ma Vực', 'invasion'), mk('Mưa', 'rain'), mk('Phúc', 'bless'), mk('Trăng', 'moon'), mk('Cổng', 'gate'), mk('Lôi Đài', 'arena')];
+    this.devBtns = [mk('Boss', 'boss'), mk('Ma Vực', 'invasion'), mk('Phúc', 'bless'), mk('Trăng', 'moon'), mk('Cổng', 'gate'), mk('Lôi Đài', 'arena')];
   }
 
   private portrait() { return this.scale.width < this.scale.height; }
@@ -168,37 +166,6 @@ export class HudScene extends Phaser.Scene {
     this.tweens.add({ targets: this.moonImg, alpha: 0.95, duration: 1800 });
   }
 
-  private rainTag!: Phaser.GameObjects.Text;
-  private rainOn = false;
-  /** Mưa Linh Khí: hạt sáng rơi nhẹ khắp màn hình suốt thời gian sự kiện, nhãn nhỏ ghi còn bao nhiêu giây. */
-  private rain(secs: number) {
-    this.rainOn = true;
-    if (!this.rainTag) this.rainTag = this.add.text(0, 0, '', { fontFamily: FONT, color: '#bff3ff', stroke: '#0a0f1c', strokeThickness: 3 }).setDepth(5);
-    const u = this.u;
-    this.rainTag.setFontSize(Math.round(10 * u)).setPosition(12 * u, 78 * u).setVisible(true);
-    const end = this.time.now + secs * 1000;
-    const tick = () => {
-      if (!this.rainOn) return;
-      const left = Math.ceil((end - this.time.now) / 1000);
-      this.rainTag.setText(`🌧 Mưa Linh Khí: Tu Vi từ tim ×2 (${Math.max(0, left)}s)`);
-      if (left > 0) this.time.delayedCall(500, tick);
-    };
-    tick();
-    this.kGlow.setFillStyle(0x7fe8ff, 1); this.kGlow.setAlpha(0);
-    this.tweens.add({ targets: this.kGlow, alpha: 0.1, duration: 1200, yoyo: true });
-    const W = this.scale.width, H = this.scale.height;
-    const drop = () => {
-      if (!this.rainOn || this.time.now > end) return;
-      for (let k = 0; k < 2 && this.showerN < 220; k++) {
-        const gold = Math.random() < 0.3;
-        const im = this.add.image(Math.random() * W, -20 * u, 'soft').setTint(gold ? 0xffe08a : 0x9fe8ff).setBlendMode(Phaser.BlendModes.ADD).setDepth(-3).setAlpha(0.8).setScale(u * 0.1, u * 0.34);
-        this.showerN++;
-        this.tweens.add({ targets: im, y: H + 30 * u, x: im.x - 30 * u, duration: 1500 + Math.random() * 900, ease: 'Sine.In', onComplete: () => { im.destroy(); this.showerN--; } });
-      }
-      this.time.delayedCall(70, drop);
-    };
-    drop();
-  }
 
   private shower(realm: number) {
     const star = realm >= 6, W = this.scale.width, H = this.scale.height, u = this.u, col = BEAM_COLORS[realm]!;

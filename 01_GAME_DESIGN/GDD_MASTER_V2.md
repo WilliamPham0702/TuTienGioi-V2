@@ -158,8 +158,8 @@
 ### 4.1 Nguồn Tu Vi
 
 **INHERITED-CONFIRMED từ checkpoint 2026-11-26, nếu không bị điều chỉnh bởi luật mới:**
-- Thời gian tham gia LIVE hợp lệ: 1 Tu Vi gốc mỗi giây × hệ số Linh Căn.
-- Mỗi tim/like hợp lệ: 5 Tu Vi gốc × hệ số Linh Căn.
+- Thời gian tham gia LIVE hợp lệ: 1 Tu Vi gốc mỗi giây (SUPERSEDED một phần bởi D-056: không còn hệ số Linh Căn).
+- ~~Mỗi tim/like hợp lệ: 5 Tu Vi gốc × hệ số Linh Căn.~~ **SUPERSEDED (PO 29/11, D-056):** tim KHÔNG cộng Tu Vi; tim chỉ làm đòn đánh/skill mạnh hơn và ra skill nhanh hơn (mục 6.4, 11.1).
 - Các nguồn khác đã được thiết kế: đan dược, Boss, Top 10 và sự kiện có định nghĩa cụ thể.
 - Tu Vi tích lũy là tiến trình dài hạn.
 
@@ -171,7 +171,9 @@
 
 ### 4.2 Linh Căn và bảng ngưỡng kế thừa
 
-Các thông số sau vẫn là **INHERITED-CONFIRMED**, chưa bị quyết định mới thay thế:
+**SUPERSEDED (PO 29/11, D-056): bỏ hẳn Linh Căn.** Bảng dưới chỉ để lưu lịch sử, game không còn dùng. Màu áo nhân vật giờ chỉ để nhìn.
+
+Các thông số sau là lịch sử:
 
 | Linh Căn | Trọng số | Hệ số |
 |---|---:|---:|
@@ -698,7 +700,7 @@ Diễn biến:
 
 ### 20.2 Các sự kiện đề xuất khác (**PROPOSED**, mỗi sự kiện cần PO duyệt trước khi làm)
 - **Thiên Kiếp:** khi ai đó đột phá Đại Cảnh có thể gặp thiên lôi; cả LIVE thả tim để giúp người đó vượt kiếp (tim cộng dồn hóa giải sấm sét). Vượt kiếp thành công được thưởng thêm và có thông báo lớn.
-- **Mưa Linh Khí (ĐÃ LÀM, D-050, mốc TUNABLE):** khi tổng tim của LIVE đạt mốc (150 tim trong 30 giây), 5 giây (PO chỉnh 29/11, D-055) Tu Vi nhận từ tim tăng gấp đôi, nghỉ 120 giây rồi mới mưa lại; người xem thấy mình đóng góp cho cả cộng đồng.
+- **Mưa Linh Khí (SUPERSEDED: PO bỏ hẳn 29/11, D-056) (cũ: D-050, mốc TUNABLE):** khi tổng tim của LIVE đạt mốc (150 tim trong 30 giây), 5 giây (PO chỉnh 29/11, D-055) Tu Vi nhận từ tim tăng gấp đôi, nghỉ 120 giây rồi mới mưa lại; người xem thấy mình đóng góp cho cả cộng đồng.
 - **Bí Cảnh Mở Cửa (ĐÃ LÀM, D-053):** một cổng sáng xuất hiện, người đến chạm trước nhận thưởng nhỏ; thưởng lớn hơn nếu đi theo nhóm.
 - **Dị Tượng Trời Đất (Trăng Máu) (ĐÃ LÀM, D-052):** Boss trong lúc này mạnh gấp đôi nhưng thưởng gấp đôi.
 - **Lôi Đài Đại Cảnh:** thi đấu loại trực tiếp giữa Top 8 của một Đại Cảnh, có cinematic từng trận. **ĐÃ LÀM (D-054, PROPOSED/TUNABLE).**
@@ -709,6 +711,7 @@ Diễn biến:
 ## 19. Lịch sử phiên bản
 
 - **3.3 (2026-11-29 tối):** Bí Cảnh Mở Cửa làm xong (D-053).
+- **3.6 (2026-11-29 tối):** Bỏ Mưa Linh Khí, bỏ Linh Căn, tim không cộng Tu Vi; bỏ nhạc nền tự sinh (D-056).
 - **3.5 (2026-11-29 tối):** Mưa Linh Khí còn 5 giây; âm thanh chỉ giữ nhạc nền + Thiên Kiếp/đột phá (D-055).
 - **3.4 (2026-11-29 tối):** Lôi Đài Đại Cảnh làm xong (D-054). Hết nhóm sự kiện 20.2.
 - **3.2 (2026-11-29 tối):** Trăng Máu làm xong (D-052).
