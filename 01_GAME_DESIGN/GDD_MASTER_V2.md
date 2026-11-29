@@ -268,7 +268,7 @@ Công thức trên cần được chuẩn hóa đơn vị và giới hạn kết
 - Người thắng tiếp tục di chuyển/khám phá, chỉ quay lại tìm PvP khi HP đầy.
 - Người thua HP = 0 **dịch chuyển về Khu Tu Luyện** để hồi phục (xem 6.5). **SUPERSEDED:** “trở về điểm xuất phát”.
 - Khi hồi phục đạt 100% HP tại Khu Tu Luyện, nhân vật đi ra và tiếp tục khám phá, tìm đối thủ.
-- Sau mỗi trận (thắng hoặc thua) và sau mỗi lần hồi phục, nhân vật đi dạo một lúc trước khi bị ghép trận tiếp: **TUNABLE** `DUEL.cooldown` = 12 giây (lệch ngẫu nhiên 0,6–1,8 lần) để bản đồ bớt đông. **SUPERSEDED:** “có thể tái đấu ngay, không cooldown”.
+- Sau mỗi trận (thắng hoặc thua) và sau mỗi lần hồi phục, nhân vật đi dạo một lúc trước khi bị ghép trận tiếp: **TUNABLE** `DUEL.cooldown` = 4 giây (lệch ngẫu nhiên 0,6–1,8 lần) để bản đồ bớt đông. **SUPERSEDED:** “có thể tái đấu ngay, không cooldown”.
 - Kết quả hiển thị người thắng, người thua và Tu Vi tăng/giảm.
 
 **SUPERSEDED:** quy tắc cũ “Tu Vi tích lũy không bao giờ giảm” được điều chỉnh bởi mức phạt PvP 5%; các nguồn Tu Vi khác không tự làm giảm Tu Vi.
