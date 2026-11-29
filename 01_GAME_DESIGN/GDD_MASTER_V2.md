@@ -455,7 +455,7 @@ Công thức trên cần được chuẩn hóa đơn vị và giới hạn kết
 - Vì là game LIVE TikTok (một luồng hình chung), **không có nút chọn camera**; camera hoàn toàn tự động, kiểu điện ảnh.
 - Mặc định **toàn cảnh** cả bản đồ. Chỉ chuyển **trung cảnh** khi có sự kiện nổi bật: Boss, một trận PvP, người mới vào/bình luận “cam”; sau đó lùi lại toàn cảnh. Không dùng cận cảnh.
 - Camera lia chậm và êm (không rung màn hình). Mục tiêu chính phải nằm gọn trong khung hình: Boss thì lấy cả Boss và vòng người đánh; PvP thì lấy cả hai người.
-- **CONFIRMED — PO 2026-11-29 (chiều):** màn ngang: toàn cảnh thấy trọn bản đồ. Màn dọc (điện thoại): game luôn chiếm toàn màn hình, không bảng che; camera thấy khoảng 45% bề ngang bản đồ và lia theo hành động, hình game nằm nửa trên (nửa dưới là khung chat của LIVE, nền mây). Trung cảnh zoom vào sự kiện. **SUPERSEDED:** bản “thấy trọn bản đồ cả màn dọc kèm bảng tin phía dưới” (che game, PO không chấp nhận).
+- **CONFIRMED — PO 2026-11-29 (chiều):** màn ngang: toàn cảnh thấy trọn bản đồ. Màn dọc (điện thoại): **hình bản đồ phủ kín cả màn hình** (cao vừa khít, cắt hai bên), không có khoảng trống hay bảng che; camera lia ngang theo hành động (**CONFIRMED — PO 2026-11-29 chiều tối, “full hình”**). **SUPERSEDED:** bản chỉ thấy 45% bề ngang kèm nền mây. Trung cảnh zoom vào sự kiện. **SUPERSEDED:** bản “thấy trọn bản đồ cả màn dọc kèm bảng tin phía dưới” (che game, PO không chấp nhận).
 - Người xem vào bằng bình luận nên không có camera riêng từng người.
 - Số nổi: **trừ máu = “−123” đỏ**; **cộng Tu Vi = “+123 Tu Vi” xanh lá**; **trừ Tu Vi = “−123 Tu Vi” tím**.
 

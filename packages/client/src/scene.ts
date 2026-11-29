@@ -27,7 +27,6 @@ export type CamMode = 'auto' | 'me' | Shot;
 const NAMES = ['Lăng', 'Hàn', 'Vân', 'Nguyệt', 'Phong', 'Thanh', 'Diệp', 'Tuyết', 'Long', 'Kiếm', 'Mộc', 'Hỏa', 'Thủy', 'Kim', 'Thổ', 'Lam', 'Bạch', 'Mặc', 'Liên', 'Ảnh'];
 const COMMENTS = ['Cố lên!', 'Đánh đi!', 'Tu vi cao quá', 'Đột phá nào', 'Boss kìa', 'Hay quá', 'Theo dõi nha', 'Sắp lên cảnh giới rồi'];
 const PERSP_MIN = 0.4, PERSP_MAX = 0.68;
-const PORTRAIT_VIEW = 0.45;
 const FONT = '"Noto Sans","Segoe UI",system-ui,sans-serif';
 
 export class WorldScene extends Phaser.Scene {
@@ -206,8 +205,8 @@ export class WorldScene extends Phaser.Scene {
   private fitCamera() {
     const W = this.scale.width, H = this.scale.height, cam = this.cameras.main;
     this.portrait = W < H;
-    // màn ngang: ôm cả bản đồ. Màn dọc (điện thoại): thấy ~45% bề ngang để nhân vật còn rõ, camera lia theo hành động; game luôn là chính, không có bảng che
-    this.baseZoom = this.portrait ? W / (WORLD.width * PORTRAIT_VIEW) : Math.min(W / WORLD.width, H / WORLD.height);
+    // màn ngang: ôm cả bản đồ. Màn dọc (điện thoại): hình bản đồ phủ kín cả màn hình (cao vừa khít), camera lia ngang theo hành động; không có khoảng trống hay bảng che
+    this.baseZoom = this.portrait ? H / WORLD.height : Math.min(W / WORLD.width, H / WORLD.height);
     this.camZoom = this.baseZoom;
     cam.setZoom(this.baseZoom);
     cam.setBackgroundColor('#05070d');
@@ -296,16 +295,14 @@ export class WorldScene extends Phaser.Scene {
     const W = this.scale.width, H = this.scale.height;
     const wide = this.shot === 'wide';
     const fr = wide ? null : this.frame();
-    const maxK = this.portrait ? 3.6 : 2.3;
+    const maxK = this.portrait ? 2.0 : 2.3;
     // mục tiêu chính phải nằm gọn trong khung hình: zoom vừa đủ ôm hết khung, không bao giờ phóng quá tay
     const zt = wide ? this.baseZoom : Math.min(this.baseZoom * maxK, Math.max(this.baseZoom, Math.min(W / (fr!.w * 1.12), H / (fr!.h * 1.18))));
     let tp = wide ? { x: this.portrait ? this.focusX : WORLD.width / 2, y: WORLD.height / 2 } : { x: fr!.cx, y: fr!.cy + 24 };
     this.camZoom += (zt - this.camZoom) * Math.min(1, dt * 0.7);
     const halfW = W / this.camZoom / 2, halfH = H / this.camZoom / 2;
-    // màn dọc: đẩy khung hình xuống để game nằm nửa trên (nửa dưới màn hình LIVE bị khung chat che), phần dưới bản đồ là mây
-    if (this.portrait) tp.y += 0.14 * H / this.camZoom;
     const clamp = (v: number, h: number, lo: number, hi: number) => (h * 2 >= hi - lo ? (lo + hi) / 2 : Math.min(hi - h, Math.max(lo + h, v)));
-    tp = { x: clamp(tp.x, halfW, 0, WORLD.width), y: this.portrait ? clamp(tp.y, halfH, -300, WORLD.height + 1000) : clamp(tp.y, halfH, 0, WORLD.height) };
+    tp = { x: clamp(tp.x, halfW, 0, WORLD.width), y: clamp(tp.y, halfH, 0, WORLD.height) };
     // lia máy chậm và êm: làm mượt kèm trần tốc độ để không chóng mặt
     const maxStep = 130 * dt;
     const mv = (cur: number, to: number) => cur + Math.max(-maxStep, Math.min(maxStep, (to - cur) * Math.min(1, dt * 0.55)));
