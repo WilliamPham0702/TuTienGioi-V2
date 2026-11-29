@@ -1,0 +1,84 @@
+import Phaser from 'phaser';
+import { LINH_CAN } from '@ttg/core';
+
+/** Màu áo theo Linh Căn, và màu hào quang theo Đại Cảnh (vẽ vector bằng code, không dùng ảnh ngoài). */
+export const ROBE: Record<string, number> = {
+  tap: 0x8d99a6, song: 0x58a37a, tam: 0x4e8fd1, thien: 0x9a6bd6, di: 0xd9663d, tien: 0xe3b341, thanhthe: 0xf2f2ff,
+};
+export const AURA = [0xcfd8e3, 0x9fe0b5, 0x7fc8ff, 0xb59cff, 0xff9ccf, 0xffc27f, 0xffe066, 0xff7a6b, 0xff4d8d, 0xfff7c2];
+export const CHAR_W = 64;
+export const CHAR_H = 104;
+
+/** Nhân vật chibi: đầu to, tóc, mắt, áo choàng. Origin dưới chân (32, 100). */
+export function makeCharTextures(scene: Phaser.Scene) {
+  for (const l of LINH_CAN) {
+    const g = scene.make.graphics({ x: 0, y: 0 }, false);
+    const robe = ROBE[l.id]!;
+    const dark = Phaser.Display.Color.ValueToColor(robe).darken(30).color;
+    // áo choàng
+    g.fillStyle(dark, 1); g.fillTriangle(10, 98, 54, 98, 32, 44);
+    g.fillStyle(robe, 1); g.fillTriangle(14, 96, 50, 96, 32, 46);
+    g.fillStyle(0xffffff, 0.35); g.fillRect(28, 56, 8, 40); // dải thắt
+    g.fillStyle(0x2a2f45, 1); g.fillRoundedRect(20, 92, 10, 8, 3); g.fillRoundedRect(34, 92, 10, 8, 3); // giày
+    // tay áo
+    g.fillStyle(robe, 1); g.fillCircle(17, 66, 7); g.fillCircle(47, 66, 7);
+    g.fillStyle(0xf3d6bd, 1); g.fillCircle(15, 72, 3.2); g.fillCircle(49, 72, 3.2);
+    // đầu
+    g.fillStyle(0x1d1b2b, 1); g.fillCircle(32, 28, 24); // tóc sau
+    g.fillStyle(0xf6dcc6, 1); g.fillCircle(32, 32, 20);
+    g.fillStyle(0x1d1b2b, 1); g.slice(32, 30, 22, Math.PI * 1.05, Math.PI * 1.95, false); g.fillPath(); // mái
+    g.fillStyle(0x1d1b2b, 1); g.fillCircle(32, 6, 6); // búi tóc
+    g.fillStyle(robe, 1); g.fillRect(28, 10, 8, 3); // dây buộc
+    // mắt + má
+    g.fillStyle(0x23202e, 1); g.fillCircle(24.5, 36, 3); g.fillCircle(39.5, 36, 3);
+    g.fillStyle(0xffffff, 1); g.fillCircle(25.5, 35, 1.1); g.fillCircle(40.5, 35, 1.1);
+    g.fillStyle(0xff9aa8, 0.55); g.fillCircle(19, 42, 3.2); g.fillCircle(45, 42, 3.2);
+    g.fillStyle(0xc0605a, 1); g.fillRoundedRect(29.5, 44, 5, 2, 1);
+    g.generateTexture('ch_' + l.id, CHAR_W, CHAR_H);
+    g.destroy();
+  }
+}
+
+export function makeFxTextures(scene: Phaser.Scene) {
+  // hào quang dưới chân
+  const a = scene.make.graphics({ x: 0, y: 0 }, false);
+  a.fillStyle(0xffffff, 0.18); a.fillEllipse(48, 18, 96, 30);
+  a.fillStyle(0xffffff, 0.22); a.fillEllipse(48, 18, 70, 20);
+  a.lineStyle(2, 0xffffff, 0.8); a.strokeEllipse(48, 18, 90, 27);
+  a.generateTexture('aura', 96, 36); a.destroy();
+  // cánh hoa
+  const p = scene.make.graphics({ x: 0, y: 0 }, false);
+  p.fillStyle(0xffd3e2, 1); p.fillEllipse(6, 4, 12, 7);
+  p.fillStyle(0xff9fc0, 1); p.fillEllipse(4, 4, 6, 4);
+  p.generateTexture('petal', 12, 8); p.destroy();
+  // thác: sọc trắng mờ
+  const f = scene.make.graphics({ x: 0, y: 0 }, false);
+  f.fillStyle(0xffffff, 0.0); f.fillRect(0, 0, 32, 64);
+  for (let i = 0; i < 9; i++) { f.fillStyle(0xffffff, 0.25 + (i % 3) * 0.12); f.fillRect(i * 3.6, (i * 17) % 40, 2, 20 + (i % 4) * 6); }
+  f.generateTexture('fall', 32, 64); f.destroy();
+  // quầng sáng mềm (sương, đốm sáng)
+  const c = scene.textures.createCanvas('soft', 128, 128)!;
+  const ctx = c.getContext();
+  const gr = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.3)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = gr; ctx.fillRect(0, 0, 128, 128); c.refresh();
+  // vòng đột phá
+  const r = scene.make.graphics({ x: 0, y: 0 }, false);
+  r.lineStyle(6, 0xffffff, 1); r.strokeCircle(64, 64, 58);
+  r.lineStyle(2, 0xffffff, 0.6); r.strokeCircle(64, 64, 44);
+  r.generateTexture('ring', 128, 128); r.destroy();
+}
+
+/** Boss: yêu thú vẽ vector, mắt phát sáng. 320x300. */
+export function makeBossTexture(scene: Phaser.Scene) {
+  const g = scene.make.graphics({ x: 0, y: 0 }, false);
+  g.fillStyle(0x1a0f26, 1); g.fillEllipse(160, 190, 260, 200);
+  g.fillStyle(0x2b1740, 1); g.fillEllipse(160, 180, 230, 170);
+  g.fillStyle(0x1a0f26, 1); g.fillTriangle(60, 90, 100, 20, 120, 100); g.fillTriangle(260, 90, 220, 20, 200, 100); // sừng
+  g.fillStyle(0x3a2057, 1); g.fillEllipse(160, 120, 170, 130);
+  g.fillStyle(0xff3b5c, 1); g.fillEllipse(125, 115, 36, 22); g.fillEllipse(195, 115, 36, 22);
+  g.fillStyle(0xfff0a0, 1); g.fillEllipse(125, 115, 12, 16); g.fillEllipse(195, 115, 12, 16);
+  g.fillStyle(0xf3e9d2, 1); for (let i = 0; i < 6; i++) g.fillTriangle(110 + i * 20, 152, 120 + i * 20, 152, 115 + i * 20, 170); // răng
+  g.lineStyle(5, 0x7a4cc7, 0.8); g.strokeEllipse(160, 185, 250, 190);
+  g.generateTexture('boss', 320, 300); g.destroy();
+}

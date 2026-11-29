@@ -105,7 +105,7 @@ export const BOSS = {
   minSpawnGap: 180,
   fightSeconds: 45, // thời gian trung bình để cả nhóm hạ boss
   timeout: 120,
-  ringRadius: 260,
+  ringRadius: 340,
   hitInterval: 3,
   hitTargets: 3,
   hitFrac: 0.3,

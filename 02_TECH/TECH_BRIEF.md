@@ -29,3 +29,8 @@ Người viết: Claude (được PO ủy quyền toàn bộ kỹ thuật, 2026-
 ## 5. Kế hoạch kiểm tra tải
 - Mô phỏng 500–1000 người cùng lúc, đo thời gian mỗi tick.
 - Thiết bị thật (iPad, điện thoại) cần PO thử khi có bản chạy được.
+
+## 6. Cách chạy
+- `npm install`, rồi `npm run dev` (mở trình duyệt theo địa chỉ in ra). Chạy trong OBS bằng Browser Source trỏ vào địa chỉ đó.
+- Tham số trên URL: `?bots=200` (số người giả lập), `?speed=3` (tăng tốc), `?seed=7`.
+- `npm test` chạy 24 test lõi. `npm run build` ra thư mục `packages/client/dist`.
