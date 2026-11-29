@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+<defs>
+<linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c63cf"/><stop offset=".45" stop-color="#6fb0ee"/><stop offset="1" stop-color="#e3f2fb"/></linearGradient>
+<linearGradient id="gMtn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fa9dc"/><stop offset="1" stop-color="#cfdcf0"/></linearGradient>
+<linearGradient id="gMtn2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f9bd0"/><stop offset="1" stop-color="#bccbe8"/></linearGradient>
+<linearGradient id="gCliff" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a7b2ad"/><stop offset="1" stop-color="#5d7469"/></linearGradient>
+<linearGradient id="gMoss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ccf76"/><stop offset="1" stop-color="#4f9a62"/></linearGradient>
+<linearGradient id="gRoof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3cc5b5"/><stop offset="1" stop-color="#1b7f88"/></linearGradient>
+<linearGradient id="gRoofR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0765a"/><stop offset="1" stop-color="#b9402f"/></linearGradient>
+<linearGradient id="gWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2654a"/><stop offset="1" stop-color="#a93a33"/></linearGradient>
+<linearGradient id="gStone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4bbcc"/><stop offset=".5" stop-color="#d3c8c2"/><stop offset="1" stop-color="#dccfbd"/></linearGradient>
+<linearGradient id="gWater" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#52dbd4"/><stop offset="1" stop-color="#1b8fb8"/></linearGradient>
+<linearGradient id="gFall" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#bfe8f7"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#a9dcf0"/></linearGradient>
+<radialGradient id="gPink" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffd0e4"/><stop offset=".6" stop-color="#f58bb5"/><stop offset="1" stop-color="#d9568f"/></radialGradient>
+<radialGradient id="gPink2" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffe0c8"/><stop offset=".6" stop-color="#f7a07c"/><stop offset="1" stop-color="#d9606a"/></radialGradient>
+<radialGradient id="gGreen" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#8fd67a"/><stop offset="1" stop-color="#2f7d4f"/></radialGradient>
+<radialGradient id="gCloud" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3eefb" stop-opacity=".0"/></radialGradient>
+<radialGradient id="gGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset="1" stop-color="#bfe9ff" stop-opacity="0"/></radialGradient>
+<linearGradient id="gCrystal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6fbff"/><stop offset="1" stop-color="#66c9f0"/></linearGradient>
+</defs><g id="01_sky_far"><rect x="0.0" y="0.0" width="1920.0" height="540.0" fill="url(#gSky)" /><polygon points="0.0,300.0 140.0,210.0 260.0,270.0 420.0,150.0 560.0,260.0 760.0,190.0 900.0,280.0 0.0,330.0" fill="url(#gMtn2)" opacity=".85"/><polygon points="1000.0,290.0 1180.0,180.0 1320.0,250.0 1480.0,140.0 1640.0,240.0 1780.0,170.0 1920.0,260.0 1920.0,330.0 1000.0,330.0" fill="url(#gMtn2)" opacity=".85"/><polygon points="300.0,330.0 520.0,235.0 700.0,300.0 900.0,215.0 1060.0,300.0 1260.0,230.0 1480.0,310.0 1480.0,345.0 300.0,345.0" fill="url(#gMtn)" opacity=".85"/><ellipse cx="1130.0" cy="95.0" rx="190.0" ry="130.0" fill="url(#gGlow)" opacity=".7"/></g></svg>

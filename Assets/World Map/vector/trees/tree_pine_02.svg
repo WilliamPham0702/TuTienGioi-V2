@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="755 816 170 256" width="170" height="256">
+<defs>
+<linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c63cf"/><stop offset=".45" stop-color="#6fb0ee"/><stop offset="1" stop-color="#e3f2fb"/></linearGradient>
+<linearGradient id="gMtn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fa9dc"/><stop offset="1" stop-color="#cfdcf0"/></linearGradient>
+<linearGradient id="gMtn2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f9bd0"/><stop offset="1" stop-color="#bccbe8"/></linearGradient>
+<linearGradient id="gCliff" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a7b2ad"/><stop offset="1" stop-color="#5d7469"/></linearGradient>
+<linearGradient id="gMoss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ccf76"/><stop offset="1" stop-color="#4f9a62"/></linearGradient>
+<linearGradient id="gRoof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3cc5b5"/><stop offset="1" stop-color="#1b7f88"/></linearGradient>
+<linearGradient id="gRoofR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0765a"/><stop offset="1" stop-color="#b9402f"/></linearGradient>
+<linearGradient id="gWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2654a"/><stop offset="1" stop-color="#a93a33"/></linearGradient>
+<linearGradient id="gStone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4bbcc"/><stop offset=".5" stop-color="#d3c8c2"/><stop offset="1" stop-color="#dccfbd"/></linearGradient>
+<linearGradient id="gWater" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#52dbd4"/><stop offset="1" stop-color="#1b8fb8"/></linearGradient>
+<linearGradient id="gFall" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#bfe8f7"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#a9dcf0"/></linearGradient>
+<radialGradient id="gPink" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffd0e4"/><stop offset=".6" stop-color="#f58bb5"/><stop offset="1" stop-color="#d9568f"/></radialGradient>
+<radialGradient id="gPink2" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffe0c8"/><stop offset=".6" stop-color="#f7a07c"/><stop offset="1" stop-color="#d9606a"/></radialGradient>
+<radialGradient id="gGreen" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#8fd67a"/><stop offset="1" stop-color="#2f7d4f"/></radialGradient>
+<radialGradient id="gCloud" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3eefb" stop-opacity=".0"/></radialGradient>
+<radialGradient id="gGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset="1" stop-color="#bfe9ff" stop-opacity="0"/></radialGradient>
+<linearGradient id="gCrystal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6fbff"/><stop offset="1" stop-color="#66c9f0"/></linearGradient>
+</defs><g id="tree_pine_02" class="tree" data-px="840.0" data-py="1070.0"><path d="M834.0,1070.0 Q837.0,1035.0 828.0,1000.0 L850.0,1000.0 Q843.0,1035.0 847.0,1070.0 Z" fill="#6a4535"/><path d="M762.0,1028.0 Q840.0,968.0 918.0,1028.0 Q840.0,1044.0 762.0,1028.0 Z" fill="url(#gGreen)" stroke="#2a6a44" stroke-width="1"/><path d="M777.0,990.0 Q840.0,930.0 903.0,990.0 Q840.0,1006.0 777.0,990.0 Z" fill="url(#gGreen)" stroke="#2a6a44" stroke-width="1"/><path d="M792.0,952.0 Q840.0,892.0 888.0,952.0 Q840.0,968.0 792.0,952.0 Z" fill="url(#gGreen)" stroke="#2a6a44" stroke-width="1"/><path d="M807.0,914.0 Q840.0,854.0 873.0,914.0 Q840.0,930.0 807.0,914.0 Z" fill="url(#gGreen)" stroke="#2a6a44" stroke-width="1"/></g></svg>
