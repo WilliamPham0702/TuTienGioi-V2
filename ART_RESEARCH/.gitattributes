@@ -1,0 +1,3 @@
+# Giữ nguyên từng byte để checksum đúng trên mọi máy (kể cả Windows)
+ASSET_CANDIDATES/** -text
+ASSET_LICENSES/** -text
