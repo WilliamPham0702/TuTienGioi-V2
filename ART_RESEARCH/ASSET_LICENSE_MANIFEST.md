@@ -69,3 +69,11 @@ cd ART_RESEARCH && sha256sum -c ASSET_LICENSES/SHA256SUMS
 | `ASSET_CANDIDATES/UI/Icons/game-icons/lorc/wolf-head.svg` | Lorc | CC BY 3.0 | [nguồn](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/wolf-head.svg) | 1138 | `773c6ebd829164fc73adc33b68a36fb2045c86864db7438643dea48b7aa47e16` |
 | `ASSET_CANDIDATES/VFX/Kenney/Starter-Kit-FPS/blob_shadow.png` | Kenney | CC0 1.0 | [nguồn](https://github.com/KenneyNL/Starter-Kit-FPS/blob/185fd2326d74a5cf858cffc616f87cf9696f9cc0/sprites/blob_shadow.png) | 15168 | `a8866d755bac9f3115439d362a56050cd1b9a1b57d2d5cffc6f9afaf66908c3e` |
 | `ASSET_CANDIDATES/VFX/Kenney/Starter-Kit-Match-3/sparkle.png` | Kenney | CC0 1.0 | [nguồn](https://github.com/KenneyNL/Starter-Kit-Match-3/blob/4ddb3d2a50cbf247c79cafe9e7884d7d8f99c012/sprites/particles/sparkle.png) | 2147 | `fd5fb7146720fb140237a611b41368b2a270a84964e6af0d9f7e725829794955` |
+
+
+## Asset do AI tạo
+Theo D-031, asset do AI tạo chỉ được dùng cho bản đồ thế giới và cảnh nền.
+
+| File | Công cụ tạo | Vai trò | Trạng thái | Byte | SHA-256 |
+|---|---|---|---|---|---|
+| `Assets/World Map/Thiên Cung Giữa Mây Ngàn.png` | ChatGPT (theo lời PO; prompt gốc chưa lưu) | Nền tạm cho Vertical Slice (D-032) | PO chấp nhận dùng tạm; điều khoản sử dụng ảnh do PO kiểm tra | 3910179 | `46dee900463289d6705edd0f7335008c6437498d998a19965c4e72564ec19498` |
