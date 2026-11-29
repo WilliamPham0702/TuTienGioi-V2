@@ -134,7 +134,7 @@ export class WorldScene extends Phaser.Scene {
   private baseZoom = 1;
   private camMode: CamMode = 'auto';
   private shot: Shot = 'wide';
-  private shotT = 0;
+  private shotT = 9; // mở màn bằng toàn cảnh
   private shotLen = 8;
   private shotSeq = 0;
   private focusId: string | null = null;
@@ -192,35 +192,44 @@ export class WorldScene extends Phaser.Scene {
     return { x: this.focusX, y: WORLD.height / 2 };
   }
 
+  /** Sự kiện đáng quay: Boss > người được gọi "cam"/mới vào > trận PvP (ưu tiên cảnh giới cao). */
+  private pickEvent(): { id: string | null; boss?: boolean; spot?: boolean } | null {
+    if (this.sim.boss) return { id: null, boss: true };
+    while (this.spot.length) {
+      const id = this.spot.shift()!;
+      const e = this.sim.entities.get(id);
+      if (e) { this.say(`${e.char.name} · ${realmLabel(e.char.tuvi)}`, '#8fe3ff'); return { id, spot: true }; }
+    }
+    let best: Entity | null = null, bs = -1;
+    for (const e of this.sim.entities.values()) if (e.mode === 'fight') { const sc = posOf(e.char.tuvi).step + Math.random() * 6; if (sc > bs) { bs = sc; best = e; } }
+    return best ? { id: best.char.id } : null;
+  }
+
   private directCamera(dt: number) {
     const cam = this.cameras.main;
     this.shotT -= dt;
-    if (this.shotT <= 0 && this.camMode === 'auto' && this.spot.length && !this.sim.boss) {
-      const id = this.spot.shift()!;
-      const e = this.sim.entities.get(id);
-      if (e) { // quay cận cảnh người vừa vào / vừa gọi "cam"
-        this.shot = 'close'; this.shotT = 4; this.focusZone = false; this.focusId = id;
-        this.say(`${e.char.name} · ${realmLabel(e.char.tuvi)}`, '#8fe3ff');
-      }
-    } else if (this.shotT <= 0) {
-      if (this.camMode === 'me') {
-        const order: Shot[] = ['mid', 'close', 'mid', 'close', 'wide'];
-        this.shot = order[this.shotSeq % order.length]!;
-        this.shotSeq++;
-        this.shotT = this.shot === 'wide' ? 4 : 8;
-      } else if (this.camMode === 'auto') {
-        const order: Shot[] = ['wide', 'mid', 'mid', 'wide', 'mid', 'wide', 'mid', 'close']; // chủ yếu toàn/trung cảnh, cận cảnh hiếm
-        this.shot = order[this.shotSeq % order.length]!;
-        this.shotSeq++;
-        this.shotT = this.shot === 'wide' ? 8 + Math.random() * 3 : this.shot === 'mid' ? 9 + Math.random() * 3 : 4;
-        this.shotLen = this.shotT;
-      } else this.shotT = 6;
-      this.pickFocusTarget();
+    if (this.shotT <= 0) {
+      if (this.camMode === 'auto') {
+        // Mặc định TOÀN CẢNH. Chỉ chuyển trung cảnh khi có sự kiện nổi bật: Boss, trận PvP, người mới vào/gọi "cam"; rồi lùi lại toàn cảnh.
+        if (this.shot === 'wide') {
+          const ev = this.pickEvent();
+          if (ev) { this.shot = 'mid'; this.focusZone = false; this.focusId = ev.id; this.shotLen = this.shotT = ev.boss ? 10 : ev.spot ? 5 : 7; }
+          else this.shotLen = this.shotT = 4; // chưa có gì đáng quay: giữ toàn cảnh, kiểm tra lại sau
+        } else {
+          this.shot = 'wide'; this.focusZone = false;
+          this.shotLen = this.shotT = this.sim.boss ? 5 : 12 + Math.random() * 6;
+        }
+      } else if (this.camMode === 'me') {
+        const order: Shot[] = ['mid', 'wide', 'mid', 'wide'];
+        this.shot = order[this.shotSeq++ % order.length]!;
+        this.shotLen = this.shotT = this.shot === 'wide' ? 5 : 8;
+        this.pickFocusTarget();
+      } else { this.shotT = 6; this.pickFocusTarget(); }
     }
     const W = this.scale.width, H = this.scale.height;
-    const k = this.portrait ? { mid: 1.35, close: 2.0 } : { mid: 1.6, close: 2.5 };
+    const k = this.portrait ? { mid: 1.35, close: 2.0 } : { mid: 1.7, close: 2.5 };
     const prog = Math.min(1, Math.max(0, 1 - this.shotT / Math.max(1, this.shotLen)));
-    const drift = 1 + 0.07 * prog; // đẩy máy chậm (dolly in) trong mỗi cảnh quay cho có chất điện ảnh
+    const drift = this.shot === 'wide' ? 1 : 1 + 0.06 * prog; // trung cảnh đẩy máy chậm; toàn cảnh giữ nguyên để thấy cả bản đồ
     const zt = this.baseZoom * (this.shot === 'wide' ? 1 : k[this.shot]) * drift;
     let tp = this.shot === 'wide' ? { x: this.portrait ? this.focusX : WORLD.width / 2, y: WORLD.height / 2 } : this.focusPoint();
     this.camZoom += (zt - this.camZoom) * Math.min(1, dt * 1.1);

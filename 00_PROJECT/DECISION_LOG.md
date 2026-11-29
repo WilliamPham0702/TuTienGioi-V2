@@ -110,3 +110,7 @@ Bản ghi các quyết định PO đưa ra trong cuộc hội thoại ngày 2026
 | ID | Topic | Decision / status | Owner | Date |
 |---|---|---|---|---|
 | D-037 | Camera LIVE và số nổi | PO: vì là game LIVE TikTok nên **bỏ nút chọn camera**; chỉ còn camera tự động kiểu điện ảnh, chủ yếu toàn cảnh + trung cảnh, cận cảnh hiếm, đẩy máy chậm trong mỗi cảnh. Khu Tu Luyện dời xuống đáy bản đồ bên phải, rộng và không bị che. Số nổi: **trừ máu = "−123" đỏ**, **cộng Tu Vi = "+123 Tu Vi" xanh lá**, **trừ Tu Vi = "−123 Tu Vi" tím**. | Product Owner | 2026-11-29 |
+
+| ID | Topic | Decision / status | Owner | Date |
+|---|---|---|---|---|
+| D-038 | Camera và Top 10 | PO: camera mặc định **toàn cảnh cả bản đồ**, chỉ chuyển **trung cảnh** khi có sự kiện nổi bật (Boss, trận PvP, người mới vào/gõ "cam") rồi lùi lại toàn cảnh. Bỏ cận cảnh. Top 10 hiển thị dạng **chữ chạy ngang trên cùng**, dành toàn bộ không gian còn lại cho game. | Product Owner | 2026-11-29 |

@@ -10,6 +10,9 @@ const FONT = '"Noto Sans","Segoe UI",system-ui,sans-serif';
 export class HudScene extends Phaser.Scene {
   private w!: WorldScene;
   private board!: Phaser.GameObjects.Text;
+  private strip!: Phaser.GameObjects.Graphics;
+  private tickText = '';
+  private tickX = 0;
   private info!: Phaser.GameObjects.Text;
   private bossName!: Phaser.GameObjects.Text;
   private bossBar!: Phaser.GameObjects.Graphics;
@@ -21,7 +24,8 @@ export class HudScene extends Phaser.Scene {
   create() {
     this.w = this.scene.get('world') as WorldScene;
     const st = { fontFamily: FONT, color: '#ffffff', stroke: '#0a0f1c' };
-    this.board = this.add.text(0, 0, '', { ...st, align: 'right' }).setOrigin(1, 0);
+    this.strip = this.add.graphics();
+    this.board = this.add.text(0, 0, '', { ...st }).setOrigin(0, 0.5); // Top 10 chạy chữ trên cùng
     this.info = this.add.text(0, 0, '', { ...st, color: '#cfe6ff' });
     this.bossName = this.add.text(0, 0, '', { ...st, color: '#ffb3c0' }).setOrigin(0.5, 0);
     this.bossBar = this.add.graphics();
@@ -40,9 +44,11 @@ export class HudScene extends Phaser.Scene {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.u = p ? W / 390 : Math.max(dpr, Math.min(W / 960, H / 540));
     const u = this.u, m = 12 * u;
-    this.board.setFontSize(Math.round((p ? 11 : 12) * u)).setStroke('#0a0f1c', Math.round(2.5 * u)).setLineSpacing(3 * u).setPosition(W - m, m + (p ? 14 * u : 0));
-    this.info.setFontSize(Math.round((p ? 9 : 10) * u)).setStroke('#0a0f1c', Math.round(2.2 * u)).setPosition(m, m + (p ? 14 * u : 0));
-    this.bossName.setFontSize(Math.round((p ? 14 : 14) * u)).setStroke('#0a0f1c', Math.round(3 * u)).setPosition(W / 2, (p ? 70 : 12) * u);
+    const sh = (p ? 22 : 24) * u, sy0 = p ? 14 * u : 0;
+    this.strip.clear().fillStyle(0x070b16, 0.62).fillRect(0, sy0, W, sh);
+    this.board.setFontSize(Math.round((p ? 12 : 14) * u)).setStroke('#0a0f1c', Math.round(2 * u)).setY(sy0 + sh / 2);
+    this.info.setFontSize(Math.round((p ? 9 : 10) * u)).setStroke('#0a0f1c', Math.round(2.2 * u)).setPosition(m, (p ? 14 * u : 0) + sh + 6 * u);
+    this.bossName.setFontSize(Math.round((p ? 14 : 14) * u)).setStroke('#0a0f1c', Math.round(3 * u)).setPosition(W / 2, (p ? 14 * u : 0) + sh + 8 * u);
     this.banner.setFontSize(Math.round((p ? 22 : 36) * u)).setStroke('#0a0f1c', Math.round(4 * u)).setPosition(W / 2, H * 0.36);
   }
 
@@ -68,13 +74,17 @@ export class HudScene extends Phaser.Scene {
   update() {
     const rows = this.w.boardRows;
     const p = this.portrait();
-    this.board.setText((p ? rows.slice(0, 6) : rows).join('\n'));
+    const txt = rows.length ? rows.join('     ✦     ') + '     ✦     ' : '';
+    if (txt !== this.tickText) { this.tickText = txt; this.board.setText(txt + txt); }
+    const unit = this.board.width / 2; // chữ lặp hai lần để chạy liền mạch
+    if (unit > 0) { this.tickX -= 70 * this.u * (this.game.loop.delta / 1000); if (this.tickX <= -unit) this.tickX += unit; }
+    this.board.setX(this.tickX);
     this.info.setText(this.w.infoLine);
     const b = this.w.sim.boss;
     this.bossBar.clear();
     this.bossName.setText(b ? b.name : '');
     if (b) {
-      const W = this.scale.width, u = this.u, bw = Math.min(W * 0.8, 420 * u), x = W / 2 - bw / 2, y = (p ? 70 : 12) * u + 20 * u, f = Math.max(0, b.hp / b.maxHp);
+      const W = this.scale.width, u = this.u, bw = Math.min(W * 0.8, 420 * u), x = W / 2 - bw / 2, y = (p ? 14 * u : 0) + 24 * u + 30 * u, f = Math.max(0, b.hp / b.maxHp);
       this.bossBar.fillStyle(0x000000, 0.65).fillRoundedRect(x - 2 * u, y - 2 * u, bw + 4 * u, 12 * u, 4 * u);
       this.bossBar.fillStyle(0xe5445c, 1).fillRoundedRect(x, y, bw * f, 8 * u, 3 * u);
     }
