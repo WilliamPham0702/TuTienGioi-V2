@@ -66,6 +66,7 @@ export class HudScene extends Phaser.Scene {
     this.w.events.on('kiep', (realm: number, ms: number) => this.kiep(realm, ms));
     this.w.events.on('flash', (a: number) => { this.kFlash.setAlpha(a); this.tweens.add({ targets: this.kFlash, alpha: 0, duration: 320 }); });
     this.w.events.on('shower', (realm: number) => this.shower(realm));
+    this.w.events.on('moon', (on: boolean) => this.moon(on));
     this.w.events.on('rain', (secs: number) => this.rain(secs));
     this.w.events.on('rainEnd', () => { this.rainTag.setVisible(false); this.rainOn = false; });
     this.w.events.on('heart', () => this.heart());
@@ -82,7 +83,7 @@ export class HudScene extends Phaser.Scene {
       t.on('pointerdown', () => { const ok = this.w.triggerEvent(kind); t.setAlpha(ok ? 0.3 : 0.75); this.time.delayedCall(600, () => t.setAlpha(0.75)); });
       return t;
     };
-    this.devBtns = [mk('Boss', 'boss'), mk('Ma Vực', 'invasion'), mk('Mưa', 'rain'), mk('Phúc', 'bless')];
+    this.devBtns = [mk('Boss', 'boss'), mk('Ma Vực', 'invasion'), mk('Mưa', 'rain'), mk('Phúc', 'bless'), mk('Trăng', 'moon')];
   }
 
   private portrait() { return this.scale.width < this.scale.height; }
@@ -148,6 +149,25 @@ export class HudScene extends Phaser.Scene {
   }
 
   /** Đột phá Đại Cảnh thành công: Đại Cảnh 1-6 mưa hoa rơi, Đại Cảnh 7-10 mưa sao rơi (kèm ánh sáng), khắp màn hình. */
+  private moonImg?: Phaser.GameObjects.Container;
+  /** Trăng Máu: trời ửng đỏ, vầng trăng đỏ treo trên cao suốt trận Boss. */
+  private moon(on: boolean) {
+    const u = this.u, W = this.scale.width;
+    this.tweens.killTweensOf(this.kShade);
+    if (!on) {
+      this.tweens.add({ targets: this.kShade, alpha: 0, duration: 1500 });
+      if (this.moonImg) { const m = this.moonImg; this.moonImg = undefined; this.tweens.add({ targets: m, alpha: 0, duration: 1200, onComplete: () => m.destroy() }); }
+      return;
+    }
+    this.kShade.setFillStyle(0x3a0508, 1); this.tweens.add({ targets: this.kShade, alpha: 0.32, duration: 1800 });
+    if (this.moonImg) this.moonImg.destroy();
+    const g = this.add.graphics();
+    g.fillStyle(0xff2a3a, 0.18).fillCircle(0, 0, 70 * u); g.fillStyle(0xff2a3a, 0.28).fillCircle(0, 0, 52 * u);
+    g.fillStyle(0xc4101f, 1).fillCircle(0, 0, 36 * u); g.fillStyle(0xe8404f, 0.7).fillCircle(-9 * u, -8 * u, 20 * u); g.fillStyle(0x8a0a16, 0.6).fillCircle(10 * u, 9 * u, 9 * u).fillCircle(-14 * u, 12 * u, 5 * u);
+    this.moonImg = this.add.container(W * 0.84, 128 * u, [g]).setDepth(-2).setAlpha(0);
+    this.tweens.add({ targets: this.moonImg, alpha: 0.95, duration: 1800 });
+  }
+
   private rainTag!: Phaser.GameObjects.Text;
   private rainOn = false;
   /** Mưa Linh Khí: hạt sáng rơi nhẹ khắp màn hình suốt thời gian sự kiện, nhãn nhỏ ghi còn bao nhiêu giây. */

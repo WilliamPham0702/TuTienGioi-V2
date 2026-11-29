@@ -98,6 +98,7 @@ export class WorldScene extends Phaser.Scene {
   /** Bật tay sự kiện (thử nghiệm). Trả true nếu bật được. */
   triggerEvent(kind: string): boolean {
     if (kind === 'boss') return this.sim.startBoss();
+    if (kind === 'moon') return this.sim.startBoss(true);
     if (kind === 'invasion') return this.sim.startInvasion();
     if (kind === 'bless') { // thử: ép một người đi dạo yếu đi rồi ban phúc
       const e = [...this.sim.entities.values()].find((x) => x.mode === 'wander' && x.char.hp > 0);
@@ -884,7 +885,7 @@ export class WorldScene extends Phaser.Scene {
         if (w) this.floatText(w.x, this.topY(w) - 78, `${we.char.name} đã thắng ${le.char.name} trong trận đấu pháp`, '#ffffff', 20);
         if ([3, 5, 10, 20, 50].includes(we.char.pvpWins)) this.news(`🔥 ${we.char.name} đã thắng ${we.char.pvpWins} trận đấu pháp!`, '#ffb36b');
       }
-    } else if (f.t === 'bossSpawn') { sfx.boss(); this.say(`${f.name} giáng thế!`, '#ff9fb2'); this.news(`⚠ ${f.name} · ${REALMS[f.type]!.name} giáng thế! Cùng nhau hạ Boss!`, '#ff9fb2'); }
+    } else if (f.t === 'bossSpawn') { sfx.boss(); if (f.moon) { this.events.emit('moon', true); this.say('🌑 TRĂNG MÁU! Boss mạnh gấp đôi, thưởng gấp đôi', '#ff6b7a'); } this.say(`${f.name} giáng thế!`, '#ff9fb2'); this.news(`⚠ ${f.name} · ${REALMS[f.type]!.name} giáng thế! Cùng nhau hạ Boss!`, '#ff9fb2'); }
     else if (f.t === 'bossHit') {
       const b = this.sim.boss, a = at(f.from); if (!b) return;
       if (a) this.raiseArm(f.from, a, { x: b.pos.x + (Math.random() - 0.5) * 120, y: b.pos.y + 20 }, f.realm, f.crit, 55);
@@ -921,6 +922,7 @@ export class WorldScene extends Phaser.Scene {
     } else if (f.t === 'bossHurt') {
       const p = at(f.to); if (p) this.bossStrike(f.to, p, f.dmg);
     } else if (f.t === 'bossEnd') {
+      this.events.emit('moon', false);
       this.say(f.killed ? `Hạ ${f.name}! Chia thưởng Tu Vi` : `${f.name} biến mất`, f.killed ? '#ffd87a' : '#b8c4d6');
       if (f.killed) {
         this.news(`🏆 Tu Tiên Giới đã hạ ${f.name}! Tu Vi được chia theo công sức.`, '#ffd87a');
@@ -943,7 +945,7 @@ export class WorldScene extends Phaser.Scene {
     if (!this.bossSprite) this.bossSprite = this.add.image(b.pos.x, b.pos.y - 30, 'boss').setOrigin(0.5, 0.9).setDepth(b.pos.y);
     const t = this.time.now / 1000;
     this.bossPulse = Math.max(0, this.bossPulse - 0.06);
-    this.bossSprite.setScale(0.6 + Math.sin(t * 2) * 0.015 + this.bossPulse * 0.07, 0.6 + Math.cos(t * 2) * 0.02 - this.bossPulse * 0.035).setTint(b.hp / b.maxHp < 0.3 ? 0xff8888 : 0xffffff);
+    this.bossSprite.setScale(0.6 + Math.sin(t * 2) * 0.015 + this.bossPulse * 0.07, 0.6 + Math.cos(t * 2) * 0.02 - this.bossPulse * 0.035).setTint(b.hp / b.maxHp < 0.3 ? 0xff8888 : b.moon ? 0xff9a9a : 0xffffff);
   }
 
   private animateWorld(t: number, dt: number) {

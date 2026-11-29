@@ -118,6 +118,14 @@ export const BLESS = {
   hpBelow: 0.5, // chỉ chọn người đang dưới ngần này HP (đang ngồi hồi ở Khu Tu Luyện không tính)
 } as const;
 
+/** [PROPOSED, PO 29/11 cho làm không cần duyệt] Dị Tượng Trăng Máu (GDD 20.2): Boss xuất hiện đúng lúc trăng máu thì mạnh gấp đôi, thưởng gấp đôi. */
+export const BLOOD_MOON = {
+  chance: 0.2, // xác suất mỗi lần Boss tự xuất hiện
+  hpMul: 2, // HP Boss ×2 (sát thương người chơi gây không đổi nên hạ lâu gấp đôi)
+  hitMul: 2, // Boss đánh trả mạnh ×2
+  poolMul: 2, // quỹ thưởng Tu Vi ×2
+} as const;
+
 /** [PROPOSED] Thế giới và di chuyển. Hệ tọa độ 1920x1080 (khớp bản đồ). */
 export const WORLD = {
   width: 1920,
