@@ -97,7 +97,7 @@ TikTok LIVE viewer joins
 - Viewer count and total hearts at top-left.
 - Top 10 fixed top-right.
 - Hearts float lightly at left edge.
-- Comments float over the 3D world from bottom to top.
+- Comments float over the 2.5D game scene from bottom to top.
 - Important event notices appear in center for 3 seconds.
 - Boss HUD: Boss name + HP bar only.
 - Default camera is wide; no zoom, split-screen or auto-follow.
