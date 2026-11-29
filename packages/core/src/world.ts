@@ -77,5 +77,5 @@ export const ZONE_SEATS: Vec[] = (() => {
 })();
 
 /** Điểm bước ra khỏi khu (mép dưới elip, đi được) rồi mới khám phá. */
-export const ZONE_EXIT: Vec = nearestWalkable({ x: ZONE.cx + ZONE.rx + 60, y: ZONE.cy - 40 });
+export const ZONE_EXIT: Vec = nearestWalkable({ x: ZONE.cx, y: ZONE.cy - ZONE.ry - 70 });
 export const inZone = (p: Vec) => ((p.x - ZONE.cx) / (ZONE.rx + 12)) ** 2 + ((p.y - ZONE.cy) / (ZONE.ry + 10)) ** 2 <= 1;

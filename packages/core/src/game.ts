@@ -118,7 +118,8 @@ export class Game {
   /** Biến về Khu Tu Luyện, ngồi vào một chỗ trống (hết chỗ thì ngồi chen nhẹ). */
   private toZone(e: Entity, from: Vec | null) {
     this.releaseSeat(e);
-    let i = this.seats.indexOf(null);
+    const free: number[] = []; this.seats.forEach((o, k) => { if (o === null) free.push(k); });
+    let i = free.length ? free[Math.floor(this.rng() * free.length)]! : -1; // chọn chỗ trống ngẫu nhiên để ngồi rải đều, không dồn một hàng
     let pos: Vec;
     if (i >= 0) { this.seats[i] = e.char.id; pos = { ...ZONE_SEATS[i]! }; }
     else { i = -1; const a = ZONE_SEATS[Math.floor(this.rng() * ZONE_SEATS.length)]!; pos = { x: a.x + (this.rng() - 0.5) * 20, y: a.y + (this.rng() - 0.5) * 12 }; }

@@ -5,7 +5,7 @@ from PIL import Image
 V = 'Assets/World Map/vector'
 CELL = 10
 W, H = 1920 // CELL, 1080 // CELL
-ZONE = dict(cx=190, cy=838, rx=150, ry=34)
+ZONE = dict(cx=1330, cy=935, rx=210, ry=55)
 meta = json.load(open(V + '/world_map_meta.json'))
 mask = Image.open(V + '/walkable_mask.png').convert('L').resize((W, H), Image.BOX).load()
 

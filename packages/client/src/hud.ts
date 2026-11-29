@@ -15,8 +15,6 @@ export class HudScene extends Phaser.Scene {
   private bossBar!: Phaser.GameObjects.Graphics;
   private banner!: Phaser.GameObjects.Text;
   private u = 1;
-  private camBtns: { m: 'auto' | 'me' | 'wide' | 'mid' | 'close'; t: Phaser.GameObjects.Text }[] = [];
-  private camNow = 'auto';
 
   constructor() { super('hud'); }
 
@@ -31,12 +29,6 @@ export class HudScene extends Phaser.Scene {
     this.w.events.on('say', (t: string, c: string) => this.say(t, c));
     this.w.events.on('heart', () => this.heart());
     this.w.events.on('comment', (t: string) => this.comment(t));
-    for (const [m, label] of [['me', 'Theo tôi'], ['wide', 'Toàn cảnh'], ['mid', 'Trung cảnh'], ['close', 'Cận cảnh'], ['auto', 'Tự động']] as const) {
-      const t = this.add.text(0, 0, label, { fontFamily: FONT, color: '#ffffff', backgroundColor: '#0a0f1cb0' }).setOrigin(1, 1).setInteractive({ useHandCursor: true });
-      t.on('pointerdown', () => this.w.setCamMode(m));
-      this.camBtns.push({ m, t });
-    }
-    this.w.events.on('cam', (m: string) => { this.camNow = m; this.layout(); });
     this.scale.on('resize', () => this.layout());
     this.layout();
   }
@@ -51,11 +43,6 @@ export class HudScene extends Phaser.Scene {
     this.board.setFontSize(Math.round((p ? 11 : 12) * u)).setStroke('#0a0f1c', Math.round(2.5 * u)).setLineSpacing(3 * u).setPosition(W - m, m + (p ? 14 * u : 0));
     this.info.setFontSize(Math.round((p ? 9 : 10) * u)).setStroke('#0a0f1c', Math.round(2.2 * u)).setPosition(m, m + (p ? 14 * u : 0));
     this.bossName.setFontSize(Math.round((p ? 14 : 14) * u)).setStroke('#0a0f1c', Math.round(3 * u)).setPosition(W / 2, (p ? 70 : 12) * u);
-    let bx = W - m;
-    for (const b of this.camBtns.slice().reverse()) {
-      b.t.setFontSize(Math.round((p ? 10 : 11) * u)).setPadding(6 * u, 3 * u, 6 * u, 3 * u).setPosition(bx, H - m).setColor(b.m === this.camNow ? '#ffd87a' : '#ffffff');
-      bx -= b.t.width + 5 * u;
-    }
     this.banner.setFontSize(Math.round((p ? 22 : 36) * u)).setStroke('#0a0f1c', Math.round(4 * u)).setPosition(W / 2, H * 0.36);
   }
 
