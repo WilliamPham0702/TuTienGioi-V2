@@ -117,6 +117,12 @@ export function makeFxTextures(scene: Phaser.Scene) {
   const gr = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
   gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.3)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
   ctx.fillStyle = gr; ctx.fillRect(0, 0, 128, 128); c.refresh();
+  // cổng dịch chuyển: lõi đen tím, viền tím sáng (dùng nén dẹt dưới chân)
+  const pc = scene.textures.createCanvas('portal', 128, 128)!;
+  const px = pc.getContext();
+  const pg = px.createRadialGradient(64, 64, 0, 64, 64, 62);
+  pg.addColorStop(0, 'rgba(4,0,16,1)'); pg.addColorStop(0.62, 'rgba(18,4,52,0.98)'); pg.addColorStop(0.8, 'rgba(150,90,255,0.95)'); pg.addColorStop(0.92, 'rgba(190,150,255,0.55)'); pg.addColorStop(1, 'rgba(190,150,255,0)');
+  px.fillStyle = pg; px.fillRect(0, 0, 128, 128); pc.refresh();
   // tim
   const hg = scene.make.graphics({ x: 0, y: 0 }, false);
   hg.fillStyle(0xff4f7a, 1); hg.fillCircle(9, 9, 7); hg.fillCircle(21, 9, 7); hg.fillTriangle(3, 12, 27, 12, 15, 27);
