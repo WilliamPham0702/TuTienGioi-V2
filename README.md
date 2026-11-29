@@ -1,7 +1,14 @@
-# TuTienGioi-V2
+# TuTienGioi V2
 
-Game tu tiên đơn giản cho TikTok LIVE: tham gia và thả tim để nhận Tu Vi, tự đột phá.
+Game tu tiên tương tác TikTok LIVE. Repository này là **repository phát triển chính thức**.
 
-Kế hoạch dự án: [PLAN.md](PLAN.md)
+## Design authority
+- [GDD Master v2.0](01_GAME_DESIGN/GDD_MASTER_V2.md)
+- [Game Flow Master v2.0](01_GAME_DESIGN/GAME_FLOW_MASTER_V2.md)
+- [System Specs v2.0](01_GAME_DESIGN/SYSTEM_SPEC/README.md)
+- [Decision Log](00_PROJECT/DECISION_LOG.md)
+- [Project Plan](PLAN.md)
 
-Trạng thái: mới có kế hoạch, chưa có code.
+**Art direction:** Anime 3D characters + realistic cultivation world + cinematic effects.
+
+Các quyết định thiết kế đã duyệt trong GDD v2.0 được ưu tiên hơn PLAN lịch sử nếu có xung đột. Xem [GDD Conflict Report](00_PROJECT/GDD_CONFLICT_REPORT_2026-11-29.md).
