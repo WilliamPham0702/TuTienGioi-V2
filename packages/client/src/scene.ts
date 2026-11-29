@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { skillImpact, skillCharge } from './skillfx';
+import { skillImpact, skillCharge, swordVolley } from './skillfx';
 import { Game, leaderboard, posOf, subStart, realmLabel, REALMS, WORLD, WORLD_CENTER, INVASION, ZONE, ZONE_SEATS, maxHp, sizeMul, SKILLS, type Entity, type Fx } from '@ttg/core';
 import { ARM_LEN, AURA, BEAM_COLORS, CHAR_H, makeBossTexture, makeCharTextures, makeFxTextures, makeGearTextures, SHOULDER } from './art';
 
@@ -616,6 +616,7 @@ export class WorldScene extends Phaser.Scene {
 
   // ---------- Đột phá + Thiên Kiếp ----------
   private kiepBusy = false;
+  private bkCamUntil = 0;
   private canKiep() { return !this.kiepBusy && !this.sim.boss && !this.sim.invasion && this.started; }
 
   /** Cột sáng bắn thẳng lên trời: Đại Cảnh càng cao càng to, càng lâu. `major` = đột phá Đại Cảnh giới. */
@@ -658,6 +659,11 @@ export class WorldScene extends Phaser.Scene {
       });
     }
     this.lightPillar(p.x, p.y, realm, major);
+    if (major && realm >= 5 && this.camMode === 'auto' && this.started && !this.sim.boss && !this.sim.invasion && this.time.now > this.bkCamUntil) {
+      // đột phá cảnh giới cao: camera dịch về người đó, lấy họ làm trung tâm (nhiều người cùng lúc thì lấy người đầu tiên)
+      this.bkCamUntil = this.time.now + 5000;
+      this.focusZone = false; this.focusId = id; this.shot = 'mid'; this.shotLen = this.shotT = 5;
+    }
     if (major) {
       this.events.emit('shower', realm);
       this.floatText(p.x, this.topY(p) - 50, 'Đột phá!', '#ffe08a', 30);
@@ -767,11 +773,7 @@ export class WorldScene extends Phaser.Scene {
         onUpdate: () => { if (r === 4 || r === 8) orb.x += (Math.random() - 0.5) * 6; }, // sấm: giật
         onComplete: () => { orb.destroy(); this.liveFx--; if (r === realm) skillImpact(this, tx, ty, r, col, (d) => { this.liveFx += d; }, heavy || this.liveFx > 50); else this.impact(tx, ty, r, col); },
       });
-      if (r === 7) for (let k = 0; k < 3; k++) { // kiếm: vạch sáng song song
-        const l = this.add.rectangle(sx, sy + (k - 1) * 10, 26, 3, col).setBlendMode(Phaser.BlendModes.ADD).setDepth(8000).setRotation(Math.atan2(ty - sy, tx - sx));
-        this.liveFx++;
-        this.tweens.add({ targets: l, x: tx, y: ty + (k - 1) * 10, alpha: 0.2, duration: dur * 0.8, onComplete: () => { l.destroy(); this.liveFx--; } });
-      }
+      if (r === 7) swordVolley(this, sx, sy, tx, ty, (d) => { this.liveFx += d; }, heavy || this.liveFx > 50, dur); // vạn kiếm bay từ A sang B
     }
   }
 
