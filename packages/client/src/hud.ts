@@ -82,7 +82,7 @@ export class HudScene extends Phaser.Scene {
       t.on('pointerdown', () => { const ok = this.w.triggerEvent(kind); t.setAlpha(ok ? 0.3 : 0.75); this.time.delayedCall(600, () => t.setAlpha(0.75)); });
       return t;
     };
-    this.devBtns = [mk('Boss', 'boss'), mk('Ma Vực', 'invasion'), mk('Mưa', 'rain')];
+    this.devBtns = [mk('Boss', 'boss'), mk('Ma Vực', 'invasion'), mk('Mưa', 'rain'), mk('Phúc', 'bless')];
   }
 
   private portrait() { return this.scale.width < this.scale.height; }

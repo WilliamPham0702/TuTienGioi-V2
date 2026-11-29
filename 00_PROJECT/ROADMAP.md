@@ -30,6 +30,7 @@ Cập nhật lần cuối: 2026-11-29 (tối), sau PR Thiên Kiếp 2 Đại C�
 - [x] Màn dọc, đợt 2: Ma Vực xếp hàng hẹp lại (`INVASION.sideOffset` 220→150, cột cách 30px) để màn dọc 390x780 thấy cả hai bên Tu Sĩ và Ma cùng lúc. Đã chụp thử trên giả lập, chưa thử điện thoại thật
 - [x] Âm thanh tạo bằng code `audio.ts` (WebAudio, không cần file): tiếng ra chiêu và trúng chiêu theo Đại Cảnh, sấm, đột phá (nhỏ/lớn), cổng dịch chuyển, Boss/Ma Vực xuất hiện; giới hạn 14 tiếng/250ms; nút 🔊/🔇 nhỏ ở mép phải trên (nhớ lựa chọn). Trình duyệt chỉ phát sau khi chạm màn hình một lần. KHÔNG có nhạc nền. Chỉ chạy thử không lỗi, chưa nghe được thật: cần PO nghe
 - [x] [D-050] Sự kiện Mưa Linh Khí (core có test, client: mưa hạt sáng + nhãn đếm ngược, nút dev `Mưa`, `?event=rain`). Mốc 150 tim/30s là số AI chọn, chưa thử với tim thật
+- [x] [D-051] Tiên Nhân Ban Phúc (core có test, client: ánh vàng + hoa vàng + chữ nổi + nút dev `Phúc`)
 
 ## Đang làm dở
 (trống. Agent ghi vào đây khi dừng giữa chừng: nhánh, làm tới đâu, bước kế tiếp)

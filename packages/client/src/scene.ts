@@ -99,6 +99,12 @@ export class WorldScene extends Phaser.Scene {
   triggerEvent(kind: string): boolean {
     if (kind === 'boss') return this.sim.startBoss();
     if (kind === 'invasion') return this.sim.startInvasion();
+    if (kind === 'bless') { // thử: ép một người đi dạo yếu đi rồi ban phúc
+      const e = [...this.sim.entities.values()].find((x) => x.mode === 'wander' && x.char.hp > 0);
+      if (!e) return false;
+      e.char.hp = maxHp(posOf(e.char.tuvi)) * 0.2;
+      return this.sim.startBless();
+    }
     if (kind === 'rain') { if (this.sim.raining) return false; this.sim.startRain(); return true; }
     return false;
   }
@@ -617,6 +623,31 @@ export class WorldScene extends Phaser.Scene {
   }
 
 
+  /** Tiên Nhân Ban Phúc: ánh vàng từ trời rót xuống người được chọn, vòng hào quang trên đầu, hoa vàng rơi, máu đầy. */
+  private blessFx(id: string) {
+    const e = this.sim.entities.get(id); if (!e) return;
+    const p = e.pos, top = this.topY(p), gold = 0xffe08a;
+    sfx.bless();
+    this.spotlight(id);
+    this.floatText(p.x, top - 46, 'Tiên Nhân ban phúc', '#ffe9a8', 24);
+    if (this.started) this.news(`✨ ${e.char.name} được Tiên Nhân ban phúc, hồi đầy HP!`, '#ffe9a8');
+    const sky = this.add.image(p.x, top - 90, 'soft').setTint(gold).setBlendMode(Phaser.BlendModes.ADD).setDepth(7999).setScale(1.6, 3.4).setAlpha(0);
+    this.liveFx++;
+    this.tweens.add({ targets: sky, alpha: 0.75, duration: 350, yoyo: true, hold: 900, onComplete: () => { sky.destroy(); this.liveFx--; } });
+    const halo = this.add.image(p.x, top - 8, 'ring').setTint(gold).setBlendMode(Phaser.BlendModes.ADD).setDepth(8000).setScale(0.05, 0.02).setAlpha(0.95);
+    this.liveFx++;
+    this.tweens.add({ targets: halo, scaleX: 0.5, scaleY: 0.18, duration: 500, ease: 'Back.Out' });
+    this.tweens.add({ targets: halo, alpha: 0, duration: 700, delay: 1200, onComplete: () => { halo.destroy(); this.liveFx--; } });
+    for (let i = 0; i < 26 && this.liveFx < 190; i++) {
+      this.time.delayedCall(Math.random() * 1500, () => {
+        const sx = p.x + (Math.random() - 0.5) * 90;
+        const s = this.add.image(sx, top - 120 - Math.random() * 40, Math.random() < 0.5 ? 'star' : 'petal').setTint(Math.random() < 0.5 ? 0xfff2b0 : gold).setBlendMode(Phaser.BlendModes.ADD).setDepth(8001).setScale(0.35 + Math.random() * 0.4);
+        this.liveFx++;
+        this.tweens.add({ targets: s, y: p.y - 10, x: sx + (Math.random() - 0.5) * 40, alpha: 0, rotation: 3, duration: 1100 + Math.random() * 500, ease: 'Sine.In', onComplete: () => { s.destroy(); this.liveFx--; } });
+      });
+    }
+  }
+
   // ---------- Đột phá + Thiên Kiếp ----------
   private kiepBusy = false;
   private bkCamUntil = 0;
@@ -862,6 +893,8 @@ export class WorldScene extends Phaser.Scene {
       const a = at(f.from), p = at(f.to); if (!p) return;
       if (a) this.raiseArm(f.from, a, p, f.realm, f.crit, 55);
       if (this.liveFx < 120) this.time.delayedCall(260, () => this.floatText(p.x + (Math.random() - 0.5) * 24, this.topY(p) - 20, `−${f.dmg}`, f.side === 'demon' ? '#d9a8ff' : '#7fe3ff', f.crit ? 28 : 18, false));
+    } else if (f.t === 'bless') {
+      this.blessFx(f.id);
     } else if (f.t === 'rainStart') {
       this.events.emit('rain', f.seconds); this.say('🌧 Mưa Linh Khí! Tim nhận Tu Vi gấp đôi', '#9fe8ff'); sfx.rain();
     } else if (f.t === 'rainEnd') {

@@ -1,4 +1,4 @@
-import { BOSS, BOSS_NAMES, COMBAT, DUEL, INVASION, KIEP, LINH_KHI_RAIN, REALMS, TU_VI, WORLD, ZONE } from './config';
+import { BLESS, BOSS, BOSS_NAMES, COMBAT, DUEL, INVASION, KIEP, LINH_KHI_RAIN, REALMS, TU_VI, WORLD, ZONE } from './config';
 import { addTuVi, applyPvpResult, createCharacter, linhCanMult, type Breakthrough, type Character } from './character';
 import { attackPower, castSeconds, heartPower, hitDamage } from './combat';
 import { maxHp, posOf, speedMul } from './realm';
@@ -77,6 +77,7 @@ export type Fx =
   | { t: 'bossHit'; from: string; dmg: number; crit: boolean; realm: number; sub: number }
   | { t: 'bossHurt'; to: string; dmg: number }
   | { t: 'bossEnd'; killed: boolean; name: string; top: string | null; topDmg: number }
+  | { t: 'bless'; id: string; hpBefore: number }
   | { t: 'rainStart'; seconds: number }
   | { t: 'rainEnd' }
   | { t: 'invStart'; humans: number; demons: number }
@@ -94,6 +95,7 @@ export class Game {
   invasion: InvasionState | null = null;
   invasionsDone = 0;
   private nextInvasionAt: number;
+  private nextBlessAt: number;
   fx: Fx[] = [];
   duelsFinished = 0;
   bossesKilled = 0;
@@ -114,6 +116,7 @@ export class Game {
     this.rng = makeRng(seed);
     this.nextInvasionAt = INVASION.minSpawnGap + this.expo(INVASION.meanSpawnSeconds - INVASION.minSpawnGap);
     this.nextBossAt = BOSS.minSpawnGap + this.expo(BOSS.meanSpawnSeconds - BOSS.minSpawnGap);
+    this.nextBlessAt = BLESS.minSpawnGap + this.expo(BLESS.meanSpawnSeconds - BLESS.minSpawnGap);
   }
 
   private expo(mean: number) { return -Math.log(1 - this.rng()) * mean; }
@@ -228,6 +231,18 @@ export class Game {
     for (const h of log) s += h.n;
     return s;
   }
+  /** Tiên Nhân Ban Phúc: chọn ngẫu nhiên một người đang yếu (đang đi dạo/đấu, HP dưới ngưỡng) hồi đầy HP. Trả true nếu có người được ban. */
+  startBless(): boolean {
+    this.nextBlessAt = this.time + BLESS.minSpawnGap + this.expo(BLESS.meanSpawnSeconds - BLESS.minSpawnGap);
+    const weak = [...this.entities.values()].filter((e) => (e.mode === 'wander' || e.mode === 'fight') && e.char.hp > 0 && e.char.hp / maxHp(posOf(e.char.tuvi)) < BLESS.hpBelow);
+    if (!weak.length) return false;
+    const e = weak[Math.floor(this.rng() * weak.length)]!;
+    const m = maxHp(posOf(e.char.tuvi));
+    this.fx.push({ t: 'bless', id: e.char.id, hpBefore: e.char.hp / m });
+    e.char.hp = m;
+    return true;
+  }
+
   /** Bắt đầu Mưa Linh Khí (tự động khi đủ tim; hoặc gọi tay để thử). */
   startRain() {
     this.rainUntil = this.time + LINH_KHI_RAIN.durationSeconds;
@@ -247,6 +262,7 @@ export class Game {
       this.secClock -= s;
       for (const e of this.entities.values()) this.gain(e, TU_VI.perSecond * linhCanMult(e.char.linhCan) * s);
     }
+    if (this.bossEnabled && !this.boss && !this.invasion && this.time >= this.nextBlessAt && this.entities.size >= BLESS.minPlayers) this.startBless();
     if (this.rainUntil > 0 && this.time >= this.rainUntil) { this.rainUntil = 0; this.fx.push({ t: 'rainEnd' }); }
     if (this.bossEnabled && !this.boss && !this.invasion && this.time >= this.nextBossAt && this.entities.size >= BOSS.minPlayers) this.spawnBoss();
     if (this.invasionEnabled && !this.boss && !this.invasion && this.time >= this.nextInvasionAt && this.eventPlayers().length >= INVASION.minPlayers) this.startInvasion();
