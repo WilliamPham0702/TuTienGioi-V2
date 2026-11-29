@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DUEL, Game, inZone, isWalkable, maxHp, posOf, subStart, ZONE_SEATS } from '../src';
+import { DUEL, Game, inZone, isWalkable, maxHp, posOf, REALMS, subStart, ZONE_SEATS } from '../src';
 
 const fill = (g: Game, n: number) => { for (let i = 0; i < n; i++) { g.handle({ id: 'j' + i, type: 'join', userId: 'u' + i, name: 'U' + i }); const c = g.entities.get('u' + i)!.char; c.hp = maxHp(posOf(c.tuvi)); } }; // người đã chơi lâu: HP đầy
 const run = (g: Game, sec: number) => { for (let t = 0; t < sec * 10; t++) g.tick(0.1); };
@@ -294,5 +294,60 @@ describe('PvP đứng đối diện', () => {
       }
     }
     expect(checked).toBeGreaterThan(0);
+  });
+});
+
+describe('Độ kiếp xong mới lên Đại Cảnh', () => {
+  const setup = () => {
+    const g = new Game(21);
+    g.bossEnabled = false; g.invasionEnabled = false;
+    g.handle({ id: 'j1', type: 'join', userId: 'a', name: 'A' });
+    const e = g.entities.get('a')!;
+    e.mode = 'wander'; e.char.hp = maxHp(posOf(e.char.tuvi));
+    return { g, e };
+  };
+  it('chạm ngưỡng Đại Cảnh thì chưa lên, vào độ kiếp; hết kiếp mới lên', () => {
+    const { g, e } = setup();
+    e.char.tuvi = REALMS[0]!.cap - 5;
+    g.handle({ id: 'h1', type: 'hearts', userId: 'a', count: 100 }); // +500 Tu Vi, vượt ngưỡng 1.200
+    expect(posOf(e.char.tuvi).realm).toBe(0); // chưa lên
+    expect(e.pendingTuVi).toBeGreaterThan(400);
+    run(g, 0.2);
+    expect(e.mode).toBe('kiep');
+    const fx = g.drainFx();
+    expect(fx.some((f) => f.t === 'kiepStart')).toBe(true);
+    expect(fx.some((f) => f.t === 'breakthrough' && f.kind === 'realm')).toBe(false);
+    const before = { x: e.pos.x, y: e.pos.y };
+    run(g, 3);
+    expect(e.mode).toBe('kiep'); // vẫn đang độ kiếp
+    expect(e.pos).toEqual(before); // đứng yên
+    expect(posOf(e.char.tuvi).realm).toBe(0);
+    run(g, 6);
+    expect(e.mode).not.toBe('kiep');
+    expect(posOf(e.char.tuvi).realm).toBe(1); // xong mới lên
+    expect(e.pendingTuVi).toBe(0);
+    expect(e.char.tuvi).toBeGreaterThan(REALMS[0]!.cap + 400); // Tu Vi dư được giữ
+  });
+  it('Tu Vi dư đủ vượt cả hai Đại Cảnh thì phải độ kiếp hai lần', () => {
+    const { g, e } = setup();
+    e.char.tuvi = REALMS[0]!.cap - 5;
+    g.handle({ id: 'h2', type: 'hearts', userId: 'a', count: 5000 }); // +25.000 Tu Vi, vượt cả Đại Cảnh 1 (cap 6.000)
+    run(g, 0.2);
+    expect(e.mode).toBe('kiep');
+    run(g, 10);
+    expect(posOf(e.char.tuvi).realm).toBe(1);
+    run(g, 0.5);
+    expect(e.mode).toBe('kiep'); // kiếp lần hai
+    run(g, 12);
+    expect(posOf(e.char.tuvi).realm).toBeGreaterThanOrEqual(2);
+  });
+  it('rời LIVE giữa kiếp thì Tu Vi chờ được lưu vào nhân vật', () => {
+    const { g, e } = setup();
+    e.char.tuvi = REALMS[0]!.cap - 5;
+    g.handle({ id: 'h3', type: 'hearts', userId: 'a', count: 100 });
+    run(g, 0.2);
+    g.handle({ id: 'l1', type: 'leave', userId: 'a' });
+    expect(g.entities.has('a')).toBe(false);
+    expect(posOf(g.allCharacters().find((c) => c.id === 'a')!.tuvi).realm).toBe(1);
   });
 });

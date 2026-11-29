@@ -1,7 +1,7 @@
 # ROADMAP
 
 Claude sở hữu và cập nhật file này sau mỗi việc. Trạng thái: [x] xong, [~] đang làm, [ ] chưa, [?] chờ PO.
-Cập nhật lần cuối: 2026-11-29 (tối), sau PR cặp đấu + đột phá + Thiên Kiếp.
+Cập nhật lần cuối: 2026-11-29 (tối), sau PR độ kiếp thật.
 
 ## Đã làm
 - [x] Chốt luật chơi (GDD 2.5, Decision Log đến D-045)
@@ -17,7 +17,7 @@ Cập nhật lần cuối: 2026-11-29 (tối), sau PR cặp đấu + đột phá
 - [x] PvP đứng đối diện [PO 29/11: khoảng vừa + phép bay thật]: `DUEL.meetDistance` 90→220, hai người đứng ngang hàng (lệch dọc tối đa `DUEL.alignY`), phép bay ~0,3-0,5 giây, số sát thương chỉ nổi trên người bị trúng khi phép chạm, người bị trúng nháy đỏ; vùng tránh trận `avoidRadius` 260→340
 - [x] Làm rõ ai đấu ai [PO 29/11]: mỗi cặp một màu (vòng dưới chân, vạch nối dưới đất, tên người đấu cùng màu), tên luôn hiện khi đang đấu, dòng "A ⚔ B" nổi lúc bắt đầu
 - [x] Hiệu ứng đột phá mới [PO 29/11]: cột sáng bắn thẳng lên trời (Đại Cảnh càng cao càng to/lâu, màu theo Đại Cảnh), linh quang bay dọc cột; Đại Cảnh 4-6 có mưa hoa toàn màn, 7-10 thêm mưa sao + ánh sáng chói
-- [x] Thiên Kiếp toàn màn hình khi đột phá Đại Cảnh giới [PO 29/11]: trời tối, mây đen, sét đánh xuống người đó (3 đến 7 tia tùy Đại Cảnh), chớp trắng, rung màn hình, rồi cột sáng. Chỉ là hiệu ứng, không đổi luật; mỗi lúc chỉ một Thiên Kiếp, đang có Boss/Ma Vực thì bỏ qua Thiên Kiếp (vẫn có cột sáng)
+- [x] Độ kiếp thật + Thiên Kiếp hoành tráng [PO 29/11, D-046]: chạm ngưỡng Đại Cảnh thì độ kiếp (6s + 0,7s × Đại Cảnh sắp lên), xong mới lên; mây đen + vòng khí + sét (4 + Đại Cảnh tia, tia cuối ba tia + sóng xung kích); một người được toàn màn hình (tối, mây, mưa, chớp, rung, camera quay về); xong kiếp mới có cột sáng + mưa hoa/sao. `KIEP` trong config.ts, 3 test mới
 
 ## Đang làm dở
 (trống. Agent ghi vào đây khi dừng giữa chừng: nhánh, làm tới đâu, bước kế tiếp)
@@ -32,7 +32,8 @@ Cập nhật lần cuối: 2026-11-29 (tối), sau PR cặp đấu + đột phá
 7. [?] Kết nối TikTok LIVE thật: CHỜ PO cho phép (D-007). Hiện dữ liệu người chơi là bot mô phỏng
 
 ## Hạn chế đã biết
-- Thiên Kiếp là hiệu ứng thuần hình ảnh: trong mô phỏng người đó đã lên cảnh giới từ trước khi sét đánh (khoảng 5 giây). Nếu muốn "độ kiếp xong mới lên" thật thì phải đổi luật, cần PO chốt.
+- Tu Vi đang chờ độ kiếp chưa lưu vào SQLite (chỉ lưu khi rời LIVE); nếu server sập giữa kiếp, phần chờ mất. Chưa thử độ kiếp trên máy thật.
+- [PO 29/11] Top 10 sát mép trên; thanh máu nằm trên đầu dưới tên.
 - Cặp đấu tô màu mới chỉ chụp thử trên bot mô phỏng; chưa thử đông người/máy thật. Khi rất đông vẫn có thể rối.
 - PvP đối diện: chưa thử trên máy thật, chưa chụp được khoảnh khắc phép đang bay; 220px là con số AI chọn theo "vừa", PO nên chỉnh nếu thấy gần/xa. Cặp đấu gần nhau vẫn có thể chồng chữ khi đông.
 - Khi Boss/Ma Vực xảy ra, số sát thương và chữ nổi chồng chéo rất nhiều trên màn dọc (thấy khi chụp thử ?speed=3), khó đọc; gộp vào việc màn dọc ở mục 1.
