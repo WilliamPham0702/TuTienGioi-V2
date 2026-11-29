@@ -156,7 +156,8 @@ export class Game {
     let c = this.offline.get(id);
     if (c) { this.offline.delete(id); c.name = name; c.online = true; }
     else c = createCharacter(id, name, this.rng);
-    const e: Entity = { char: c, pos: { x: 0, y: 0 }, target: { x: 0, y: 0 }, seat: -1, sitT: 0, cool: 0, mode: 'recover', facing: 1, foe: null, castTimer: this.rng() * 3, fightT: 0, hearts: [], demon: false, kiep: null, pendingTuVi: 0 };
+    const e: Entity = { char: c, pos: { x: 0, y: 0 }, target: { x: 0, y: 0 }, seat: -1, sitT: 0, cool: 0, mode: 'recover', facing: 1, foe: null, castTimer: this.rng() * 3, fightT: 0, hearts: [], demon: false, kiep: null, pendingTuVi: c.pendingTuVi ?? 0 };
+    delete c.pendingTuVi;
     this.entities.set(id, e);
     this.toZone(e, null); // người mới (hoặc quay lại LIVE) luôn xuất hiện ở Khu Tu Luyện
     const full = c.hp >= maxHp(posOf(c.tuvi)) - 1e-6;
@@ -224,7 +225,8 @@ export class Game {
     this.grantTuVi(e, pend + 2 * KIEP.eps, true); // lên Đại Cảnh mới; nếu còn dư vượt cả Đại Cảnh kế tiếp thì lại chờ độ kiếp tiếp
   }
 
-  allCharacters(): Character[] { return [...this.entities.values()].map((e) => e.char).concat([...this.offline.values()]); }
+  /** Bản lưu: người đang LIVE kèm Tu Vi chờ độ kiếp (nếu có). */
+  allCharacters(): Character[] { return [...this.entities.values()].map((e) => (e.pendingTuVi > 0 ? { ...e.char, pendingTuVi: e.pendingTuVi } : e.char)).concat([...this.offline.values()]); }
   online(): Character[] { return [...this.entities.values()].map((e) => e.char); }
   drainFx(): Fx[] { const f = this.fx; this.fx = []; return f; }
 

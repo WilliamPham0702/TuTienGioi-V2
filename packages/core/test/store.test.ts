@@ -19,4 +19,16 @@ describe('SQLite', () => {
     g2.handle({ id: '3', type: 'join', userId: 'A', name: 'An đổi tên' });
     expect(g2.entities.get('A')!.char.tuvi).toBe(rows[0]!.tuvi);
   });
+  it('Tu Vi đang chờ độ kiếp được lưu và khôi phục', () => {
+    const g = new Game(5, false); g.bossEnabled = false; g.invasionEnabled = false;
+    g.handle({ id: '1', type: 'join', userId: 'A', name: 'An' });
+    g.entities.get('A')!.pendingTuVi = 777;
+    const s = new Store(); s.saveAll(g.allCharacters());
+    const rows = s.loadAll();
+    expect(rows[0]!.pendingTuVi).toBe(777);
+    const g2 = new Game(6, false); g2.bossEnabled = false; g2.invasionEnabled = false;
+    rows.forEach((c) => g2.load(c));
+    g2.handle({ id: '2', type: 'join', userId: 'A', name: 'An' });
+    expect(g2.entities.get('A')!.pendingTuVi).toBe(777);
+  });
 });
