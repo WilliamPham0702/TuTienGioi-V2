@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { REALMS } from '@ttg/core';
+import { AURA } from './art';
 import type { WorldScene } from './scene';
 
 const FONT = '"Noto Sans","Segoe UI",system-ui,sans-serif';
@@ -23,6 +24,10 @@ export class HudScene extends Phaser.Scene {
   private rays!: Phaser.GameObjects.Image;
   private invText!: Phaser.GameObjects.Text;
   private blessAt = -1;
+  private kShade!: Phaser.GameObjects.Rectangle; // trời tối khi Thiên Kiếp
+  private kFlash!: Phaser.GameObjects.Rectangle; // chớp sét
+  private kGlow!: Phaser.GameObjects.Rectangle; // ánh sáng đột phá
+  private showerN = 0;
   private u = 1;
   private newsItems: { text: string; color: string; born: number }[] = [];
   private newsDirty = false;
@@ -35,6 +40,9 @@ export class HudScene extends Phaser.Scene {
   create() {
     this.w = this.scene.get('world') as WorldScene;
     const st = { fontFamily: FONT, color: '#ffffff', stroke: '#0a0f1c' };
+    this.kShade = this.add.rectangle(0, 0, 10, 10, 0x050914, 1).setOrigin(0).setAlpha(0).setDepth(-5);
+    this.kGlow = this.add.rectangle(0, 0, 10, 10, 0xffffff, 1).setOrigin(0).setAlpha(0).setDepth(-5).setBlendMode(Phaser.BlendModes.ADD);
+    this.kFlash = this.add.rectangle(0, 0, 10, 10, 0xeaf3ff, 1).setOrigin(0).setAlpha(0).setDepth(-4).setBlendMode(Phaser.BlendModes.ADD);
     this.strip = this.add.graphics();
     this.board = this.add.text(0, 0, '', { ...st }).setOrigin(0, 0.5); // Top 10 chạy chữ trên cùng
     this.info = this.add.text(0, 0, '', { ...st, color: '#cfe6ff' });
@@ -50,6 +58,9 @@ export class HudScene extends Phaser.Scene {
     if (new URLSearchParams(location.search).get('dev') === '1') this.devButtons();
     this.w.events.on('news', (t: string, c: string) => this.news(t, c));
     this.w.events.on('say', (t: string, c: string) => this.say(t, c));
+    this.w.events.on('kiep', (realm: number, ms: number) => this.kiep(realm, ms));
+    this.w.events.on('flash', (a: number) => { this.kFlash.setAlpha(a); this.tweens.add({ targets: this.kFlash, alpha: 0, duration: 320 }); });
+    this.w.events.on('shower', (realm: number) => this.shower(realm));
     this.w.events.on('heart', () => this.heart());
     this.w.events.on('comment', (t: string) => this.comment(t));
     this.scale.on('resize', () => this.layout());
@@ -83,6 +94,7 @@ export class HudScene extends Phaser.Scene {
     this.info.setFontSize(Math.round((p ? 9 : 10) * u)).setStroke('#0a0f1c', Math.round(2.2 * u)).setPosition(m, sy2 + sh2 + 34 * u); // dưới vùng thanh máu Boss/sự kiện
     this.bossName.setFontSize(Math.round(14 * u)).setStroke('#0a0f1c', Math.round(3 * u)).setPosition(W / 2, sy2 + sh2 + 3 * u);
     this.devBtns.forEach((b, i) => b.setFontSize(Math.round((p ? 11 : 12) * u)).setPosition(W - 8 * u, H - (8 + i * 28) * u));
+    this.kShade.setSize(W, H); this.kGlow.setSize(W, H); this.kFlash.setSize(W, H);
     this.shade.setSize(W, H); this.glow.setSize(W, H); this.rays.setPosition(W / 2, H * 0.4).setScale(Math.max(W, H) / 60);
     this.invText.setFontSize(Math.round((p ? 11 : 12) * u)).setStroke('#0a0f1c', Math.round(2.5 * u)).setPosition(W / 2, sy2 + sh2 + 3 * u);
     this.banner.setFontSize(Math.round((p ? 22 : 36) * u)).setStroke('#0a0f1c', Math.round(4 * u)).setPosition(W / 2, H * 0.36);
@@ -102,6 +114,44 @@ export class HudScene extends Phaser.Scene {
     this.tweens.killTweensOf(this.banner);
     this.tweens.add({ targets: this.banner, scale: 1, duration: 300, ease: 'Back.Out' });
     this.tweens.add({ targets: this.banner, alpha: 0, delay: 2300, duration: 700 }); // tự biến mất sau 3 giây
+  }
+
+  /** Thiên Kiếp toàn màn hình: trời tối, mây đen kéo kín phía trên, rồi tan khi hết kiếp. */
+  private kiep(realm: number, ms: number) {
+    const W = this.scale.width, H = this.scale.height;
+    this.tweens.killTweensOf(this.kShade);
+    this.tweens.add({ targets: this.kShade, alpha: 0.55 + realm * 0.02, duration: 600 });
+    this.tweens.add({ targets: this.kShade, alpha: 0, delay: ms - 200, duration: 1000 });
+    for (let i = 0; i < 5; i++) {
+      const cl = this.add.image(W * (0.1 + i * 0.2), H * (0.04 + (i % 2) * 0.06), 'soft').setTint(0x10152b).setDepth(-3).setAlpha(0).setDisplaySize(W * 0.55, H * 0.3);
+      this.tweens.add({ targets: cl, alpha: 0.95, duration: 700 });
+      this.tweens.add({ targets: cl, x: cl.x + (i % 2 ? 30 : -30), duration: ms, ease: 'Sine.InOut' });
+      this.tweens.add({ targets: cl, alpha: 0, delay: ms - 100, duration: 1000, onComplete: () => cl.destroy() });
+    }
+  }
+
+  /** Mưa hoa/sao rơi khắp màn hình khi Đại Cảnh giới cao đột phá: Đại Cảnh 4-6 hoa rơi, Đại Cảnh 7-10 thêm sao rơi và ánh sáng chói. */
+  private shower(realm: number) {
+    const tier = realm >= 6 ? 2 : realm >= 3 ? 1 : 0;
+    if (!tier) return;
+    const W = this.scale.width, H = this.scale.height, u = this.u, col = AURA[realm]!;
+    const dur = tier === 2 ? 6500 : 4200, n = tier === 2 ? 150 : 80;
+    this.kGlow.setFillStyle(col, 1);
+    this.tweens.killTweensOf(this.kGlow);
+    this.kGlow.setAlpha(0);
+    this.tweens.add({ targets: this.kGlow, alpha: tier === 2 ? 0.4 : 0.2, duration: 500, yoyo: true, hold: 700, ease: 'Sine.Out' });
+    if (realm >= 8) { this.kFlash.setAlpha(0.7); this.tweens.add({ targets: this.kFlash, alpha: 0, duration: 1100 }); }
+    for (let i = 0; i < n; i++) {
+      this.time.delayedCall(Math.random() * dur * 0.7, () => {
+        if (this.showerN > 240) return;
+        const star = tier === 2 && Math.random() < 0.55;
+        const im = this.add.image(Math.random() * W, -24 * u, star ? 'star' : 'petal').setDepth(-3).setAlpha(0.95);
+        if (star) im.setTint(Math.random() < 0.5 ? 0xfff2b0 : col).setBlendMode(Phaser.BlendModes.ADD).setScale(u * (0.5 + Math.random() * 0.7));
+        else im.setTint(Math.random() < 0.6 ? 0xffffff : col).setScale(u * (0.9 + Math.random() * 1.0));
+        this.showerN++;
+        this.tweens.add({ targets: im, y: H + 30 * u, x: im.x + (Math.random() - 0.5) * 140 * u, rotation: (Math.random() - 0.5) * 9, duration: 2600 + Math.random() * 2400, ease: 'Sine.In', onComplete: () => { im.destroy(); this.showerN--; } });
+      });
+    }
   }
 
   private heart() {

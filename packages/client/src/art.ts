@@ -125,6 +125,20 @@ export function makeFxTextures(scene: Phaser.Scene) {
   r.lineStyle(6, 0xffffff, 1); r.strokeCircle(64, 64, 58);
   r.lineStyle(2, 0xffffff, 0.6); r.strokeCircle(64, 64, 44);
   r.generateTexture('ring', 128, 128); r.destroy();
+  // cột sáng: lõi trắng ở giữa, mờ dần hai bên và nhạt dần lên cao
+  const bm = scene.textures.createCanvas('beam', 64, 512)!;
+  const bc = bm.getContext();
+  const hgrad = bc.createLinearGradient(0, 0, 64, 0);
+  hgrad.addColorStop(0, 'rgba(255,255,255,0)'); hgrad.addColorStop(0.28, 'rgba(255,255,255,0.35)'); hgrad.addColorStop(0.5, 'rgba(255,255,255,1)'); hgrad.addColorStop(0.72, 'rgba(255,255,255,0.35)'); hgrad.addColorStop(1, 'rgba(255,255,255,0)');
+  bc.fillStyle = hgrad; bc.fillRect(0, 0, 64, 512);
+  bc.globalCompositeOperation = 'destination-in';
+  const vgrad = bc.createLinearGradient(0, 0, 0, 512);
+  vgrad.addColorStop(0, 'rgba(255,255,255,0.55)'); vgrad.addColorStop(1, 'rgba(255,255,255,1)');
+  bc.fillStyle = vgrad; bc.fillRect(0, 0, 64, 512); bm.refresh();
+  // sao bốn cánh (mưa sao)
+  const st = scene.make.graphics({ x: 0, y: 0 }, false);
+  st.fillStyle(0xffffff, 1); st.fillTriangle(12, 0, 15, 9, 9, 9); st.fillTriangle(24, 12, 15, 9, 15, 15); st.fillTriangle(12, 24, 15, 15, 9, 15); st.fillTriangle(0, 12, 9, 15, 9, 9); st.fillRect(9, 9, 6, 6);
+  st.generateTexture('star', 24, 24); st.destroy();
 }
 
 /** Boss: yêu thú vẽ vector, mắt phát sáng. 320x300. */

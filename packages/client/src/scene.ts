@@ -258,7 +258,7 @@ export class WorldScene extends Phaser.Scene {
     while (this.spot.length) {
       const id = this.spot.shift()!;
       const e = this.sim.entities.get(id);
-      if (e) { this.say(`${e.char.name} · ${realmLabel(e.char.tuvi)}`, '#8fe3ff'); return { id, spot: true }; }
+      if (e) { if (!this.kiepBusy) this.say(`${e.char.name} · ${realmLabel(e.char.tuvi)}`, '#8fe3ff'); return { id, spot: true }; }
     }
     let best: Entity | null = null, bs = -1;
     for (const e of this.sim.entities.values()) if (e.mode === 'fight') { const sc = posOf(e.char.tuvi).step + Math.random() * 6; if (sc > bs) { bs = sc; best = e; } }
@@ -390,12 +390,52 @@ export class WorldScene extends Phaser.Scene {
     for (const e of this.sim.entities.values()) { if (e.mode === 'fight') fi++; else if (e.mode === 'recover') rc++; }
     this.fighters = fi; this.recovering = rc;
     const alive = this.sim.entities;
+    this.drawPairs();
     for (const [id, v] of this.views) if (!alive.has(id)) { v.c.destroy(); this.views.delete(id); }
     for (const [id, e] of alive) {
       let v = this.views.get(id);
       if (!v) { v = this.makeView(e); this.views.set(id, v); }
       this.updateView(v, e);
     }
+  }
+
+  // ---------- Cặp đấu: mỗi cặp một màu, vòng dưới chân + vạch nối + tên cùng màu ----------
+  private static readonly PAIR_COLORS = [0xff5e7a, 0x5ec8ff, 0xffd24a, 0x6dff9c, 0xc58bff, 0xff9a3c, 0x4dffe0, 0xff6bd6];
+  private pairCol = new Map<string, number>();
+  private pairSeq = 0;
+  private pairG?: Phaser.GameObjects.Graphics;
+  private pairKey(e: Entity) { return e.foe ? (e.char.id < e.foe.char.id ? e.char.id + '|' + e.foe.char.id : e.foe.char.id + '|' + e.char.id) : ''; }
+
+  private drawPairs() {
+    const g = (this.pairG ??= this.add.graphics().setDepth(2)); // dưới chân nhân vật, trên mặt đất
+    g.clear();
+    const live = new Set<string>();
+    const lw = Math.max(3, Math.min(10, 4.5 / this.camZoom));
+    for (const e of this.sim.entities.values()) {
+      if (e.mode !== 'fight' || !e.foe || e.foe.mode !== 'fight') continue;
+      const key = this.pairKey(e);
+      live.add(key);
+      if (!this.pairCol.has(key)) {
+        this.pairCol.set(key, WorldScene.PAIR_COLORS[this.pairSeq++ % WorldScene.PAIR_COLORS.length]!);
+        if (this.started && e.char.id < e.foe.char.id) this.vsLabel(e, e.foe, this.pairCol.get(key)!);
+      }
+      const col = this.pairCol.get(key)!, f = e.foe, k = this.kOf(e);
+      g.fillStyle(col, 0.28).fillEllipse(e.pos.x, e.pos.y + 2, 74 * k, 24 * k);
+      g.lineStyle(lw, col, 0.95).strokeEllipse(e.pos.x, e.pos.y + 2, 74 * k, 24 * k);
+      if (e.char.id < f.char.id) {
+        g.lineStyle(lw * 2.6, col, 0.2).lineBetween(e.pos.x, e.pos.y + 2, f.pos.x, f.pos.y + 2);
+        g.lineStyle(lw, col, 0.85).lineBetween(e.pos.x, e.pos.y + 2, f.pos.x, f.pos.y + 2);
+      }
+    }
+    for (const k of this.pairCol.keys()) if (!live.has(k)) this.pairCol.delete(k);
+  }
+
+  /** Lúc hai người bắt đầu đấu: dòng "A ⚔ B" nổi giữa hai người, màu cùng màu cặp. */
+  private vsLabel(a: Entity, b: Entity, col: number) {
+    const x = (a.pos.x + b.pos.x) / 2, y = Math.min(this.topY(a.pos), this.topY(b.pos)) - 70;
+    const fz = Math.max(1, Math.min(2.4, 0.85 / this.camZoom));
+    const t = this.add.text(x, y, `${a.char.name}  ⚔  ${b.char.name}`, { fontFamily: FONT, fontSize: Math.round(17 * fz) + 'px', color: '#' + col.toString(16).padStart(6, '0'), stroke: '#0a0f1c', strokeThickness: 5, fontStyle: 'bold' }).setOrigin(0.5).setDepth(9100);
+    this.tweens.add({ targets: t, y: y - 24, alpha: 0, delay: 1400, duration: 700, onComplete: () => t.destroy() });
   }
 
   private makeView(e: Entity): View {
@@ -494,10 +534,12 @@ export class WorldScene extends Phaser.Scene {
     } else v.body.clearTint();
     // nhãn: đỡ rối — người đang ngồi tu luyện không hiện tên/cảnh giới
     const quiet = e.mode === 'recover';
+    const fighting = e.mode === 'fight' && !!e.foe;
+    const pc = fighting ? this.pairCol.get(this.pairKey(e)) : undefined;
     const star = !quiet && (this.topIds.has(e.char.id) || (e.mode === 'fight' && this.fighters <= 10));
     const lbl = realmLabel(e.char.tuvi);
     v.realm.setVisible(star);
-    v.name.setVisible(!quiet && (star || this.sim.entities.size <= 25)).setColor(e.demon ? '#ff8fb0' : e.char.id === this.meId ? '#8fe3ff' : this.topIds.has(e.char.id) ? '#ffe08a' : '#ffffff');
+    v.name.setVisible(!quiet && (star || fighting || this.sim.entities.size <= 25)).setColor(e.demon ? '#ff8fb0' : pc !== undefined ? '#' + pc.toString(16).padStart(6, '0') : e.char.id === this.meId ? '#8fe3ff' : this.topIds.has(e.char.id) ? '#ffe08a' : '#ffffff');
     if (e.char.id === this.meId) { v.name.setVisible(true); v.realm.setVisible(true); }
     if (star && v.realm.text !== lbl) v.realm.setText(lbl);
     if (v.name.text !== e.char.name) v.name.setText(e.char.name);
@@ -534,6 +576,99 @@ export class WorldScene extends Phaser.Scene {
     pillar(to.x, to.y, 0x9fe8ff, false);
     const v = this.views.get(id);
     if (v) { v.c.setAlpha(0); this.tweens.add({ targets: v.c, alpha: 1, duration: 600 }); }
+  }
+
+
+  // ---------- Đột phá + Thiên Kiếp ----------
+  private kiepBusy = false;
+  private canKiep() { return !this.kiepBusy && !this.sim.boss && !this.sim.invasion && this.started; }
+
+  /** Cột sáng bắn thẳng lên trời: Đại Cảnh càng cao càng to, càng lâu. `major` = đột phá Đại Cảnh giới. */
+  private lightPillar(x: number, y: number, realm: number, major: boolean) {
+    const col = AURA[realm]!;
+    const H = major ? 3200 : 900, hold = major ? 1500 + realm * 220 : 450;
+    const wGlow = major ? 120 + realm * 18 : 52, wCore = major ? 34 + realm * 4 : 16;
+    const mk = (w: number, tint: number, alpha: number) => {
+      const im = this.add.image(x, y, 'beam').setOrigin(0.5, 1).setTint(tint).setBlendMode(Phaser.BlendModes.ADD).setDepth(7999).setAlpha(alpha).setScale(w / 64, 0.02);
+      this.liveFx++;
+      this.tweens.add({ targets: im, scaleY: H / 512, duration: major ? 380 : 220, ease: 'Cubic.Out' });
+      this.tweens.add({ targets: im, scaleX: (w / 64) * 1.18, duration: 260, yoyo: true, repeat: Math.floor(hold / 520), ease: 'Sine.InOut' });
+      this.tweens.add({ targets: im, alpha: 0, scaleX: 0.05, delay: hold, duration: 900, onComplete: () => { im.destroy(); this.liveFx--; } });
+    };
+    mk(wGlow, col, 0.85); mk(wCore, 0xffffff, 0.95);
+    // linh quang bay lên dọc cột sáng
+    const n = major ? 16 + realm * 3 : 6;
+    for (let i = 0; i < n && this.liveFx < 190; i++) {
+      this.time.delayedCall(Math.random() * hold * 0.8, () => {
+        const sx = x + (Math.random() - 0.5) * wGlow * 0.9;
+        const sp = this.add.image(sx, y - 10, Math.random() < 0.5 ? 'star' : 'soft').setTint(Math.random() < 0.5 ? 0xffffff : col).setBlendMode(Phaser.BlendModes.ADD).setDepth(8002).setScale(0.35 + Math.random() * 0.5);
+        this.liveFx++;
+        this.tweens.add({ targets: sp, y: y - 500 - Math.random() * 1100, x: sx + (Math.random() - 0.5) * 60, alpha: 0, rotation: Math.random() * 3, duration: 1100 + Math.random() * 900, ease: 'Quad.Out', onComplete: () => { sp.destroy(); this.liveFx--; } });
+      });
+    }
+  }
+
+  /** Cảnh đột phá (sau thiên kiếp nếu là Đại Cảnh): vòng sáng, cột sáng cao, chữ nổi, mưa hoa/sao toàn màn hình theo cảnh giới. */
+  private breakthroughFx(id: string, realm: number, major: boolean) {
+    const p = this.sim.entities.get(id)?.pos; if (!p) return;
+    const col = AURA[realm]!;
+    for (let k = 0; k < (major ? 3 : 1); k++) {
+      this.time.delayedCall(k * 260, () => {
+        const r = this.add.image(p.x, p.y - 4, 'ring').setTint(major ? (k === 1 ? 0xffffff : 0xffd87a) : col).setBlendMode(Phaser.BlendModes.ADD).setDepth(8000).setScale(0.3, 0.12);
+        this.tweens.add({ targets: r, scaleX: major ? 3.2 + realm * 0.25 : 1.8, scaleY: major ? 1.2 : 0.65, alpha: 0, duration: major ? 1300 : 700, onComplete: () => r.destroy() });
+      });
+    }
+    this.lightPillar(p.x, p.y, realm, major);
+    if (major) {
+      this.events.emit('shower', realm);
+      this.floatText(p.x, this.topY(p) - 50, 'Đột phá!', '#ffe08a', 30);
+      const bn = this.sim.entities.get(id); if (bn && this.started) this.news(`🌟 ${bn.char.name} đột phá lên ${REALMS[realm]!.name}!`, '#ffe08a');
+    }
+  }
+
+  /** Một tia sét từ mép trên màn hình đánh xuống người độ kiếp (ziczac + nhánh phụ). */
+  private lightningBolt(x: number, y: number, big: boolean) {
+    const top = this.cameras.main.worldView.y - 40;
+    const g = this.add.graphics().setDepth(8600).setBlendMode(Phaser.BlendModes.ADD);
+    const pts: { x: number; y: number }[] = [];
+    const seg = 10, len = y - top, jit = Math.max(24, len / seg * 0.5);
+    for (let i = 0; i <= seg; i++) pts.push({ x: i === seg ? x : x + (Math.random() - 0.5) * 2 * jit * (1 - i / seg * 0.6), y: top + (len * i) / seg });
+    const draw = (list: { x: number; y: number }[], w: number, c: number, a: number) => { g.lineStyle(w, c, a); g.beginPath(); g.moveTo(list[0]!.x, list[0]!.y); for (const q of list) g.lineTo(q.x, q.y); g.strokePath(); };
+    const w = (big ? 12 : 7) / Math.max(0.5, this.camZoom) ** 0.6;
+    draw(pts, w * 3, 0x6fa8ff, 0.35); draw(pts, w, 0xcfe4ff, 0.9); draw(pts, w * 0.4, 0xffffff, 1);
+    for (let b = 0; b < (big ? 3 : 1); b++) { // nhánh rẽ
+      const i0 = 2 + Math.floor(Math.random() * 5), st = pts[i0]!, dir = Math.random() < 0.5 ? -1 : 1;
+      const br = [st]; for (let j = 1; j <= 4; j++) br.push({ x: st.x + dir * j * jit * 0.9 + (Math.random() - 0.5) * jit * 0.5, y: st.y + j * jit * 0.9 });
+      draw(br, w * 0.7, 0xcfe4ff, 0.75);
+    }
+    this.tweens.add({ targets: g, alpha: 0, duration: big ? 380 : 220, onComplete: () => g.destroy() });
+    this.impact(x, y - 30, 6, 0xcfe4ff);
+  }
+
+  /** Thiên Kiếp khi đột phá Đại Cảnh giới: trời tối sầm, mây đen kéo tới, sét đánh nhiều lần (nhiều hơn khi cảnh giới cao), rồi mây tan, cột sáng bắn lên. */
+  private thienKiep(id: string, realm: number) {
+    const e0 = this.sim.entities.get(id); if (!e0) return;
+    this.kiepBusy = true;
+    const name = e0.char.name;
+    let at = { x: e0.pos.x, y: e0.pos.y };
+    // quay về người độ kiếp
+    this.spot = this.spot.filter((x) => x !== id); this.spot.unshift(id); this.shot = 'wide'; this.shotT = 0;
+    const bolts = 3 + Math.floor(realm / 2), start = 900, gap = 520;
+    const total = start + bolts * gap + 500;
+    this.say(`⚡ ${name} độ Thiên Kiếp!`, '#cfe4ff');
+    this.events.emit('kiep', realm, total);
+    for (let i = 0; i < bolts; i++) {
+      this.time.delayedCall(start + i * gap, () => {
+        const pe = this.sim.entities.get(id); if (pe) at = { x: pe.pos.x, y: pe.pos.y };
+        const last = i === bolts - 1;
+        this.lightningBolt(at.x, at.y, last);
+        this.events.emit('flash', last ? 0.85 : 0.5);
+        this.cameras.main.shake(last ? 320 : 160, last ? 0.008 : 0.004);
+        const v = this.views.get(id);
+        if (v) { v.body.setTint(0xbfd8ff); this.time.delayedCall(140, () => v.body.clearTint()); }
+      });
+    }
+    this.time.delayedCall(total, () => { this.kiepBusy = false; this.breakthroughFx(id, realm, true); });
   }
 
   // ---------- Hiệu ứng ----------
@@ -636,16 +771,11 @@ export class WorldScene extends Phaser.Scene {
       if (!f.from && this.started) { const n = this.sim.entities.get(f.id); if (n) this.floatComment(n.char.name, 'tham gia Tu Tiên Giới'); } // người vào game hiện trong khung chat LIVE, không chiếm chỗ của game
     } else if (f.t === 'breakthrough') {
       const p = at(f.id); if (!p) return;
-      const major = f.kind === 'realm';
-      const col = AURA[Math.min(9, f.realm)]!;
-      const r = this.add.image(p.x, p.y - 4, 'ring').setTint(major ? 0xffd87a : col).setBlendMode(Phaser.BlendModes.ADD).setDepth(8000).setScale(0.3, 0.12);
-      this.tweens.add({ targets: r, scaleX: major ? 3 + f.realm * 0.2 : 1.8, scaleY: major ? 1.1 : 0.65, alpha: 0, duration: major ? 1200 : 700, onComplete: () => r.destroy() });
-      if (major) {
-        const beam = this.add.rectangle(p.x, p.y - 110, 14, 230, col, 0.5).setBlendMode(Phaser.BlendModes.ADD).setDepth(7999);
-        this.tweens.add({ targets: beam, scaleX: 0.1, alpha: 0, duration: 1000, onComplete: () => beam.destroy() });
-        this.floatText(p.x, this.topY(p) - 50, 'Đột phá!', '#ffe08a', 28);
-        const bn = this.sim.entities.get(f.id); if (bn && this.started) this.news(`🌟 ${bn.char.name} đột phá lên ${REALMS[Math.min(9, f.realm)]!.name}!`, '#ffe08a');
-      }
+      const realm = Math.min(9, f.realm);
+      if (f.kind === 'realm') {
+        if (this.canKiep()) this.thienKiep(f.id, realm);
+        else this.breakthroughFx(f.id, realm, true);
+      } else this.breakthroughFx(f.id, realm, false);
     } else if (f.t === 'duelEnd') {
       const w = at(f.winner), l = at(f.loser);
       if (w) this.floatText(w.x, this.topY(w) - 40, `+${f.gain} Tu Vi`, '#5ee08a', 22);
