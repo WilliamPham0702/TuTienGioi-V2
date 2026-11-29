@@ -223,7 +223,10 @@ describe('Luật PO 29/11: đối thủ cùng Đại Cảnh, Boss đánh theo c�
     expect([...g.entities.values()].filter((e) => e.demon).length).toBe(10);
     const before = new Map([...g.entities.values()].map((e) => [e.char.id, e.char.tuvi]));
     let fx: { t: string }[] = [];
-    for (let i = 0; i < 4000 && g.invasion; i++) { g.tick(); fx = fx.concat(g.drainFx()); }
+    let tRes = -1, tEnd = -1;
+    for (let i = 0; i < 4000 && g.invasion; i++) { g.tick(); const f = g.drainFx(); if (f.some((x) => x.t === 'invResult')) tRes = i; if (f.some((x) => x.t === 'invEnd')) tEnd = i; fx = fx.concat(f); }
+    expect(tRes).toBeGreaterThan(0);
+    expect(tEnd - tRes).toBeGreaterThanOrEqual(49); expect(tEnd - tRes).toBeLessThanOrEqual(52); // phe thắng được báo trước, 5 giây sau Tiên Đế mới giáng lâm
     expect(g.invasion).toBeNull();
     expect(g.invasionsDone).toBe(1);
     const end = fx.find((f) => f.t === 'invEnd') as { winner: string; reward: number } | undefined;

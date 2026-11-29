@@ -77,7 +77,7 @@ export const COMBAT = {
   safetyFightSeconds: 900, // chỉ để chặn kẹt; luật GDD: đánh đến khi một bên HP = 0
 } as const;
 
-/** [CONFIRMED D-044] Sự kiện Ma Vực Sâm Lấn (GDD 20.1): nửa số người bị hóa ma, hai bên đánh nhau, bên lực chiến cao thắng; thưởng Tu Vi = sát thương gây ra, KHÔNG có trần. */
+/** [CONFIRMED D-044] Sự kiện Ma Tôn Xuất Thế (GDD 20.1): nửa số người bị hóa ma, hai bên đánh nhau, bên lực chiến cao thắng; thưởng Tu Vi = sát thương gây ra, KHÔNG có trần. */
 export const INVASION = {
   meanSpawnSeconds: 900,
   minSpawnGap: 300,
@@ -86,6 +86,7 @@ export const INVASION = {
   formSeconds: 5, // hai bên về vị trí hai phía màn hình
   fightSeconds: 40, // thời lượng trận nếu hai bên cân sức (chuẩn hóa sát thương)
   maxFightSeconds: 120, // chặn kẹt: hết giờ thì bên còn nhiều HP hơn thắng
+  resultSeconds: 5, // thông báo phe thắng trước khi Tiên Đế giáng lâm (PO 29/11, D-058)
   blessSeconds: 7, // Tiên Đế Giáng Lâm
   sideOffset: 150, // khoảng cách mỗi bên so với tâm bản đồ (hẹp để màn dọc điện thoại ôm được cả hai bên)
   winMul: 1, // thắng: 100% sát thương đã gây

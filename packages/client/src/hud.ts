@@ -81,7 +81,7 @@ export class HudScene extends Phaser.Scene {
       t.on('pointerdown', () => { const ok = this.w.triggerEvent(kind); t.setText(ok ? label + ' ✓' : label + ' ✗'); t.setAlpha(ok ? 0.4 : 0.75); this.time.delayedCall(1200, () => { t.setAlpha(0.75); t.setText(label); }); if (!ok) this.say('Chưa đủ điều kiện để bật sự kiện này lúc này (thiếu người rảnh hoặc đang có sự kiện khác), thử lại sau', '#ffb3b3'); });
       return t;
     };
-    this.devBtns = [mk('Boss', 'boss'), mk('Ma Vực', 'invasion'), mk('Phúc', 'bless'), mk('Trăng', 'moon'), mk('Cổng', 'gate'), mk('Lôi Đài', 'arena')];
+    this.devBtns = [mk('Boss', 'boss'), mk('Ma Tôn', 'invasion'), mk('Phúc', 'bless'), mk('Trăng', 'moon'), mk('Cổng', 'gate'), mk('Lôi Đài', 'arena')];
   }
 
   private portrait() { return this.scale.width < this.scale.height; }
@@ -244,7 +244,7 @@ export class HudScene extends Phaser.Scene {
     if (v) {
       const y = (p ? 22 : 24) * u + (p ? 19 : 20) * u + 22 * u, gap = 18 * u, bw = (W - 2 * 14 * u - gap) / 2;
       const hf = Math.max(0, v.hp.human / v.maxHp.human), df = Math.max(0, v.hp.demon / v.maxHp.demon);
-      const title = v.phase === 'infect' ? 'MA VỰC SÂM LẤN — ma khí đang xâm chiếm Tu Tiên Giới!' : v.phase === 'form' ? 'MA VỰC SÂM LẤN — hai bên dàn trận' : v.phase === 'battle' ? `TIÊU DIỆT MA VỰC   Tu sĩ ${v.humans.size}  ⚔  Ma ${v.demons.size}` : v.winner === 'human' ? 'TIÊN ĐẾ GIÁNG LÂM — Tu sĩ chiến thắng' : 'TIÊN ĐẾ GIÁNG LÂM — Ma Vực chiến thắng';
+      const title = v.phase === 'infect' ? 'MA TÔN XUẤT THẾ — ma khí đang xâm chiếm Tu Tiên Giới!' : v.phase === 'form' ? 'MA TÔN XUẤT THẾ — hai bên dàn trận' : v.phase === 'battle' ? `TIÊU DIỆT MA TÔN   Tu sĩ ${v.humans.size}  ⚔  Ma ${v.demons.size}` : v.phase === 'result' ? (v.winner === 'human' ? 'TU SĨ CHIẾN THẮNG — Ma Tôn bị tiêu diệt!' : 'MA TÔN CHIẾN THẮNG!') : v.winner === 'human' ? 'TIÊN ĐẾ GIÁNG LÂM — Tu sĩ chiến thắng' : 'TIÊN ĐẾ GIÁNG LÂM — Ma Tôn chiến thắng';
       this.invText.setText(title).setColor(v.phase === 'bless' ? '#ffe9a0' : '#e6c7ff');
       if (shown) {
         this.bossBar.fillStyle(0x000000, 0.65).fillRoundedRect(14 * u - 2 * u, y - 2 * u, bw + 4 * u, 12 * u, 4 * u).fillRoundedRect(14 * u + bw + gap - 2 * u, y - 2 * u, bw + 4 * u, 12 * u, 4 * u);
