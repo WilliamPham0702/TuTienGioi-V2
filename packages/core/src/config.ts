@@ -96,7 +96,7 @@ export const INVASION = {
   fightSeconds: 40, // thời lượng trận nếu hai bên cân sức (chuẩn hóa sát thương)
   maxFightSeconds: 120, // chặn kẹt: hết giờ thì bên còn nhiều HP hơn thắng
   blessSeconds: 7, // Tiên Đế Giáng Lâm
-  sideOffset: 220, // khoảng cách mỗi bên so với tâm bản đồ
+  sideOffset: 150, // khoảng cách mỗi bên so với tâm bản đồ (hẹp để màn dọc điện thoại ôm được cả hai bên)
   winMul: 1, // thắng: 100% sát thương đã gây
   loseMul: 0.5, // thua: 50% sát thương đã gây
 } as const;

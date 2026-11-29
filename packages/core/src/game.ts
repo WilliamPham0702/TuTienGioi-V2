@@ -445,7 +445,7 @@ export class Game {
   /** Xếp hàng mỗi bên ở một phía màn hình (quanh tâm bản đồ). */
   private formUp() {
     for (const side of ['human', 'demon'] as Side[]) {
-      const n = this.invMembers(side).length, rows = Math.min(12, Math.max(6, Math.ceil(Math.sqrt(n * 2)))), dx = 34, dy = 30;
+      const n = this.invMembers(side).length, rows = Math.min(12, Math.max(6, Math.ceil(Math.sqrt(n * 2)))), dx = 30, dy = 30;
       const dir = side === 'human' ? -1 : 1;
       this.invMembers(side).forEach((e, i) => {
         const col = Math.floor(i / rows), row = i % rows;
