@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { REALMS } from '@ttg/core';
 import type { WorldScene } from './scene';
 
 const FONT = '"Noto Sans","Segoe UI",system-ui,sans-serif';
@@ -82,7 +83,7 @@ export class HudScene extends Phaser.Scene {
     this.info.setText(this.w.infoLine);
     const b = this.w.sim.boss;
     this.bossBar.clear();
-    this.bossName.setText(b ? b.name : '');
+    this.bossName.setText(b ? `${b.name}  ·  ${REALMS[b.type]!.name}` : '');
     if (b) {
       const W = this.scale.width, u = this.u, bw = Math.min(W * 0.8, 420 * u), x = W / 2 - bw / 2, y = (p ? 14 * u : 0) + 24 * u + 30 * u, f = Math.max(0, b.hp / b.maxHp);
       this.bossBar.fillStyle(0x000000, 0.65).fillRoundedRect(x - 2 * u, y - 2 * u, bw + 4 * u, 12 * u, 4 * u);

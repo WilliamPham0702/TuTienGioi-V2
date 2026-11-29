@@ -282,7 +282,8 @@ export class WorldScene extends Phaser.Scene {
     this.sim.handle({ id: 'j-' + id + '-' + this.botSeq, type: 'join', userId: id, name });
     // đội hình trình diễn: luân phiên đủ 10 Đại Cảnh để thấy hết trang phục, hiệu ứng và chiêu thức
     const e = this.sim.entities.get(id);
-    if (e) { e.char.tuvi = subStart(this.botSeq % 10, Math.floor(Math.random() * 4)) + 5; e.char.hp = maxHp(posOf(e.char.tuvi)); }
+    if (e) { const step = (((this.botSeq - 1) >> 1) * 3 + ((this.botSeq - 1) & 1)) % 40; // cặp bot lệch 1 Tiểu Cảnh để PvP xảy ra, vẫn phủ đủ 10 Đại Cảnh
+      e.char.tuvi = subStart(step >> 2, step & 3) + 5; e.char.hp = maxHp(posOf(e.char.tuvi)); }
   }
   private botEvents(dt: number) {
     this.botTimer += dt;

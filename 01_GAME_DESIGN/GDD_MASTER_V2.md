@@ -251,7 +251,7 @@ Công thức trên cần được chuẩn hóa đơn vị và giới hạn kết
 **CONFIRMED.**
 1. Nhân vật AI tự tìm đối thủ hợp lệ.
 2. Chỉ bắt đầu PvP khi HP của nhân vật đầy.
-3. Chọn ngẫu nhiên một đối thủ hợp lệ; không ưu tiên người có cảnh giới yếu hơn/mạnh hơn.
+3. Chọn ngẫu nhiên một đối thủ hợp lệ. **CONFIRMED — PO 2026-11-29 (chiều):** đối thủ hợp lệ là người HP đầy, đang đi dạo (chưa trong trận/Boss/hồi phục), có Tiểu Cảnh **bằng hoặc lệch ±1 Tiểu Cảnh** so với mình (so theo chỉ số Tiểu Cảnh liên tục: Sơ/Trung/Hậu/Viên Mãn nối tiếp qua các Đại Cảnh). Không giới hạn khoảng cách. Không có đối thủ hợp lệ thì tiếp tục đi dạo. **SUPERSEDED:** quy tắc cũ “không ưu tiên người có cảnh giới yếu hơn/mạnh hơn, mọi người đều hợp lệ”.
 4. Khi tìm được đối thủ, di chuyển trực tiếp đến đối thủ rồi bắt đầu chiến đấu.
 5. Chiến đấu tại vị trí hiện tại; không teleport đến đấu trường hoặc tự căn chỉnh vị trí.
 6. PvP 1v1; không có nhiều người cùng tấn công một nhân vật trong cùng trận.
@@ -266,12 +266,22 @@ Công thức trên cần được chuẩn hóa đơn vị và giới hạn kết
 - Không có hình phạt nào khác khi thua PvP.
 - Người thắng không tự hồi đầy HP; giữ HP còn lại và hồi tự nhiên.
 - Người thắng tiếp tục di chuyển/khám phá, chỉ quay lại tìm PvP khi HP đầy.
-- Người thua HP = 0 trở về điểm xuất phát để hồi phục.
-- Khi hồi phục đạt 100% HP tại điểm xuất phát, nhân vật tiếp tục khám phá và tìm đối thủ.
-- Có thể tái đấu ngay, không cooldown.
+- Người thua HP = 0 **dịch chuyển về Khu Tu Luyện** để hồi phục (xem 6.5). **SUPERSEDED:** “trở về điểm xuất phát”.
+- Khi hồi phục đạt 100% HP tại Khu Tu Luyện, nhân vật đi ra và tiếp tục khám phá, tìm đối thủ.
+- Sau mỗi trận (thắng hoặc thua) và sau mỗi lần hồi phục, nhân vật đi dạo một lúc trước khi bị ghép trận tiếp: **TUNABLE** `DUEL.cooldown` = 12 giây (lệch ngẫu nhiên 0,6–1,8 lần) để bản đồ bớt đông. **SUPERSEDED:** “có thể tái đấu ngay, không cooldown”.
 - Kết quả hiển thị người thắng, người thua và Tu Vi tăng/giảm.
 
 **SUPERSEDED:** quy tắc cũ “Tu Vi tích lũy không bao giờ giảm” được điều chỉnh bởi mức phạt PvP 5%; các nguồn Tu Vi khác không tự làm giảm Tu Vi.
+
+### 6.5 Khu Tu Luyện và phân tán trên bản đồ
+
+**CONFIRMED — PO 2026-11-29.**
+- Bản đồ có một **Khu Tu Luyện** đặt ở rìa bản đồ (đáy bên phải), tách khỏi khu trung tâm; khu trung tâm là nơi diễn ra PvP và đánh Boss.
+- Người chơi mới xuất hiện tại Khu Tu Luyện, ngồi tu luyện vài giây rồi đi ra.
+- Người HP = 0 (thua PvP hoặc bị Boss đánh gục) dịch chuyển về Khu Tu Luyện, ngồi luyện công để HP tăng dần (nhanh hơn hồi thường: **TUNABLE** ×1,5), chỉ khi HP đầy mới đi ra.
+- Người đang ngồi tu luyện không hiện tên/cảnh giới để bản đồ bớt rối; chỉ hiện thanh HP đang tăng khi số người hồi phục ít.
+- Nhân vật đi dạo phân tán đều trên bản đồ: chọn nơi vắng người và tránh khu đang có trận PvP (**TUNABLE** bán kính 260px) để không che trận đang diễn ra.
+- Nhân vật không đi lên cây, ao nước hay công trình; vẫn đi được dưới bóng tán lá, chỉ bị chặn ở thân cây.
 
 ### 6.3 Công thức chiến đấu đã xác nhận
 
@@ -332,15 +342,24 @@ Công thức trên cần được chuẩn hóa đơn vị và giới hạn kết
 - Tu Vi theo thời gian và tim vẫn tiếp tục được ghi nhận trong thời gian Boss nếu người chơi còn LIVE hợp lệ.
 - Sau Boss, quay lại vòng lặp PvP/tu luyện; HP chưa đầy tiếp tục hồi tự nhiên.
 
+### 7.3b Boss đánh trả
+
+**CONFIRMED — PO 2026-11-29 (chiều).**
+- Boss luôn đánh trả người chơi; người HP = 0 (đang hồi phục) không bị đánh.
+- Boss cấp càng cao thì sát thương càng **rộng**, tác động nhiều người cùng một lúc. Boss thấp chỉ đánh 1 người.
+- Khi chọn người bị đánh, Boss chọn người **gây sát thương cao nhất lên Boss** trước, rồi theo thứ tự giảm dần.
+- **PROPOSED/TUNABLE (AI đặt để mô phỏng, chờ PO duyệt số):** số người bị đánh mỗi đợt = 1 + làm tròn(loại Boss × 1,5), tức Boss Luyện Khí 1 người, Boss Tiên Cảnh 15 người; mỗi 2,5 giây một đợt; mỗi đòn trừ 35% HP tối đa của người bị đánh. Mô phỏng 40 người cho thấy một số người gục về Khu Tu Luyện trong một trận Boss.
+- Boss đánh có hoạt ảnh tấn công (cầu tối bay tới mục tiêu), người bị trúng nháy đỏ và hiện số **−123**.
+
 ### 7.4 Giao diện và trình diễn Boss
 
 **CONFIRMED.**
 - UI chiến đấu Boss chỉ có tên Boss và thanh HP.
-- Khi nhân vật đánh Boss, số sát thương nổi trên Boss.
+- Khi nhân vật đánh Boss, số sát thương nổi trên Boss (dạng **−123**).
 - Nhiều người đánh cùng lúc: các số sát thương hiển thị đồng thời.
 - Boss đánh người chơi: hiện số sát thương trên từng người bị trúng và giảm thanh HP.
 - Boss đánh nhiều người cùng lúc: hiển thị sát thương đồng thời trên tất cả người bị đánh.
-- Boss xuất hiện có cinematic, hiệu ứng môi trường và tên Boss; không hiện cấp Boss trong tên.
+- Boss xuất hiện có cinematic, hiệu ứng môi trường và tên Boss. **CONFIRMED — PO 2026-11-29 (chiều):** hiện **Đại Cảnh của Boss ngay cạnh tên** (ví dụ “Huyền Quy Thần · Hóa Thần”). **SUPERSEDED:** “không hiện cấp Boss trong tên”.
 - Trong cinematic xuất hiện, camera chuyển đến Boss rồi trở lại góc rộng.
 - Boss chết có cinematic riêng, camera chuyển đến Boss, hiệu ứng chết lớn và thông báo thưởng theo đóng góp.
 
@@ -417,11 +436,22 @@ Công thức trên cần được chuẩn hóa đơn vị và giới hạn kết
 | Phía dưới | Bình luận nổi, chạy lần lượt từ dưới lên |
 | Giữa màn hình | Thông báo sự kiện; tự biến mất sau 3 giây |
 
+- **CONFIRMED — PO 2026-11-29 (chiều):** Top 10 hiển thị dạng **chữ chạy ngang sát mép trên màn hình**, chạy chậm, để dành toàn bộ không gian còn lại cho game. **SUPERSEDED:** bảng cố định góc trên phải.
 - Top 10 hiển thị thứ hạng, tên nhân vật, Cảnh Giới, Tu Vi và số trận thắng PvP.
 - Bình luận TikTok hiển thị nổi trực tiếp trên cảnh game 2.5D, từ phía dưới chạy lần lượt lên.
 - Thời gian tồn tại bình luận, tốc độ, giới hạn đồng thời và kiểu chữ: **PROPOSED/TUNABLE**, AI tự chọn để bảo đảm dễ đọc và không che nhân vật.
 - Thông báo sự kiện quan trọng xuất hiện giữa màn hình và tự biến mất sau 3 giây.
 - Sự kiện UI phải không che khuất thông tin Boss, thanh HP và các trận đang diễn ra.
+
+### 10.2b Camera và số nổi
+
+**CONFIRMED — PO 2026-11-29 (chiều).**
+- Vì là game LIVE TikTok (một luồng hình chung), **không có nút chọn camera**; camera hoàn toàn tự động, kiểu điện ảnh.
+- Mặc định **toàn cảnh** cả bản đồ. Chỉ chuyển **trung cảnh** khi có sự kiện nổi bật: Boss, một trận PvP, người mới vào/bình luận “cam”; sau đó lùi lại toàn cảnh. Không dùng cận cảnh.
+- Camera lia chậm và êm (không rung màn hình). Mục tiêu chính phải nằm gọn trong khung hình: Boss thì lấy cả Boss và vòng người đánh; PvP thì lấy cả hai người.
+- Màn hình dọc (điện thoại) không chứa nổi cả bản đồ ngang: cắt giữa và lia theo trận đánh/Boss.
+- Người xem vào bằng bình luận nên không có camera riêng từng người.
+- Số nổi: **trừ máu = “−123” đỏ**; **cộng Tu Vi = “+123 Tu Vi” xanh lá**; **trừ Tu Vi = “−123 Tu Vi” tím**.
 
 ### 10.3 Âm thanh
 
@@ -610,4 +640,5 @@ Công thức trên cần được chuẩn hóa đơn vị và giới hạn kết
 
 - **1.0 (2026-11-27):** đồng bộ checkpoint 2026-11-26; gameplay 2.5D, offline BOT, Boss L1–L7, challenge/chức vụ.
 - **2.0 (2026-11-29):** cập nhật theo quyết định PO đến Câu 167; bản hợp nhất ban đầu ghi sai định dạng 3D toàn phần. Định dạng 2.5D được PO xác nhận lại và sửa trong bản hiệu chỉnh sau; các hệ thống gameplay PvP 1v1, Boss cộng đồng, offline pause, Top 10 realtime và HUD tối giản vẫn được giữ nguyên.
+- **2.1 (2026-11-29 chiều):** PvP chỉ ghép đối thủ ±1 Tiểu Cảnh; Khu Tu Luyện (6.5) thay “điểm xuất phát”; cooldown sau trận; Boss hiện Đại Cảnh cạnh tên và đánh trả theo cấp (7.3b); Top 10 chữ chạy; camera tự động và quy ước số nổi (10.2b).
 - **2.0.1 (2026-11-29):** khôi phục định dạng game 2.5D theo chỉ đạo trực tiếp của PO; sửa các mô tả hình ảnh, pipeline Vertical Slice và tài liệu liên quan. Không thay đổi luật gameplay đã chốt.

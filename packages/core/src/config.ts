@@ -106,9 +106,9 @@ export const WORLD = {
 
 /** [PROPOSED] Ghép cặp PvP. */
 export const DUEL = {
-  searchRadius: 420,
   meetDistance: 90,
   pairEvery: 1, // giây giữa các lần ghép cặp
+  stepRange: 1, // [PO 29/11] đối thủ PvP hợp lệ: bằng hoặc ±1 Tiểu Cảnh
   avoidRadius: 260, // người đi dạo tránh xa khu đang có trận đánh trong bán kính này (px)
   cooldown: 12, // [PO 29/11] giây đi dạo sau mỗi trận/lần hồi phục trước khi bị ghép trận tiếp, để bản đồ bớt đông
 } as const;
@@ -122,7 +122,7 @@ export const BOSS = {
   ringRadius: 300,
   ringSpacing: 34, // vòng tự mở rộng khi đông người
   hitInterval: 2.5,
-  hitTargets: 4, // tối thiểu; đông người thì tăng theo tỉ lệ (xem tickBoss)
+  aoePerRealm: 1.5, // [PROPOSED] số người bị đánh cùng lúc = 1 + round(loại Boss × 1.5): Boss thấp 1 người, Boss cao nhiều người
   hitFrac: 0.35,
   poolPerCap: 3, // [PROPOSED] quỹ thưởng Tu Vi cố định theo loại Boss = 3 × ngưỡng Đại Cảnh của loại đó
   minPlayers: 5,
