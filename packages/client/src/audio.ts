@@ -37,11 +37,16 @@ class Sfx {
   private bgm: HTMLAudioElement | null = null;
   startBgm() {
     if (this.bgm) { if (!this.muted) void this.bgm.play().catch(() => {}); return; }
-    const a = new Audio(`${import.meta.env.BASE_URL}audio/bgm.mp3`);
+    // thử bgm_zh.mp3 (Lotus Pond, không có trong git) trước, không có thì dùng bgm.mp3
+    const files = ['audio/bgm_zh.mp3', 'audio/bgm.mp3'];
+    const a = new Audio(`${import.meta.env.BASE_URL}${files[0]}`);
     a.loop = true; a.volume = 0.35; a.preload = 'auto';
-    a.addEventListener('error', () => { this.bgm = null; }, { once: true });
+    a.addEventListener('error', () => {
+      if (a.src.endsWith(files[0]!)) { a.src = `${import.meta.env.BASE_URL}${files[1]}`; if (!this.muted) void a.play().catch(() => {}); }
+      else this.bgm = null;
+    });
     this.bgm = a;
-    if (!this.muted) void a.play().catch(() => { this.bgm = null; });
+    if (!this.muted) void a.play().catch(() => {});
   }
 
   toggle() {
