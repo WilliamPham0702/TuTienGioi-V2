@@ -45,7 +45,7 @@ export function makeCharTextures(scene: Phaser.Scene) {
 }
 
 /** Vị trí vai trong hệ tọa độ nhân vật (gốc ở chân) và độ dài tay tới bàn tay. */
-export const SHOULDER = { x: 15, y: -66 };
+export const SHOULDER = { x: 15, y: -40 };
 export const ARM_LEN = 31;
 
 export function makeFxTextures(scene: Phaser.Scene) {
