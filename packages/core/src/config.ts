@@ -63,3 +63,19 @@ export const SKILL_COEF = { base: 11, perSub: 0.4, perRealm: 0.2 } as const;
 
 /** [PO GDD 6.3] Phòng thủ = HP × Sức mạnh × 10. */
 export const DEFENSE_FACTOR = 10;
+
+/**
+ * [PROPOSED OPEN-01..03] Mô hình sát thương theo tỉ lệ: mỗi đòn trừ một phần HP tối đa của đối thủ.
+ * phần = clamp(base × (công/thủ)^k, min, max). Công = HP×Sức mạnh×hệ số kỹ năng; thủ = HP×Sức mạnh×10 (GDD 6.3).
+ */
+export const COMBAT = {
+  base: 0.06,
+  exponent: 0.35,
+  minFrac: 0.002,
+  maxFrac: 0.5,
+  attackInterval: 1.5, // giây giữa hai đòn
+  critChance: 0.1,
+  critMult: 1.5,
+  spread: 0.5, // mỗi đòn nhân ngẫu nhiên trong [1-spread, 1+spread]
+  maxFightSeconds: 120,
+} as const;
