@@ -26,7 +26,7 @@ Cập nhật lần cuối: 2026-11-29 (tối), sau PR Thiên Kiếp 2 Đại C�
 - [x] [PO 29/11] Cột sáng đột phá giữ ít nhất 3 giây (rồi mờ dần 0,9 giây); số sát thương/chí mạng vẫn đỏ nhưng chữ thường, không in đậm; HP về 0 thì cổng dịch chuyển (hố đen tím + vòng sáng) mở dưới chân, người chơi chìm xuống rồi hiện ở Khu Tu Luyện (chỉ phần hình, logic core không đổi)
 - [x] [PO 29/11, D-048] Kho hiệu ứng kỹ năng `skillfx.ts`: 10 kiểu theo Đại Cảnh (gợn khí, đá vỡ, kim đan xoay, sen lửa, sấm quanh người, xoáy hư không, gió xoắn, kiếm chém chéo, vòng lôi đỏ, sen trắng); người ra chiêu có khí tụ quanh tay + vòng dưới chân; bỏ tia sét thẳng đứng (nhầm với cột sáng đột phá). Mới chụp thử ở mức phóng to, chưa xem lúc đông người
 - [x] [PO 29/11, D-049] Sét ziczac thật (Thần Lôi), mây đen + sét liên tục (Thiên Kiếp Lôi), vạn kiếm bay A→B và mưa kiếm (Vạn Kiếm); camera dịch về người đột phá Đại Cảnh từ số 6 trở lên. Camera mới thử logic, chưa quay thử cảnh đột phá thật
-- [x] Màn dọc, đợt 1: số sát thương nổi tối đa 9 cái cùng lúc trên màn dọc (22 trên màn ngang), bỏ bớt khi đông; mây đen Thiên Kiếp Lôi vẽ thành cụm mây xù. Mới chụp thử bot ở màn dọc 390x780; Boss nhìn rõ, Ma Vực chưa thấy hai bên rõ, vẫn cần PO xem thử
+- [x] Màn dọc, đợt 1: [PO 29/11: KHÔNG giảm/bỏ số sát thương, luôn hiện đủ]; mây đen Thiên Kiếp Lôi vẽ thành cụm mây xù. Mới chụp thử bot ở màn dọc 390x780; Boss nhìn rõ, Ma Vực chưa thấy hai bên rõ, vẫn cần PO xem thử
 
 ## Đang làm dở
 (trống. Agent ghi vào đây khi dừng giữa chừng: nhánh, làm tới đâu, bước kế tiếp)
