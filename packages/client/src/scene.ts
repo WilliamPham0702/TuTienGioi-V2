@@ -887,10 +887,13 @@ export class WorldScene extends Phaser.Scene {
     }
   }
 
+  private numLive = 0;
   private floatText(x: number, y: number, s: string, color: string, size: number, bold = true) {
+    if (!bold && this.numLive > (this.portrait ? 9 : 22)) return; // số sát thương: đông quá thì bỏ bớt, đỡ chồng chéo khó đọc (nhất là màn dọc)
+    if (!bold) this.numLive++;
     const fz = Math.max(1, Math.min(2.4, 0.85 / this.camZoom)); // camera xa thì số nổi phải to hơn mới đọc được
     const t = this.add.text(x, y, s, { fontFamily: FONT, fontSize: Math.round(size * fz) + 'px', color, stroke: '#0a0f1c', strokeThickness: bold ? 5 : 3, fontStyle: bold ? 'bold' : 'normal' }).setOrigin(0.5).setDepth(9200);
-    this.tweens.add({ targets: t, y: y - 50, alpha: 0, duration: 1000, ease: 'Cubic.Out', onComplete: () => t.destroy() });
+    this.tweens.add({ targets: t, y: y - 50, alpha: 0, duration: 1000, ease: 'Cubic.Out', onComplete: () => { t.destroy(); if (!bold) this.numLive--; } });
   }
 
   private drawBoss() {
