@@ -12,26 +12,16 @@ export const CHAR_W = 64;
 export const CHAR_H = 104;
 
 /** Nhân vật chibi: đầu to, tóc, mắt, áo choàng. Origin dưới chân (32, 100). */
-/** Trang phục dùng ảnh vẽ tay (public/chars/<id>.png). Ảnh được thu về khung 128x208 (gấp đôi khung thường), cảnh sẽ thu 0,5 khi vẽ. */
-export const PAINTED = new Set<string>(); // tạm tắt (PO 29/11: phong cách ảnh AI không đạt); bật lại khi có ảnh gốc đúng mẫu
-/** Tạm thời cả 6 trang phục dùng chung 1 ảnh (chars/tam.png), đổi màu bằng bộ lọc để phân biệt. */
-const PAINT_FILTER: Record<string, string> = { tap: 'saturate(0.15)', song: 'hue-rotate(-70deg)', tam: 'none', thien: 'hue-rotate(60deg)', di: 'sepia(1) saturate(2.5) hue-rotate(-15deg)', tien: 'sepia(1) saturate(3) hue-rotate(10deg) brightness(1.1)' };
-export const PAINT_SCALE = 0.5;
+/** Nhân vật pixel (Tiny Swords, Pixel Frog): khung 192x192, chân ở y=133. File nằm ở public/pix/<outfit>_<idle|run|heal>.png, KHÔNG có trong git (cấm đăng lại).
+ *  Thiếu file thì game tự dùng nhân vật vẽ bằng code. */
+export const PIX_FRAME = 192;
+export const PIX_FEET = 133 / 192;
+export const PIX_SCALE = 1.5;
+export const PIX_FRAMES = { idle: 6, run: 4, heal: 11 } as const;
+export type PixState = keyof typeof PIX_FRAMES;
 
 export function makeCharTextures(scene: Phaser.Scene) {
   for (const l of OUTFITS.map((id) => ({ id }))) {
-    if (PAINTED.has(l.id) && scene.textures.exists('paint_tam')) {
-      const src = scene.textures.get('paint_tam').getSourceImage() as HTMLImageElement;
-      const k = Math.min((CHAR_W * 2) / src.width, (CHAR_H * 2 - 8) / src.height);
-      const w = src.width * k, h = src.height * k;
-      const ct = scene.textures.createCanvas('ch_' + l.id, CHAR_W * 2, CHAR_H * 2)!;
-      ct.context.imageSmoothingQuality = 'high'; ct.context.filter = PAINT_FILTER[l.id] ?? 'none';
-      ct.context.drawImage(src, (CHAR_W * 2 - w) / 2, CHAR_H * 2 - 8 - h, w, h);
-      ct.refresh();
-      const ac = scene.textures.createCanvas('arm_' + l.id, 16, 36)!; // ảnh đã có tay, cánh tay rời để trong suốt
-      ac.refresh();
-      continue;
-    }
     const g = scene.make.graphics({ x: 0, y: 0 }, false);
     const robe = ROBE[l.id]!;
     const dark = Phaser.Display.Color.ValueToColor(robe).darken(30).color;
