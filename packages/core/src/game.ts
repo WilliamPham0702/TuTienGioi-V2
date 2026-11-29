@@ -244,8 +244,11 @@ export class Game {
       const f = e.foe;
       if (!f || (f.mode !== 'meet' && f.mode !== 'fight')) { e.mode = 'wander'; e.foe = null; return; }
       const dist = Math.hypot(e.pos.x - f.pos.x, e.pos.y - f.pos.y);
-      if (dist <= DUEL.meetDistance) {
+      const dy = Math.abs(e.pos.y - f.pos.y);
+      if (dist <= DUEL.meetDistance && dy <= DUEL.meetDistance * DUEL.alignY) {
         for (const x of [e, f]) { x.mode = 'fight'; x.fightT = 0; x.castTimer = this.rng() * castSeconds(this.recent(x.hearts)); }
+      } else if (dist <= DUEL.meetDistance) { // đủ gần nhưng lệch hàng: chỉnh lại cho ngang nhau
+        stepToward(e.pos, { x: e.pos.x, y: f.pos.y }, step * 1.6);
       } else if (!stepToward(e.pos, f.pos, step * 1.6)) this.cancelPair(e);
     } else if (e.mode === 'boss') {
       const p = this.boss?.ring.get(e.char.id);

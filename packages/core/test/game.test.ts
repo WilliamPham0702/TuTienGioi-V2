@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Game, inZone, isWalkable, maxHp, posOf, subStart, ZONE_SEATS } from '../src';
+import { DUEL, Game, inZone, isWalkable, maxHp, posOf, subStart, ZONE_SEATS } from '../src';
 
 const fill = (g: Game, n: number) => { for (let i = 0; i < n; i++) { g.handle({ id: 'j' + i, type: 'join', userId: 'u' + i, name: 'U' + i }); const c = g.entities.get('u' + i)!.char; c.hp = maxHp(posOf(c.tuvi)); } }; // người đã chơi lâu: HP đầy
 const run = (g: Game, sec: number) => { for (let t = 0; t < sec * 10; t++) g.tick(0.1); };
@@ -273,5 +273,26 @@ describe('Bật tay Boss', () => {
     expect(g.startBoss()).toBe(true);
     expect(g.boss).not.toBeNull();
     expect(g.startBoss()).toBe(false);
+  });
+});
+
+describe('PvP đứng đối diện', () => {
+  it('khi bắt đầu đánh, hai người cách nhau khoảng vừa và đứng ngang hàng', () => {
+    const g = new Game(11);
+    fill(g, 30);
+    let checked = 0;
+    for (let t = 0; t < 1800 && checked < 5; t++) {
+      g.tick(0.1);
+      for (const e of g.entities.values()) {
+        if (e.mode === 'fight' && e.foe && e.fightT === 0 && e.char.id < e.foe.char.id) {
+          const d = Math.hypot(e.pos.x - e.foe.pos.x, e.pos.y - e.foe.pos.y), dy = Math.abs(e.pos.y - e.foe.pos.y);
+          expect(d).toBeLessThanOrEqual(DUEL.meetDistance + 1);
+          expect(dy).toBeLessThanOrEqual(DUEL.meetDistance * DUEL.alignY + 1);
+          expect(d).toBeGreaterThan(60);
+          checked++;
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(0);
   });
 });

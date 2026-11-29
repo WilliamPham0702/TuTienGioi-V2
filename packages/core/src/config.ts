@@ -121,9 +121,10 @@ export const WORLD = {
 
 /** [PROPOSED] Ghép cặp PvP. */
 export const DUEL = {
-  meetDistance: 90,
+  meetDistance: 220, // [PO 29/11] hai bên đứng đối diện cách nhau khoảng vừa (px thế giới) rồi bắn phép vào nhau
+  alignY: 0.35, // lệch dọc tối đa (tỉ lệ meetDistance) để hai người đứng ngang hàng, nhìn rõ ai đánh ai
   pairEvery: 1, // giây giữa các lần ghép cặp
-  avoidRadius: 260, // người đi dạo tránh xa khu đang có trận đánh trong bán kính này (px)
+  avoidRadius: 340, // người đi dạo tránh xa khu đang có trận đánh trong bán kính này (px)
   cooldown: 4, // [PO 29/11] giây đi dạo sau mỗi trận/lần hồi phục trước khi bị ghép trận tiếp, để bản đồ bớt đông
 } as const;
 
