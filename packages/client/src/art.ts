@@ -13,7 +13,7 @@ export const CHAR_H = 104;
 
 /** Nhân vật chibi: đầu to, tóc, mắt, áo choàng. Origin dưới chân (32, 100). */
 /** Trang phục dùng ảnh vẽ tay (public/chars/<id>.png). Ảnh được thu về khung 128x208 (gấp đôi khung thường), cảnh sẽ thu 0,5 khi vẽ. */
-export const PAINTED = new Set(['tap', 'song', 'tam', 'thien', 'di', 'tien']);
+export const PAINTED = new Set<string>(); // tạm tắt (PO 29/11: phong cách ảnh AI không đạt); bật lại khi có ảnh gốc đúng mẫu
 /** Tạm thời cả 6 trang phục dùng chung 1 ảnh (chars/tam.png), đổi màu bằng bộ lọc để phân biệt. */
 const PAINT_FILTER: Record<string, string> = { tap: 'saturate(0.15)', song: 'hue-rotate(-70deg)', tam: 'none', thien: 'hue-rotate(60deg)', di: 'sepia(1) saturate(2.5) hue-rotate(-15deg)', tien: 'sepia(1) saturate(3) hue-rotate(10deg) brightness(1.1)' };
 export const PAINT_SCALE = 0.5;
