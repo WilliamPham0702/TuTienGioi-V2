@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
-import { Game, leaderboard, posOf, realmLabel, WORLD, ZONE, ZONE_SEATS, maxHp, sizeMul, SKILLS, type Entity, type Fx } from '@ttg/core';
-import { ARM_LEN, AURA, CHAR_H, makeBossTexture, makeCharTextures, makeFxTextures, SHOULDER } from './art';
+import { Game, leaderboard, posOf, subStart, realmLabel, WORLD, ZONE, ZONE_SEATS, maxHp, sizeMul, SKILLS, type Entity, type Fx } from '@ttg/core';
+import { ARM_LEN, AURA, CHAR_H, makeBossTexture, makeCharTextures, makeFxTextures, makeGearTextures, SHOULDER } from './art';
 
 interface Meta {
   layers: { name: string }[];
@@ -17,8 +17,11 @@ interface View {
   c: Phaser.GameObjects.Container; rig: Phaser.GameObjects.Container; body: Phaser.GameObjects.Image;
   armF: Phaser.GameObjects.Image; armB: Phaser.GameObjects.Image; shadow: Phaser.GameObjects.Image;
   aura: Phaser.GameObjects.Image; name: Phaser.GameObjects.Text; realm: Phaser.GameObjects.Text; hp: Phaser.GameObjects.Graphics;
+  gearB: Phaser.GameObjects.Image; gearF: Phaser.GameObjects.Image; sparks: Phaser.GameObjects.Image[]; gearRealm: number;
   seed: number; cast: { until: number; r: number } | null; sitFx: number;
 }
+type Shot = 'wide' | 'mid' | 'close';
+export type CamMode = 'auto' | 'me' | Shot;
 
 const NAMES = ['Lăng', 'Hàn', 'Vân', 'Nguyệt', 'Phong', 'Thanh', 'Diệp', 'Tuyết', 'Long', 'Kiếm', 'Mộc', 'Hỏa', 'Thủy', 'Kim', 'Thổ', 'Lam', 'Bạch', 'Mặc', 'Liên', 'Ảnh'];
 const COMMENTS = ['Cố lên!', 'Đánh đi!', 'Tu vi cao quá', 'Đột phá nào', 'Boss kìa', 'Hay quá', 'Theo dõi nha', 'Sắp lên cảnh giới rồi'];
@@ -29,7 +32,7 @@ export class WorldScene extends Phaser.Scene {
   private views = new Map<string, View>();
   private acc = 0;
   private speed = 1;
-  private bots = 200;
+  private bots = 40;
   private botSeq = 0;
   private bossSprite?: Phaser.GameObjects.Image;
   private clouds: { o: Phaser.GameObjects.Image; base: number; amp: number; sp: number }[] = [];
@@ -58,10 +61,11 @@ export class WorldScene extends Phaser.Scene {
 
   create() {
     const q = new URLSearchParams(location.search);
-    this.bots = Number(q.get('bots') ?? 200);
+    this.bots = Number(q.get('bots') ?? 40);
+    this.meId = q.get('me') ?? 'bot0'; // nhân vật của người đang xem (mỗi người xem một khác nhau)
     this.speed = Number(q.get('speed') ?? 1);
     this.sim = new Game(Number(q.get('seed') ?? 7));
-    makeCharTextures(this); makeFxTextures(this); makeBossTexture(this);
+    makeCharTextures(this); makeGearTextures(this); makeFxTextures(this); makeBossTexture(this);
     this.buildMap(this.cache.json.get('meta') as Meta);
     this.fitCamera();
     this.scene.launch('hud');
@@ -69,6 +73,8 @@ export class WorldScene extends Phaser.Scene {
     for (let i = 0, n = 0; i < this.bots * 3 + 260; i++) { if (i % 3 === 0 && n < this.bots) { this.spawnBot(); n++; } this.sim.tick(); }
     (window as unknown as { __ttg: unknown }).__ttg = { sim: this.sim, scene: this };
     this.scale.on('resize', () => this.fitCamera());
+    const kb = this.input.keyboard;
+    if (kb) { kb.on('keydown-ONE', () => this.setCamMode('wide')); kb.on('keydown-TWO', () => this.setCamMode('mid')); kb.on('keydown-THREE', () => this.setCamMode('close')); kb.on('keydown-FOUR', () => this.setCamMode('auto')); kb.on('keydown-FIVE', () => this.setCamMode('me')); }
   }
 
   // ---------- Bản đồ + hiệu ứng sống ----------
@@ -118,31 +124,96 @@ export class WorldScene extends Phaser.Scene {
   private buildZone() {
     const g = this.add.image(ZONE.cx, ZONE.cy, 'soft').setTint(0x9fe8ff).setBlendMode(Phaser.BlendModes.ADD).setDisplaySize(ZONE.rx * 2.9, ZONE.ry * 3.4).setAlpha(0.3).setDepth(-65);
     this.zoneGlow = g;
+    this.add.ellipse(ZONE.cx, ZONE.cy + 4, ZONE.rx * 2.5, ZONE.ry * 2.7, 0x6fb8d8, 0.22).setDepth(-66);
     const ring = this.add.ellipse(ZONE.cx, ZONE.cy, ZONE.rx * 2, ZONE.ry * 2).setStrokeStyle(3, 0xbff3ff, 0.55).setDepth(-64);
     this.tweens.add({ targets: ring, alpha: 0.35, duration: 1800, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     for (const s of ZONE_SEATS) this.add.image(s.x, s.y + 2, 'mat').setDepth(-63);
     this.add.text(ZONE.cx, ZONE.cy - ZONE.ry - 22, 'KHU TU LUYỆN', { fontFamily: FONT, fontSize: '22px', color: '#d8f6ff', stroke: '#0a2a3c', strokeThickness: 5, fontStyle: 'bold' }).setOrigin(0.5).setDepth(ZONE.cy - ZONE.ry - 22 + 300).setAlpha(0.9);
   }
 
-  // ---------- Camera: vừa khung; màn dọc thì cắt giữa và tự lia ----------
+  // ---------- Camera đạo diễn: toàn cảnh / trung cảnh / cận cảnh, tự chuyển hoặc chọn tay ----------
+  private baseZoom = 1;
+  private camMode: CamMode = 'auto';
+  private shot: Shot = 'wide';
+  private shotT = 0;
+  private shotSeq = 0;
+  private focusId: string | null = null;
+  private focusZone = false;
+  private meId = 'bot0';
+  private camPos = { x: 960, y: 540 };
+  private camZoom = 1;
+
   private fitCamera() {
     const W = this.scale.width, H = this.scale.height, cam = this.cameras.main;
     this.portrait = W < H;
-    cam.setZoom(this.portrait ? H / WORLD.height : Math.min(W / WORLD.width, H / WORLD.height));
+    this.baseZoom = this.portrait ? H / WORLD.height : Math.min(W / WORLD.width, H / WORLD.height);
+    this.camZoom = this.baseZoom;
+    cam.setZoom(this.baseZoom);
     cam.setBackgroundColor('#05070d');
   }
 
-  private panCamera(dt: number) {
-    const cam = this.cameras.main;
-    if (!this.portrait) { cam.centerOn(WORLD.width / 2, WORLD.height / 2); return; }
-    const half = this.scale.width / cam.zoom / 2;
-    let tx = this.sim.boss ? this.sim.boss.pos.x : this.focusX;
-    tx = Math.min(WORLD.width - half, Math.max(half, tx));
-    const cx = cam.midPoint.x + (tx - cam.midPoint.x) * Math.min(1, dt * 1.5);
-    cam.centerOn(cx, WORLD.height / 2);
+  setCamMode(m: CamMode) {
+    this.camMode = m;
+    this.shotT = 0;
+    if (m === 'me') { this.shot = 'mid'; this.shotSeq = 0; this.pickFocusTarget(); this.shotT = 7; }
+    else if (m !== 'auto') { this.shot = m; this.pickFocusTarget(); this.shotT = 7; }
+    this.events.emit('cam', m);
   }
 
-  /** Điểm camera dọc quan tâm: trận đánh đang diễn ra, không có thì người đứng đầu. */
+  /** Chọn đối tượng quay: người đang đánh nhau (ưu tiên), không có thì Boss, rồi người đứng đầu; thỉnh thoảng quay Khu Tu Luyện. */
+  private pickFocusTarget() {
+    this.focusZone = false;
+    if (this.camMode === 'me') { this.focusId = this.meId; return; }
+    if (this.shot === 'mid' && this.shotSeq % 4 === 3 && this.camMode === 'auto') { this.focusZone = true; this.focusId = null; return; }
+    const fighters = [...this.sim.entities.values()].filter((e) => e.mode === 'fight');
+    if (this.sim.boss) { this.focusId = null; return; }
+    if (fighters.length) { this.focusId = fighters[Math.floor(Math.random() * fighters.length)]!.char.id; return; }
+    this.focusId = [...this.topIds][0] ?? null;
+  }
+
+  private focusPoint(): { x: number; y: number } {
+    if (this.sim.boss && !this.focusZone && this.camMode !== 'me') return { x: this.sim.boss.pos.x, y: this.sim.boss.pos.y - 30 };
+    if (this.focusZone) return { x: ZONE.cx, y: ZONE.cy - 20 };
+    const e = this.focusId ? this.sim.entities.get(this.focusId) : undefined;
+    if (e) { // lấy trung điểm với đối thủ nếu đang đánh nhau
+      const f = e.mode === 'fight' && e.foe ? e.foe.pos : e.pos;
+      return { x: (e.pos.x + f.x) / 2, y: (e.pos.y + f.y) / 2 - 30 };
+    }
+    return { x: this.focusX, y: WORLD.height / 2 };
+  }
+
+  private directCamera(dt: number) {
+    const cam = this.cameras.main;
+    this.shotT -= dt;
+    if (this.shotT <= 0) {
+      if (this.camMode === 'me') {
+        const order: Shot[] = ['mid', 'close', 'mid', 'close', 'wide'];
+        this.shot = order[this.shotSeq % order.length]!;
+        this.shotSeq++;
+        this.shotT = this.shot === 'wide' ? 4 : 8;
+      } else if (this.camMode === 'auto') {
+        const order: Shot[] = ['wide', 'mid', 'close', 'mid'];
+        this.shot = order[this.shotSeq % order.length]!;
+        this.shotSeq++;
+        this.shotT = this.shot === 'wide' ? 6 : this.shot === 'mid' ? 8 : 7;
+      } else this.shotT = 6;
+      this.pickFocusTarget();
+    }
+    const W = this.scale.width, H = this.scale.height;
+    const k = this.portrait ? { mid: 1.5, close: 2.4 } : { mid: 1.9, close: 3.2 };
+    const zt = this.baseZoom * (this.shot === 'wide' ? 1 : k[this.shot]);
+    let tp = this.shot === 'wide' ? { x: this.portrait ? this.focusX : WORLD.width / 2, y: WORLD.height / 2 } : this.focusPoint();
+    this.camZoom += (zt - this.camZoom) * Math.min(1, dt * 2.2);
+    const halfW = W / this.camZoom / 2, halfH = H / this.camZoom / 2;
+    const clamp = (v: number, h: number, size: number) => (h * 2 >= size ? size / 2 : Math.min(size - h, Math.max(h, v)));
+    tp = { x: clamp(tp.x, halfW, WORLD.width), y: clamp(tp.y, halfH, WORLD.height) };
+    const f = Math.min(1, dt * 2.6);
+    this.camPos.x += (tp.x - this.camPos.x) * f; this.camPos.y += (tp.y - this.camPos.y) * f;
+    cam.setZoom(this.camZoom);
+    cam.centerOn(this.camPos.x, this.camPos.y);
+  }
+
+  /** Điểm camera dọc quan tâm khi toàn cảnh: trận đánh đang diễn ra, không có thì người đứng đầu. */
   private pickFocus() {
     let sx = 0, n = 0;
     for (const e of this.sim.entities.values()) if (e.mode === 'fight') { sx += e.pos.x; n++; }
@@ -159,6 +230,9 @@ export class WorldScene extends Phaser.Scene {
     const id = 'bot' + this.botSeq++;
     const name = NAMES[Math.floor(Math.random() * NAMES.length)]! + ' ' + NAMES[Math.floor(Math.random() * NAMES.length)]! + ' ' + (this.botSeq % 97);
     this.sim.handle({ id: 'j-' + id + '-' + this.botSeq, type: 'join', userId: id, name });
+    // đội hình trình diễn: luân phiên đủ 10 Đại Cảnh để thấy hết trang phục, hiệu ứng và chiêu thức
+    const e = this.sim.entities.get(id);
+    if (e) { e.char.tuvi = subStart(this.botSeq % 10, Math.floor(Math.random() * 4)) + 5; e.char.hp = maxHp(posOf(e.char.tuvi)); }
   }
   private botEvents(dt: number) {
     this.botTimer += dt;
@@ -187,7 +261,7 @@ export class WorldScene extends Phaser.Scene {
     this.syncViews();
     for (const f of this.sim.drainFx()) this.playFx(f);
     this.animateWorld(this.time.now / 1000, dt);
-    this.panCamera(dt);
+    this.directCamera(dt);
     this.drawBoss();
     this.boardTimer -= dtMs / 1000;
     if (this.boardTimer <= 0) { this.boardTimer = 1; this.updateBoard(); }
@@ -213,12 +287,16 @@ export class WorldScene extends Phaser.Scene {
     const armB = this.add.image(-SHOULDER.x, SHOULDER.y, 'arm_' + id).setOrigin(0.5, 0.12).setTint(0xb8b8b8);
     const body = this.add.image(0, 0, 'ch_' + id).setOrigin(0.5, 0.96);
     const armF = this.add.image(SHOULDER.x, SHOULDER.y, 'arm_' + id).setOrigin(0.5, 0.12);
-    const rig = this.add.container(0, 0, [armB, body, armF]);
+    const gearB = this.add.image(0, 0, 'gb_0').setOrigin(0.5, 0.96);
+    const gearF = this.add.image(0, 0, 'gf_0').setOrigin(0.5, 0.96);
+    const rig = this.add.container(0, 0, [gearB, armB, body, gearF, armF]);
+    const sparks: Phaser.GameObjects.Image[] = [];
+    for (let i = 0; i < 6; i++) sparks.push(this.add.image(0, 0, 'soft').setBlendMode(Phaser.BlendModes.ADD).setScale(0.14).setVisible(false));
     const name = this.add.text(0, -CHAR_H - 14, e.char.name, { fontFamily: FONT, fontSize: '15px', color: '#ffffff', stroke: '#0a0f1c', strokeThickness: 4 }).setOrigin(0.5, 1).setAlpha(0.85);
     const realm = this.add.text(0, -CHAR_H, '', { fontFamily: FONT, fontSize: '13px', color: '#ffe9a8', stroke: '#0a0f1c', strokeThickness: 3 }).setOrigin(0.5, 1);
     const hp = this.add.graphics();
-    const c = this.add.container(e.pos.x, e.pos.y, [shadow, aura, rig, hp, name, realm]);
-    return { c, rig, body, armF, armB, shadow, aura, name, realm, hp, seed: Math.random() * 6.28, cast: null, sitFx: 0 };
+    const c = this.add.container(e.pos.x, e.pos.y, [shadow, aura, rig, ...sparks, hp, name, realm]);
+    return { c, rig, body, armF, armB, shadow, aura, name, realm, hp, gearB, gearF, sparks, gearRealm: -1, seed: Math.random() * 6.28, cast: null, sitFx: 0 };
   }
 
   private isSeated(e: Entity) {
@@ -233,6 +311,13 @@ export class WorldScene extends Phaser.Scene {
     const bob = moving ? Math.abs(Math.sin(phase)) * 5 : seated ? Math.sin(t * 1.6 + v.seed) * 1.5 : Math.sin(t * 2 + v.seed) * 1.2;
     const p = posOf(e.char.tuvi);
     const m = maxHp(p);
+    if (v.gearRealm !== p.realm) { v.gearRealm = p.realm; v.gearB.setTexture('gb_' + p.realm); v.gearF.setTexture('gf_' + p.realm); }
+    const nSp = p.realm >= 4 ? Math.min(6, p.realm - 2) : 0;
+    for (let i = 0; i < 6; i++) {
+      const sp = v.sparks[i]!;
+      sp.setVisible(i < nSp);
+      if (i < nSp) { const a = t * (1.2 + p.realm * 0.12) + (i / nSp) * 6.283; sp.setPosition(Math.cos(a) * 36, -48 + Math.sin(a) * 14).setTint(AURA[p.realm]!).setDepth(Math.sin(a) > 0 ? 1 : -1); }
+    }
     v.c.setPosition(e.pos.x, e.pos.y);
     v.c.setDepth(e.pos.y).setScale(sizeMul(p));
     v.rig.setScale(e.facing < 0 ? -1 : 1, 1);
@@ -262,7 +347,8 @@ export class WorldScene extends Phaser.Scene {
     const star = !quiet && (this.topIds.has(e.char.id) || (e.mode === 'fight' && this.fighters <= 10));
     const lbl = realmLabel(e.char.tuvi);
     v.realm.setVisible(star);
-    v.name.setVisible(!quiet && (star || this.sim.entities.size <= 25)).setColor(this.topIds.has(e.char.id) ? '#ffe08a' : '#ffffff');
+    v.name.setVisible(!quiet && (star || this.sim.entities.size <= 25)).setColor(e.char.id === this.meId ? '#8fe3ff' : this.topIds.has(e.char.id) ? '#ffe08a' : '#ffffff');
+    if (e.char.id === this.meId) { v.name.setVisible(true); v.realm.setVisible(true); }
     if (star && v.realm.text !== lbl) v.realm.setText(lbl);
     if (v.name.text !== e.char.name) v.name.setText(e.char.name);
     v.hp.clear();

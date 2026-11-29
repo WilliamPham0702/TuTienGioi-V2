@@ -175,6 +175,8 @@ export class Game {
       this.pairTimer -= dt;
       if (this.pairTimer <= 0) { this.pairTimer = DUEL.pairEvery; this.pairUp(); }
     }
+    this.crowdTimer -= dt;
+    if (this.crowdTimer <= 0) { this.crowdTimer = 1; this.refreshCrowd(); }
     const list = [...this.entities.values()];
     const grid = new Map<number, Entity[]>();
     for (const e of list) { const k = keyOf(e.pos.x, e.pos.y, WORLD.separationRadius); (grid.get(k) ?? grid.set(k, []).get(k)!).push(e); }
@@ -241,13 +243,47 @@ export class Game {
     if (Math.abs(tx - e.pos.x) > 2) e.facing = tx > e.pos.x ? 1 : -1;
   }
 
+  /** Chọn điểm đến: thử vài điểm, chọn nơi vắng nhất và xa khu đang có trận đánh để người đi tản đều, không dồn cục. */
   private newTarget(e: Entity) {
-    for (let i = 0; i < 8; i++) {
-      const a = this.rng() * Math.PI * 2, r = 80 + this.rng() * WORLD.wanderRadius;
-      const t = { x: e.pos.x + Math.cos(a) * r, y: e.pos.y + Math.sin(a) * r };
-      if (t.x > 0 && t.y > 0 && t.x < WORLD.width && t.y < WORLD.height && nearestWalkable(t).x === t.x) { e.target = t; return; }
+    let best: Vec | null = null, bestScore = Infinity;
+    for (let i = 0; i < 7; i++) {
+      let t: Vec;
+      if (i < 5) {
+        const a = this.rng() * Math.PI * 2, r = 80 + this.rng() * WORLD.wanderRadius;
+        t = { x: e.pos.x + Math.cos(a) * r, y: e.pos.y + Math.sin(a) * r };
+        if (!(t.x > 0 && t.y > 0 && t.x < WORLD.width && t.y < WORLD.height && nearestWalkable(t).x === t.x)) continue;
+      } else t = randomWalkable(this.rng);
+      const sc = this.crowdAt(t) * 1.5 + this.hotPenalty(t) - Math.min(300, Math.hypot(t.x - e.pos.x, t.y - e.pos.y)) * 0.004;
+      if (sc < bestScore) { bestScore = sc; best = t; }
     }
-    e.target = randomWalkable(this.rng);
+    e.target = best ?? randomWalkable(this.rng);
+  }
+
+  private crowd = new Map<number, number>();
+  private hot: Vec[] = [];
+  private crowdTimer = 0;
+  private static readonly CROWD_CELL = 140;
+  private crowdAt(p: Vec) { return this.crowd.get(keyOf(p.x, p.y, Game.CROWD_CELL)) ?? 0; }
+  private hotPenalty(p: Vec) {
+    let s = 0;
+    for (const h of this.hot) if (Math.hypot(p.x - h.x, p.y - h.y) < DUEL.avoidRadius) s += 40;
+    return s;
+  }
+  /** Mỗi giây: đếm mật độ người, ghi lại điểm đang đánh nhau, và đổi hướng những ai đang đi vào khu đó. */
+  private refreshCrowd() {
+    this.crowd.clear(); this.hot = [];
+    for (const e of this.entities.values()) {
+      if (e.mode === 'recover' || e.mode === 'exit') continue;
+      const k = keyOf(e.pos.x, e.pos.y, Game.CROWD_CELL);
+      this.crowd.set(k, (this.crowd.get(k) ?? 0) + 1);
+      if (e.mode === 'fight') this.hot.push(e.pos);
+    }
+    if (this.boss) this.hot.push(this.boss.pos);
+    if (!this.hot.length) return;
+    for (const e of this.entities.values()) {
+      if (e.mode !== 'wander' || this.boss) continue;
+      if (this.hotPenalty(e.target) > 0 || this.hotPenalty(e.pos) > 0) this.newTarget(e);
+    }
   }
 
   // ---------- PvP ----------
