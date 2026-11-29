@@ -61,6 +61,7 @@ export class WorldScene extends Phaser.Scene {
   private topY(p: { y: number }) { return p.y - CHAR_H * this.persp(p.y); }
 
   private portrait = false;
+  private tsMap = false;
 
   constructor() { super('world'); }
 
@@ -68,6 +69,7 @@ export class WorldScene extends Phaser.Scene {
     this.load.json('meta', 'map/meta.json');
     this.load.spritesheet('pix_npc', 'pix/npc.png', { frameWidth: PIX_CELL_W, frameHeight: PIX_CELL_H });
     this.load.image('photo', 'map/photo.jpg');
+    if (new URLSearchParams(location.search).get('bg') !== 'photo') this.load.image('ts_bg', 'map/ts_bg.png'); // bản đồ thử Tiny Swords (không có trong git; thiếu thì dùng ảnh nền gốc)
     const names = ['01_sky_far', '02_clouds_back', '03_islands_hall', '03b_cloud_sea', '04_waterfalls_far', '05_plaza_ground', '06_water', '07_structures_mid', '09_foreground', '10_mist_front'];
     for (const n of names) this.load.image('L' + n, `map/layers/${n}.png`);
     for (const id of ['tree_cherry_01', 'tree_cherry_02', 'tree_cherry_03', 'tree_cherry_04', 'tree_cherry_05', 'tree_cherry_06', 'tree_cherry_07', 'tree_pine_01', 'tree_pine_02', 'tree_pine_03', 'tree_pine_04']) this.load.image(id, `map/trees/${id}.png`);
@@ -117,6 +119,17 @@ export class WorldScene extends Phaser.Scene {
 
   // ---------- Bản đồ + hiệu ứng sống ----------
   private buildMap(meta: Meta) {
+    if (this.textures.exists('ts_bg') && new URLSearchParams(location.search).get('bg') !== 'photo') { // thử nghiệm: bản đồ Tiny Swords (?bg=photo về ảnh nền gốc)
+      this.tsMap = true;
+      this.textures.get('ts_bg').setFilter(Phaser.Textures.FilterMode.NEAREST);
+      this.add.image(960, 540, 'ts_bg').setDisplaySize(1920, 1080).setDepth(-100);
+      this.buildZone();
+      for (let i = 0; i < 40; i++) {
+        const sp = this.add.image(Math.random() * 1920, 300 + Math.random() * 760, 'soft').setBlendMode(Phaser.BlendModes.ADD).setDepth(4000).setScale(0.04 + Math.random() * 0.07).setTint(Math.random() < 0.5 ? 0xfff2b0 : 0xbdeaff);
+        this.motes.push({ s: sp, vy: 6 + Math.random() * 12, ph: Math.random() * 6.28 });
+      }
+      return;
+    }
     if (new URLSearchParams(location.search).get('bg') !== 'vector') { // thử nghiệm: dùng thẳng ảnh nền gốc (?bg=vector để về bản vẽ vector cũ)
       this.add.image(960, 540, 'photo').setDisplaySize(1920, 1080).setDepth(-100);
       // màn dọc: phần trời kéo dài phía trên bản đồ (gradient liền mạch với mép trên ảnh) để không còn dải đen
@@ -233,7 +246,7 @@ export class WorldScene extends Phaser.Scene {
     this.baseZoom = this.portrait ? H / WORLD.height : Math.min(W / WORLD.width, H / WORLD.height);
     this.camZoom = this.baseZoom;
     cam.setZoom(this.baseZoom);
-    cam.setBackgroundColor('#05070d');
+    cam.setBackgroundColor(this.tsMap ? '#47aba9' : '#05070d');
   }
 
   setCamMode(m: CamMode) {
@@ -1049,7 +1062,7 @@ export class WorldScene extends Phaser.Scene {
     const lines = ['TOP 10 TU TIÊN'];
     top.forEach((r, i) => lines.push(`${i + 1}. ${r.name}  ·  ${realmLabel(r.tuvi)}`));
     this.boardRows = lines;
-    this.infoLine = (`Mô phỏng nội bộ · ${this.sim.entities.size} tu sĩ · ${this.sim.duelsFinished} trận PvP · Boss hạ: ${this.sim.bossesKilled} · b14`);
+    this.infoLine = (`Mô phỏng nội bộ · ${this.sim.entities.size} tu sĩ · ${this.sim.duelsFinished} trận PvP · Boss hạ: ${this.sim.bossesKilled} · b15`);
     this.pickFocus();
   }
 }
