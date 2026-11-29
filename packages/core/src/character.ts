@@ -13,6 +13,8 @@ export interface Character {
   hp: number;
   pvpWins: number;
   online: boolean;
+  /** Chỉ có trong bản lưu: Tu Vi đang chờ độ kiếp (để server sập giữa kiếp không mất). */
+  pendingTuVi?: number;
 }
 
 export type Breakthrough = { kind: 'sub' | 'realm'; from: RealmPos; to: RealmPos };

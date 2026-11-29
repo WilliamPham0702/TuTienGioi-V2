@@ -38,7 +38,7 @@ Cập nhật lần cuối: 2026-11-29 (tối), sau PR Thiên Kiếp 2 Đại C�
 - [x] [D-053] Bí Cảnh Mở Cửa (core có test; client: cổng sáng, chữ nổi người vào, nút dev `Cổng`). Còn lại trong GDD 20.2: Lôi Đài
 
 ## Đang làm dở
-(trống. Agent ghi vào đây khi dừng giữa chừng: nhánh, làm tới đâu, bước kế tiếp)
+(trống; PO 29/11: hình nền và nhân vật làm sau, các việc còn lại chỉ chờ PO thử máy thật hoặc cho phép TikTok. Agent ghi vào đây khi dừng giữa chừng: nhánh, làm tới đâu, bước kế tiếp)
 
 ## Việc tiếp theo (gợi ý, thứ tự ưu tiên)
 1. [x] Màn dọc điện thoại (xong đợt 1-2, chờ PO xem trên máy thật)
@@ -50,7 +50,7 @@ Cập nhật lần cuối: 2026-11-29 (tối), sau PR Thiên Kiếp 2 Đại C�
 7. [?] Kết nối TikTok LIVE thật: CHỜ PO cho phép (D-007). Hiện dữ liệu người chơi là bot mô phỏng
 
 ## Hạn chế đã biết
-- Tu Vi đang chờ độ kiếp chưa lưu vào SQLite (chỉ lưu khi rời LIVE); nếu server sập giữa kiếp, phần chờ mất. Chưa thử độ kiếp trên máy thật.
+- Tu Vi chờ độ kiếp đã được lưu vào SQLite (cột `pending`, có test); chưa có server thật chạy lưu định kỳ. Bản lưu cũ có cột `linh_can` tự đổi thành `outfit`. Chưa thử độ kiếp trên máy thật.
 - Cặp đấu tô màu mới chỉ chụp thử trên bot mô phỏng; chưa thử đông người/máy thật. Khi rất đông vẫn có thể rối.
 - PvP đối diện: chưa thử trên máy thật, chưa chụp được khoảnh khắc phép đang bay; 220px là con số AI chọn theo "vừa", PO nên chỉnh nếu thấy gần/xa. Cặp đấu gần nhau vẫn có thể chồng chữ khi đông.
 - Khi Boss/Ma Vực xảy ra, số sát thương và chữ nổi chồng chéo rất nhiều trên màn dọc (thấy khi chụp thử ?speed=3), khó đọc; gộp vào việc màn dọc ở mục 1.
