@@ -30,11 +30,40 @@ class Sfx {
     if (this.ctx.state === 'suspended') void this.ctx.resume();
   }
 
+  /** Nhạc nền tự sinh theo Đại Cảnh đang quay: nền ngân dài + vài nốt gảy ngũ cung, nhẹ để không át tiếng chiêu. */
+  private musicRealm = -1; private musicTimer = 0; private step = 0; private drone: { o: OscillatorNode[]; g: GainNode } | null = null;
+  music(realm: number) {
+    if (realm === this.musicRealm) return;
+    this.musicRealm = realm;
+    if (!this.musicTimer) this.musicTimer = window.setInterval(() => this.musicTick(), 1900);
+    this.setDrone(realm);
+  }
+
+  private setDrone(realm: number) {
+    if (!this.ctx || !this.master) return;
+    const c = this.ctx, t = c.currentTime, f = BASE[realm]! / 4;
+    if (this.drone) { const d = this.drone; d.g.gain.cancelScheduledValues(t); d.g.gain.setTargetAtTime(0.0001, t, 1.2); d.o.forEach((o) => o.stop(t + 5)); }
+    const g = c.createGain(); g.gain.value = 0.0001; g.connect(this.master);
+    const o = [f, f * 1.5, f * 2.002].map((fr, i) => { const x = c.createOscillator(); x.type = i === 0 ? 'sine' : 'triangle'; x.frequency.value = fr; x.connect(g); x.start(t); return x; });
+    g.gain.setTargetAtTime(this.muted ? 0.0001 : 0.07, t, 1.5);
+    this.drone = { o, g };
+  }
+
+  private musicTick() {
+    if (!this.ctx || this.muted || this.ctx.state !== 'running' || this.musicRealm < 0) return;
+    if (this.drone) this.drone.g.gain.setTargetAtTime(0.07, this.ctx.currentTime, 0.5);
+    const scale = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2]; // ngũ cung
+    const pat = [0, 2, 3, 5, 3, 2, 4, 1];
+    if (this.step % 2 === 0 || Math.random() < 0.4) this.tone(BASE[this.musicRealm]! * scale[pat[this.step % pat.length]!]!, BASE[this.musicRealm]! * scale[pat[this.step % pat.length]!]! * 0.998, 1.6, 0.05, 'sine');
+    this.step++;
+  }
+
   toggle() {
     this.muted = !this.muted;
     try { localStorage.setItem('ttg_muted', this.muted ? '1' : '0'); } catch { /* bỏ qua */ }
     if (this.master) this.master.gain.value = this.muted ? 0 : 0.28;
     this.init();
+    if (!this.muted && this.musicRealm >= 0) { const r = this.musicRealm; this.musicRealm = -1; this.music(r); }
     return this.muted;
   }
 
