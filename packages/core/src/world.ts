@@ -37,12 +37,8 @@ export function nearestWalkable(p: Vec): Vec {
   return { ...best };
 }
 
-/** Điểm giữa quảng trường: ô đi được gần trọng tâm các ô đi được nhất. */
-export const WORLD_CENTER: Vec = (() => {
-  let sx = 0, sy = 0;
-  for (const c of walkCells) { sx += c.x; sy += c.y; }
-  return nearestWalkable({ x: sx / walkCells.length, y: sy / walkCells.length });
-})();
+/** Tâm vòng tròn đồng tâm giữa bản đồ (Boss và sự kiện xuất hiện ở đây). */
+export const WORLD_CENTER: Vec = { x: 1073, y: 505 };
 
 /** Bước đi về đích; chạm vật cản thì thử trượt theo từng trục, vẫn kẹt thì báo false. */
 export function stepToward(p: Vec, target: Vec, dist: number, free = false): boolean {

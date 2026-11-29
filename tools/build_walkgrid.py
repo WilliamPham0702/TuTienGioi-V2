@@ -5,7 +5,7 @@ Chạy: python3 tools/build_walkgrid.py   (cần opencv-python, numpy). Hằng Z
 import cv2, numpy as np
 CELL = 10
 W, H = 1920 // CELL, 1080 // CELL
-ZONE = dict(cx=560, cy=985, rx=180, ry=42)
+ZONE = dict(cx=600, cy=1017, rx=125, ry=45)
 im = cv2.imread('Assets/World Map/world_map_hires.png')
 im = cv2.resize(im, (1920, 1080), interpolation=cv2.INTER_AREA)
 hsv = cv2.cvtColor(im, cv2.COLOR_BGR2HSV).astype(float)

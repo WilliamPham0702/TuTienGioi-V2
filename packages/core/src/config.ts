@@ -86,6 +86,21 @@ export const COMBAT = {
   safetyFightSeconds: 900, // chỉ để chặn kẹt; luật GDD: đánh đến khi một bên HP = 0
 } as const;
 
+/** [CONFIRMED D-044] Sự kiện Ma Vực Sâm Lấn (GDD 20.1): nửa số người bị hóa ma, hai bên đánh nhau, bên lực chiến cao thắng; thưởng Tu Vi = sát thương gây ra, KHÔNG có trần. */
+export const INVASION = {
+  meanSpawnSeconds: 900,
+  minSpawnGap: 300,
+  minPlayers: 8,
+  infectSeconds: 6, // ma khí tràn vào, nửa số người hóa ma
+  formSeconds: 5, // hai bên về vị trí hai phía màn hình
+  fightSeconds: 40, // thời lượng trận nếu hai bên cân sức (chuẩn hóa sát thương)
+  maxFightSeconds: 120, // chặn kẹt: hết giờ thì bên còn nhiều HP hơn thắng
+  blessSeconds: 7, // Tiên Đế Giáng Lâm
+  sideOffset: 220, // khoảng cách mỗi bên so với tâm bản đồ
+  winMul: 1, // thắng: 100% sát thương đã gây
+  loseMul: 0.5, // thua: 50% sát thương đã gây
+} as const;
+
 /** [PROPOSED] Thế giới và di chuyển. Hệ tọa độ 1920x1080 (khớp bản đồ). */
 export const WORLD = {
   width: 1920,
@@ -150,4 +165,4 @@ export const SKILLS = [
  * [PO 2026-11-29] Khu Tu Luyện: nơi người chơi mới xuất hiện; HP = 0 (PvP hoặc Boss) thì biến về đây, ngồi luyện công
  * hồi HP đến đầy rồi mới đi ra. Đặt ở vòng pháp trận phía dưới bên trái bản đồ (hệ 1920x1080).
  */
-export const ZONE = { cx: 560, cy: 985, rx: 180, ry: 42, regenMul: 1.5, newcomerSit: 2.5, seatDx: 34, seatDy: 20 } as const;
+export const ZONE = { cx: 600, cy: 1017, rx: 125, ry: 45, regenMul: 1.5, newcomerSit: 2.5, seatDx: 30, seatDy: 18 } as const;

@@ -1,4 +1,4 @@
-import { BOSS, BOSS_NAMES, COMBAT, DUEL, REALMS, TU_VI, WORLD, ZONE } from './config';
+import { BOSS, BOSS_NAMES, COMBAT, DUEL, INVASION, REALMS, TU_VI, WORLD, ZONE } from './config';
 import { addTuVi, applyPvpResult, createCharacter, linhCanMult, type Breakthrough, type Character } from './character';
 import { attackPower, castSeconds, heartPower, hitDamage } from './combat';
 import { maxHp, posOf, speedMul } from './realm';
@@ -10,8 +10,8 @@ export type GameEvent =
   | { id: string; type: 'leave'; userId: string }
   | { id: string; type: 'hearts'; userId: string; count: number };
 
-/** wander: khám phá/tìm trận; meet: đi tới đối thủ; fight: PvP; boss: đánh Boss; recover: ngồi luyện công trong Khu Tu Luyện; exit: đi ra khỏi khu. */
-export type Mode = 'wander' | 'meet' | 'fight' | 'boss' | 'recover' | 'exit';
+/** wander: khám phá/tìm trận; meet: đi tới đối thủ; fight: PvP; boss: đánh Boss; recover: ngồi luyện công trong Khu Tu Luyện; exit: đi ra khỏi khu; event: tham gia sự kiện Ma Vực Sâm Lấn. */
+export type Mode = 'wander' | 'meet' | 'fight' | 'boss' | 'recover' | 'exit' | 'event';
 
 export interface Entity {
   char: Character;
@@ -26,6 +26,26 @@ export interface Entity {
   castTimer: number;
   fightT: number;
   hearts: { t: number; n: number }[]; // tim của chính người này trong cửa sổ gần nhất
+  demon: boolean; // đang bị Ma Vực xâm chiếm (chỉ trong sự kiện)
+}
+
+export type InvasionPhase = 'infect' | 'form' | 'battle' | 'bless';
+export type Side = 'human' | 'demon';
+
+/** Trạng thái sự kiện Ma Vực Sâm Lấn. */
+export interface InvasionState {
+  phase: InvasionPhase;
+  t: number;
+  elapsed: number;
+  humans: Set<string>;
+  demons: Set<string>;
+  hp: Record<Side, number>; // tổng HP còn lại của mỗi bên
+  maxHp: Record<Side, number>;
+  power: Record<Side, number>; // lực chiến (tổng công lực)
+  damage: Map<string, number>; // sát thương đã gây của từng người
+  scale: number;
+  winner: Side | null;
+  reward: number; // tổng Tu Vi đã phát (sau khi kết thúc)
 }
 
 export interface BossState {
@@ -53,7 +73,10 @@ export type Fx =
   | { t: 'bossSpawn'; name: string; type: number }
   | { t: 'bossHit'; from: string; dmg: number; crit: boolean; realm: number; sub: number }
   | { t: 'bossHurt'; to: string; dmg: number }
-  | { t: 'bossEnd'; killed: boolean; name: string; top: string | null; topDmg: number };
+  | { t: 'bossEnd'; killed: boolean; name: string; top: string | null; topDmg: number }
+  | { t: 'invStart'; humans: number; demons: number }
+  | { t: 'invHit'; from: string; to: string; side: Side; dmg: number; crit: boolean; realm: number; sub: number }
+  | { t: 'invEnd'; winner: Side; humans: number; demons: number; top: string | null; topDmg: number; reward: number };
 
 const keyOf = (x: number, y: number, size: number) => Math.floor(x / size) * 4096 + Math.floor(y / size);
 
@@ -63,6 +86,9 @@ export class Game {
   readonly entities = new Map<string, Entity>();
   readonly offline = new Map<string, Character>(); // rời LIVE: tạm dừng và lưu (GDD 3.3)
   boss: BossState | null = null;
+  invasion: InvasionState | null = null;
+  invasionsDone = 0;
+  private nextInvasionAt: number;
   fx: Fx[] = [];
   duelsFinished = 0;
   bossesKilled = 0;
@@ -74,8 +100,9 @@ export class Game {
   private lastRingCount = -1;
   private seats: (string | null)[] = ZONE_SEATS.map(() => null);
 
-  constructor(seed = 1, public bossEnabled = true) {
+  constructor(seed = 1, public bossEnabled = true, public invasionEnabled = bossEnabled) {
     this.rng = makeRng(seed);
+    this.nextInvasionAt = INVASION.minSpawnGap + this.expo(INVASION.meanSpawnSeconds - INVASION.minSpawnGap);
     this.nextBossAt = BOSS.minSpawnGap + this.expo(BOSS.meanSpawnSeconds - BOSS.minSpawnGap);
   }
 
@@ -108,7 +135,7 @@ export class Game {
     let c = this.offline.get(id);
     if (c) { this.offline.delete(id); c.name = name; c.online = true; }
     else c = createCharacter(id, name, this.rng);
-    const e: Entity = { char: c, pos: { x: 0, y: 0 }, target: { x: 0, y: 0 }, seat: -1, sitT: 0, cool: 0, mode: 'recover', facing: 1, foe: null, castTimer: this.rng() * 3, fightT: 0, hearts: [] };
+    const e: Entity = { char: c, pos: { x: 0, y: 0 }, target: { x: 0, y: 0 }, seat: -1, sitT: 0, cool: 0, mode: 'recover', facing: 1, foe: null, castTimer: this.rng() * 3, fightT: 0, hearts: [], demon: false };
     this.entities.set(id, e);
     this.toZone(e, null); // người mới (hoặc quay lại LIVE) luôn xuất hiện ở Khu Tu Luyện
     const full = c.hp >= maxHp(posOf(c.tuvi)) - 1e-6;
@@ -141,6 +168,8 @@ export class Game {
     this.offline.set(id, e.char);
     this.entities.delete(id);
     this.boss?.ring.delete(id);
+    if (this.invasion) { this.invasion.humans.delete(id); this.invasion.demons.delete(id); }
+    e.demon = false;
   }
 
   private gain(e: Entity, amount: number) {
@@ -170,8 +199,10 @@ export class Game {
       this.secClock -= s;
       for (const e of this.entities.values()) this.gain(e, TU_VI.perSecond * linhCanMult(e.char.linhCan) * s);
     }
-    if (this.bossEnabled && !this.boss && this.time >= this.nextBossAt && this.entities.size >= BOSS.minPlayers) this.spawnBoss();
+    if (this.bossEnabled && !this.boss && !this.invasion && this.time >= this.nextBossAt && this.entities.size >= BOSS.minPlayers) this.spawnBoss();
+    if (this.invasionEnabled && !this.boss && !this.invasion && this.time >= this.nextInvasionAt && this.eventPlayers().length >= INVASION.minPlayers) this.startInvasion();
     if (this.boss) this.tickBoss(dt);
+    else if (this.invasion) this.tickInvasion(dt);
     else {
       this.pairTimer -= dt;
       if (this.pairTimer <= 0) { this.pairTimer = DUEL.pairEvery; this.pairUp(); }
@@ -204,7 +235,9 @@ export class Game {
   private move(e: Entity, dt: number, grid: Map<number, Entity[]>) {
     const step = WORLD.speed * speedMul(posOf(e.char.tuvi)) * dt;
     if (e.cool > 0) e.cool -= dt;
-    if (e.mode === 'wander') {
+    if (e.mode === 'event') {
+      if (Math.hypot(e.target.x - e.pos.x, e.target.y - e.pos.y) > 4) stepToward(e.pos, e.target, step * 2, true);
+    } else if (e.mode === 'wander') {
       const d = Math.hypot(e.target.x - e.pos.x, e.target.y - e.pos.y);
       if (d < 6 || !stepToward(e.pos, e.target, step)) this.newTarget(e); // chạm biên: quay đầu chọn hướng khác
     } else if (e.mode === 'meet') {
@@ -240,7 +273,7 @@ export class Game {
       if (px || py) stepToward(e.pos, { x: e.pos.x + px * 100, y: e.pos.y + py * 100 }, step * 0.8);
     }
     clampWorld(e.pos);
-    const tx = e.mode === 'meet' && e.foe ? e.foe.pos.x : e.mode === 'fight' && e.foe ? e.foe.pos.x : e.mode === 'boss' && this.boss ? this.boss.pos.x : e.target.x;
+    const tx = e.mode === 'event' && this.invasion && this.invasion.phase !== 'infect' ? e.pos.x + (e.demon ? -100 : 100) : e.mode === 'meet' && e.foe ? e.foe.pos.x : e.mode === 'fight' && e.foe ? e.foe.pos.x : e.mode === 'boss' && this.boss ? this.boss.pos.x : e.target.x;
     if (Math.abs(tx - e.pos.x) > 2) e.facing = tx > e.pos.x ? 1 : -1;
   }
 
@@ -336,6 +369,116 @@ export class Game {
     w.foe = l.foe = null; w.fightT = l.fightT = 0;
     this.toZone(l, l.pos); // người thua biến về Khu Tu Luyện
     this.duelsFinished++;
+  }
+
+  // ---------- Ma Vực Sâm Lấn ----------
+  /** Những người đủ điều kiện vào sự kiện: đang đi dạo hoặc đánh nhau (người đang ngồi hồi phục thì không). */
+  private eventPlayers(): Entity[] {
+    return [...this.entities.values()].filter((e) => e.mode === 'wander' || e.mode === 'meet' || e.mode === 'fight');
+  }
+
+  /** Bắt đầu sự kiện (cũng dùng để kích hoạt thủ công khi thử nghiệm). Trả false nếu không đủ người hoặc đang có Boss/sự kiện khác. */
+  startInvasion(): boolean {
+    if (this.boss || this.invasion) return false;
+    const list = this.eventPlayers();
+    if (list.length < 4) return false;
+    for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(this.rng() * (i + 1)); [list[i], list[j]] = [list[j]!, list[i]!]; }
+    const nd = Math.floor(list.length / 2);
+    const demons = new Set(list.slice(0, nd).map((e) => e.char.id)), humans = new Set(list.slice(nd).map((e) => e.char.id));
+    const sum = (ids: Set<string>, f: (e: Entity) => number) => { let s = 0; for (const id of ids) s += f(this.entities.get(id)!); return s; };
+    const mhp = (e: Entity) => maxHp(posOf(e.char.tuvi));
+    const dps = (e: Entity) => attackPower(e.char.tuvi) / castSeconds(0);
+    const maxH = { human: sum(humans, mhp), demon: sum(demons, mhp) };
+    const power = { human: sum(humans, dps), demon: sum(demons, dps) };
+    this.invasion = {
+      phase: 'infect', t: 0, elapsed: 0, humans, demons, hp: { ...maxH }, maxHp: maxH, power, damage: new Map(), winner: null, reward: 0,
+      scale: (maxH.human + maxH.demon) / 2 / (INVASION.fightSeconds * ((power.human + power.demon) / 2 || 1)),
+    };
+    for (const e of list) {
+      e.foe = null; e.fightT = 0; e.mode = 'event'; e.target = { ...e.pos }; e.demon = demons.has(e.char.id);
+      this.releaseSeat(e);
+    }
+    this.fx.push({ t: 'invStart', humans: humans.size, demons: demons.size });
+    return true;
+  }
+
+  private invMembers(side: Side): Entity[] {
+    const v = this.invasion!;
+    return [...(side === 'human' ? v.humans : v.demons)].map((id) => this.entities.get(id)).filter((e): e is Entity => !!e);
+  }
+
+  /** Xếp hàng mỗi bên ở một phía màn hình (quanh tâm bản đồ). */
+  private formUp() {
+    for (const side of ['human', 'demon'] as Side[]) {
+      const n = this.invMembers(side).length, rows = Math.min(12, Math.max(6, Math.ceil(Math.sqrt(n * 2)))), dx = 34, dy = 30;
+      const dir = side === 'human' ? -1 : 1;
+      this.invMembers(side).forEach((e, i) => {
+        const col = Math.floor(i / rows), row = i % rows;
+        e.target = nearestWalkable({ x: WORLD_CENTER.x + dir * (INVASION.sideOffset + col * dx), y: WORLD_CENTER.y + (row - (rows - 1) / 2) * dy });
+      });
+    }
+  }
+
+  private tickInvasion(dt: number) {
+    const v = this.invasion!;
+    v.t += dt; v.elapsed += dt;
+    if (v.phase === 'infect' && v.t >= INVASION.infectSeconds) { v.phase = 'form'; v.t = 0; this.formUp(); }
+    else if (v.phase === 'form' && v.t >= INVASION.formSeconds) {
+      v.phase = 'battle'; v.t = 0;
+      for (const e of this.entities.values()) if (e.mode === 'event') e.castTimer = this.rng() * castSeconds(0);
+    } else if (v.phase === 'battle') this.tickInvasionBattle(dt);
+    else if (v.phase === 'bless' && v.t >= INVASION.blessSeconds) {
+      for (const e of this.entities.values()) if (e.mode === 'event') { e.mode = 'wander'; e.demon = false; e.cool = DUEL.cooldown * (0.6 + this.rng() * 1.2); this.newTarget(e); }
+      this.invasion = null; this.invasionsDone++;
+      this.nextInvasionAt = this.time + INVASION.minSpawnGap + this.expo(INVASION.meanSpawnSeconds - INVASION.minSpawnGap);
+    }
+  }
+
+  private tickInvasionBattle(dt: number) {
+    const v = this.invasion!;
+    const total5s = this.recent(this.liveHearts);
+    for (const side of ['human', 'demon'] as Side[]) {
+      const foes = this.invMembers(side === 'human' ? 'demon' : 'human');
+      for (const e of this.invMembers(side)) {
+        e.castTimer -= dt;
+        if (e.castTimer > 0) continue;
+        e.castTimer += castSeconds(total5s);
+        const crit = this.rng() < COMBAT.critChance;
+        const dmg = Math.max(1, Math.round(attackPower(e.char.tuvi) * v.scale * (1 + (this.rng() * 2 - 1) * COMBAT.spread) * (crit ? COMBAT.critMult : 1)));
+        const other: Side = side === 'human' ? 'demon' : 'human';
+        const dealt = Math.min(dmg, Math.max(0, v.hp[other])); // sát thương tính vào quỹ HP còn lại của bên kia
+        v.hp[other] -= dmg;
+        v.damage.set(e.char.id, (v.damage.get(e.char.id) ?? 0) + dealt);
+        const p = posOf(e.char.tuvi);
+        const to = foes.length ? foes[Math.floor(this.rng() * foes.length)]!.char.id : '';
+        this.fx.push({ t: 'invHit', from: e.char.id, to, side, dmg, crit, realm: p.realm, sub: p.sub });
+      }
+    }
+    const noH = v.humans.size === 0, noD = v.demons.size === 0;
+    let winner: Side | null = null;
+    if (v.hp.human <= 0 || noH) winner = 'demon';
+    else if (v.hp.demon <= 0 || noD) winner = 'human';
+    else if (v.t >= INVASION.maxFightSeconds) winner = v.hp.human / v.maxHp.human >= v.hp.demon / v.maxHp.demon ? 'human' : 'demon';
+    if (winner) this.endInvasion(winner);
+  }
+
+  /** Tiên Đế Giáng Lâm: thưởng Tu Vi theo sát thương (không trần), giải trừ ma khí. */
+  private endInvasion(winner: Side) {
+    const v = this.invasion!;
+    v.winner = winner; v.phase = 'bless'; v.t = 0;
+    v.hp[winner === 'human' ? 'demon' : 'human'] = Math.max(0, v.hp[winner === 'human' ? 'demon' : 'human']);
+    const win = winner === 'human' ? v.humans : v.demons;
+    let top: string | null = null, topDmg = 0, reward = 0;
+    for (const [id, d] of v.damage) {
+      const e = this.entities.get(id);
+      if (!e) continue;
+      const amt = Math.floor(d * (win.has(id) ? INVASION.winMul : INVASION.loseMul));
+      if (amt > 0) { this.gain(e, amt); reward += amt; }
+      if (d > topDmg) { top = id; topDmg = d; }
+    }
+    v.reward = reward;
+    for (const e of this.entities.values()) if (e.mode === 'event') e.demon = false; // ma khí tan hết
+    this.fx.push({ t: 'invEnd', winner, humans: v.humans.size, demons: v.demons.size, top, topDmg: Math.round(topDmg), reward });
   }
 
   // ---------- Boss ----------

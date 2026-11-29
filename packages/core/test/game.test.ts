@@ -212,4 +212,55 @@ describe('Luật PO 29/11: đối thủ cùng Đại Cảnh, Boss đánh theo c�
       expect(hurt.some((f) => f.to === top)).toBe(true);
     }
   });
+
+  it('Ma Vực Sâm Lấn: chia đôi, đánh nhau, thưởng theo sát thương không trần, giải trừ ma khí', () => {
+    const g = new Game(5, false, false);
+    fill(g, 20);
+    for (const e of g.entities.values()) { e.mode = 'wander'; e.cool = 99; e.char.tuvi = 400 + e.char.id.length * 3; }
+    expect(g.startInvasion()).toBe(true);
+    const v = g.invasion!;
+    expect(v.humans.size).toBe(10); expect(v.demons.size).toBe(10);
+    expect([...g.entities.values()].filter((e) => e.demon).length).toBe(10);
+    const before = new Map([...g.entities.values()].map((e) => [e.char.id, e.char.tuvi]));
+    let fx: { t: string }[] = [];
+    for (let i = 0; i < 4000 && g.invasion; i++) { g.tick(); fx = fx.concat(g.drainFx()); }
+    expect(g.invasion).toBeNull();
+    expect(g.invasionsDone).toBe(1);
+    const end = fx.find((f) => f.t === 'invEnd') as { winner: string; reward: number } | undefined;
+    expect(end).toBeTruthy();
+    expect(end!.reward).toBeGreaterThan(0);
+    expect(fx.some((f) => f.t === 'invHit')).toBe(true);
+    expect([...g.entities.values()].every((e) => !e.demon && e.mode !== 'event')).toBe(true);
+    expect([...g.entities.values()].some((e) => e.char.tuvi > before.get(e.char.id)! + 10)).toBe(true);
+  });
+
+  it('Bên lực chiến cao hơn thắng Ma Vực Sâm Lấn', () => {
+    const wins = { strong: 0, weak: 0 };
+    for (let seed = 1; seed <= 8; seed++) {
+      const g = new Game(seed, false, false);
+      fill(g, 12);
+      for (const e of g.entities.values()) { e.mode = 'wander'; e.cool = 99; }
+      g.startInvasion();
+      const v = g.invasion!;
+      for (const id of v.humans) g.entities.get(id)!.char.tuvi = 2500; // bên người mạnh hơn nhiều
+      for (const id of v.demons) g.entities.get(id)!.char.tuvi = 100;
+      v.maxHp.human = v.hp.human = [...v.humans].reduce((s, id) => s + maxHp(posOf(g.entities.get(id)!.char.tuvi)), 0);
+      v.maxHp.demon = v.hp.demon = [...v.demons].reduce((s, id) => s + maxHp(posOf(g.entities.get(id)!.char.tuvi)), 0);
+      for (const side of ['human', 'demon'] as const) v.power[side] = 1;
+      for (let i = 0; i < 4000 && g.invasion && !g.invasion.winner; i++) g.tick();
+      wins[g.invasion!.winner === 'human' ? 'strong' : 'weak']++;
+    }
+    expect(wins.strong).toBeGreaterThan(wins.weak);
+  });
+
+  it('Boss xuất hiện đúng tâm vòng tròn giữa bản đồ và Khu Tu Luyện đúng tâm bệ cầu thang', () => {
+    const g = new Game(3);
+    fill(g, 10);
+    (g as unknown as { nextBossAt: number }).nextBossAt = 0;
+    g.tick();
+    expect(g.boss!.pos).toEqual({ x: 1073, y: 505 });
+    expect(isWalkable(1073, 505)).toBe(true);
+    const mx = ZONE_SEATS.reduce((s, p) => s + p.x, 0) / ZONE_SEATS.length;
+    expect(Math.abs(mx - 600)).toBeLessThan(25);
+  });
 });

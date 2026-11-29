@@ -281,7 +281,7 @@ Công thức trên cần được chuẩn hóa đơn vị và giới hạn kết
 ### 6.5 Khu Tu Luyện và phân tán trên bản đồ
 
 **CONFIRMED — PO 2026-11-29.**
-- Bản đồ có một **Khu Tu Luyện** đặt ở rìa bản đồ, tại **sân bậc thang phía dưới bên trái** (**CONFIRMED — PO 2026-11-29 chiều**; **SUPERSEDED:** vị trí đáy bên phải), tách khỏi khu trung tâm; khu trung tâm là nơi diễn ra PvP và đánh Boss.
+- Bản đồ có một **Khu Tu Luyện** đặt ở rìa bản đồ, tại **sân bậc thang phía dưới bên trái** (**CONFIRMED — PO 2026-11-29 chiều**; **SUPERSEDED:** vị trí đáy bên phải), tách khỏi khu trung tâm; khu trung tâm là nơi diễn ra PvP và đánh Boss. **CONFIRMED — PO 2026-11-29 tối:** tâm Khu Tu Luyện đặt đúng tâm bệ tròn ở sân bậc thang đó (tọa độ khoảng 600, 1017 trên bản đồ 1920×1080); Boss xuất hiện đúng tâm vòng tròn đồng tâm giữa bản đồ (khoảng 1073, 505).
 - Người chơi mới (bình luận lần đầu để vào game) xuất hiện tại Khu Tu Luyện với **HP = 0** và ngồi luyện công hồi phục; HP đầy mới đi ra khám phá và tìm PvP. **CONFIRMED — PO 2026-11-29 (chiều).** **SUPERSEDED:** “ngồi vài giây rồi đi ra”. Người quay lại LIVE giữ nguyên HP đã lưu.
 - Bản chạy thử luôn có nhân vật **WilliamPham** (PO) đại diện người chơi mới vừa vào game.
 - Người HP = 0 (thua PvP hoặc bị Boss đánh gục) dịch chuyển về Khu Tu Luyện, ngồi luyện công để HP tăng dần (nhanh hơn hồi thường: **TUNABLE** ×1,5), chỉ khi HP đầy mới đi ra.
@@ -671,7 +671,7 @@ Giới hạn chống spam: gộp tin cùng loại trong cùng một giây; khi q
 
 **CONFIRMED — PO 2026-11-29 (chiều):** PO sẽ bổ sung sự kiện về sau; AI đề xuất trước. Mọi sự kiện: PvP và Boss tạm dừng trong lúc sự kiện chạy; người vào LIVE giữa chừng chỉ xem (an toàn, không tính thưởng) hoặc vào phe theo quy tắc từng sự kiện; người rời LIVE giữ phe; tối đa một sự kiện thế giới tại một thời điểm.
 
-### 20.1 Hóa Ma — Ma Vực xâm chiếm (**CONFIRMED — PO 2026-11-29 chiều, nội dung chính do PO chỉ định; số liệu AI đề xuất**)
+### 20.1 Ma Vực Sâm Lấn (trước đây gọi “Hóa Ma”) (**CONFIRMED — PO 2026-11-29; số liệu AI đề xuất**)
 
 Diễn biến:
 1. **Ma Vực xâm chiếm:** một nửa số người chơi đang có mặt (chọn ngẫu nhiên) bị **hóa ma**: ma khí xoay quanh người, đổi màu hào quang. Một nửa còn lại là **Tu sĩ**.
@@ -681,11 +681,11 @@ Diễn biến:
 5. Game trở về trạng thái bình thường, không còn Ma Giới.
 
 **PROPOSED/TUNABLE (AI):**
-- Điều kiện kích hoạt: tối thiểu 12 người có mặt; mỗi khoảng ~25–40 phút (ngẫu nhiên), không trùng Boss.
-- Lực chiến mỗi phe = tổng sức tấn công của các thành viên; phe có lực chiến cao hơn gây sát thương nhanh hơn nên thắng. Thời lượng mục tiêu 60–90 giây.
-- Tu Vi thưởng tính theo sát thương thực gây ra, có **trần mỗi người** (**OPEN:** mức trần, để Tu Vi không tăng vọt so với thưởng Boss).
-- Người vào giữa sự kiện: đứng xem, không bị hóa ma, không nhận thưởng.
-- Người HP = 0 trong sự kiện vẫn là thành viên phe và tiếp tục hồi phục trong Khu Tu Luyện, vẫn giữ sát thương đã gây.
+- Điều kiện kích hoạt: tối thiểu 8 người đang đi dạo/đánh nhau; mỗi khoảng ~5–15 phút (ngẫu nhiên, trung bình ~15 phút), không trùng Boss (Boss đang có mặt thì sự kiện chờ).
+- Các pha: ma khí xâm chiếm 6 giây → hai bên về hai phía tâm bản đồ 5 giây → đánh nhau (~40 giây nếu cân sức, tối đa 120 giây) → Tiên Đế giáng lâm 7 giây.
+- Lực chiến mỗi phe = tổng sức tấn công của các thành viên; phe có lực chiến cao hơn gây sát thương nhanh hơn nên thắng. Thanh máu tổng mỗi phe = tổng HP tối đa của phe, hiện ở đầu màn hình (Tu sĩ trái, Ma Vực phải).
+- **CONFIRMED — PO 2026-11-29: KHÔNG có trần Tu Vi.** Gây sát thương bao nhiêu nhận bấy nhiêu (thắng ×1, thua ×0,5). **SUPERSEDED:** “có trần mỗi người”.
+- Người đang ngồi hồi phục ở Khu Tu Luyện (HP = 0) và người vào giữa sự kiện: không tham gia, không bị hóa ma, không nhận thưởng.
 
 ### 20.2 Các sự kiện đề xuất khác (**PROPOSED**, mỗi sự kiện cần PO duyệt trước khi làm)
 - **Thiên Kiếp:** khi ai đó đột phá Đại Cảnh có thể gặp thiên lôi; cả LIVE thả tim để giúp người đó vượt kiếp (tim cộng dồn hóa giải sấm sét). Vượt kiếp thành công được thưởng thêm và có thông báo lớn.
@@ -701,6 +701,7 @@ Diễn biến:
 
 - **1.0 (2026-11-27):** đồng bộ checkpoint 2026-11-26; gameplay 2.5D, offline BOT, Boss L1–L7, challenge/chức vụ.
 - **2.0 (2026-11-29):** cập nhật theo quyết định PO đến Câu 167; bản hợp nhất ban đầu ghi sai định dạng 3D toàn phần. Định dạng 2.5D được PO xác nhận lại và sửa trong bản hiệu chỉnh sau; các hệ thống gameplay PvP 1v1, Boss cộng đồng, offline pause, Top 10 realtime và HUD tối giản vẫn được giữ nguyên.
+- **2.4 (2026-11-29 tối):** sự kiện Ma Vực Sâm Lấn (đổi tên từ Hóa Ma), thưởng Tu Vi không trần; Khu Tu Luyện đặt đúng tâm bệ tròn ở sân bậc thang; Boss và sự kiện xuất hiện đúng tâm vòng tròn đồng tâm giữa bản đồ.
 - **2.3 (2026-11-29 chiều tối):** game là chính, bỏ bảng tin che màn hình; thông báo thắng chạy chữ dưới Top 10, người vào game hiện trong khung chat; màn dọc lấp đầy màn hình; chỉ Top 1 có hào quang Phật, bỏ mão.
 - **2.2 (2026-11-29 chiều):** PvP chỉ ghép trong cùng một Đại Cảnh (thay ±1 Tiểu Cảnh); thông báo “A thắng B trong trận đấu pháp”; hệ thống thông báo (10.4); sự kiện thế giới và Hóa Ma (20); ảnh nền gốc, vùng cấm, phối cảnh nhân vật (2.2); tiên khí (2.3); Khu Tu Luyện chuyển xuống sân bậc thang dưới trái; camera toàn cảnh thấy trọn bản đồ cả màn dọc.
 - **2.1 (2026-11-29 chiều):** người chơi mới vào với HP = 0 (6.5); PvP chỉ ghép đối thủ ±1 Tiểu Cảnh; Khu Tu Luyện (6.5) thay “điểm xuất phát”; cooldown sau trận; Boss hiện Đại Cảnh cạnh tên và đánh trả theo cấp (7.3b); Top 10 chữ chạy; camera tự động và quy ước số nổi (10.2b).
