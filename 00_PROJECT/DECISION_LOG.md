@@ -90,3 +90,7 @@ Bản ghi các quyết định PO đưa ra trong cuộc hội thoại ngày 2026
 |---|---|---|---|---|
 | D-031 | Asset hình ảnh do AI tạo | Chấp nhận asset do AI tạo cho **bản đồ thế giới và cảnh nền**. Nhân vật và hiệu ứng vẫn do Claude vẽ vector gốc. Mọi asset AI phải ghi nguồn gốc trong `ART_RESEARCH/ASSET_LICENSE_MANIFEST.md`. Việc kiểm tra điều khoản sử dụng của công cụ tạo ảnh do PO thực hiện. Không mở rộng cho nhân vật/hiệu ứng nếu PO chưa duyệt. | Product Owner | 2026-11-29 |
 | D-032 | Bản đồ "Thiên Cung Giữa Mây Ngàn" | File `Assets/World Map/Thiên Cung Giữa Mây Ngàn.png` (ChatGPT tạo) được dùng làm **nền tạm cho Vertical Slice**. Chưa phải bản đồ cuối: cần bản độ phân giải cao hơn, tách lớp parallax, bản cắt theo tỷ lệ khung hình (điện thoại dọc, iPad, PC) và mặt nạ vùng đi được. | Product Owner | 2026-11-29 |
+
+| ID | Topic | Decision / status | Owner | Date |
+|---|---|---|---|---|
+| D-033 | Bản đồ Vertical Slice | PO chọn hướng **Claude vẽ lại toàn bộ bản đồ bằng vector tách lớp** để nước chảy, thác, mây trôi, hoa rơi và cây rung chuyển động được. Bản tranh AI chỉ còn là tham chiếu phong cách; phần "nền tạm" của D-032 không còn dùng. D-031 (cho phép asset AI cho bản đồ/cảnh nền) vẫn còn hiệu lực. Nguồn: `Assets/World Map/vector/`. | Product Owner | 2026-11-29 |
