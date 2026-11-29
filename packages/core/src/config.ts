@@ -126,6 +126,21 @@ export const BLOOD_MOON = {
   poolMul: 2, // quỹ thưởng Tu Vi ×2
 } as const;
 
+/** [PROPOSED, PO 29/11 cho làm không cần duyệt] Bí Cảnh Mở Cửa (GDD 20.2): cổng sáng xuất hiện, ai chạm trước nhận thưởng nhỏ, đi đông thì thưởng lớn hơn. */
+export const BI_CANH = {
+  meanSpawnSeconds: 540,
+  minSpawnGap: 200,
+  minPlayers: 6,
+  openSeconds: 40, // cổng mở bao lâu
+  goerFrac: 0.5, // tỉ lệ người đi dạo gần cổng nhất bị thu hút
+  goerMax: 15,
+  capFrac: 0.02, // thưởng cơ bản = 2% ngưỡng Đại Cảnh hiện tại của người nhận
+  groupBonus: 0.25, // mỗi người đi cùng thêm +25%
+  groupMax: 3, // tối đa ×3
+  firstBonus: 0.5, // người chạm đầu tiên thêm +50%
+  touchRadius: 28,
+} as const;
+
 /** [PROPOSED] Thế giới và di chuyển. Hệ tọa độ 1920x1080 (khớp bản đồ). */
 export const WORLD = {
   width: 1920,

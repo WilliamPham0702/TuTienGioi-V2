@@ -98,6 +98,7 @@ export class WorldScene extends Phaser.Scene {
   /** Bật tay sự kiện (thử nghiệm). Trả true nếu bật được. */
   triggerEvent(kind: string): boolean {
     if (kind === 'boss') return this.sim.startBoss();
+    if (kind === 'gate') return this.sim.startGate();
     if (kind === 'moon') return this.sim.startBoss(true);
     if (kind === 'invasion') return this.sim.startInvasion();
     if (kind === 'bless') { // thử: ép một người đi dạo yếu đi rồi ban phúc
@@ -624,6 +625,35 @@ export class WorldScene extends Phaser.Scene {
   }
 
 
+  private gateObjs: Phaser.GameObjects.GameObject[] = [];
+  /** Bí Cảnh Mở Cửa: cổng sáng đứng giữa sân, nhấp nháy tới khi đóng. */
+  private gateFx(pos: { x: number; y: number }) {
+    this.closeGateFx(true);
+    sfx.bless();
+    const k = this.persp(pos.y), y = pos.y;
+    const glow = this.add.image(pos.x, y - 40 * k, 'soft').setTint(0xffe08a).setBlendMode(Phaser.BlendModes.ADD).setDepth(y).setScale(1.5 * k, 2.6 * k).setAlpha(0);
+    const door = this.add.image(pos.x, y - 40 * k, 'ring').setTint(0xfff2c0).setBlendMode(Phaser.BlendModes.ADD).setDepth(y + 1).setScale(0.28 * k, 0.78 * k).setAlpha(0);
+    const floor = this.add.image(pos.x, y, 'ring').setTint(0xffd45e).setBlendMode(Phaser.BlendModes.ADD).setDepth(y - 2).setScale(0.55 * k, 0.2 * k).setAlpha(0);
+    const label = this.add.text(pos.x, y - 100 * k, 'Bí Cảnh', { fontFamily: FONT, fontSize: Math.round(20 * Math.max(1, Math.min(2.2, 0.85 / this.camZoom))) + 'px', color: '#ffe9a8', stroke: '#0a0f1c', strokeThickness: 4 }).setOrigin(0.5).setDepth(9000).setAlpha(0);
+    this.gateObjs = [glow, door, floor, label];
+    for (const o of this.gateObjs) this.tweens.add({ targets: o, alpha: o === glow ? 0.55 : 0.95, duration: 600 });
+    this.tweens.add({ targets: glow, scaleX: 1.9 * k, alpha: 0.3, duration: 700, yoyo: true, repeat: -1, delay: 600, ease: 'Sine.InOut' });
+    this.tweens.add({ targets: floor, rotation: 6.28, duration: 4000, repeat: -1 });
+    const spark = () => {
+      if (!this.gateObjs.length) return;
+      const sp = this.add.image(pos.x + (Math.random() - 0.5) * 50 * k, y - 10, 'star').setTint(0xfff2b0).setBlendMode(Phaser.BlendModes.ADD).setDepth(y + 2).setScale(0.3 + Math.random() * 0.3);
+      this.tweens.add({ targets: sp, y: y - 110 * k, alpha: 0, duration: 1100, onComplete: () => sp.destroy() });
+      this.time.delayedCall(150, spark);
+    };
+    spark();
+    this.say('🌀 Bí Cảnh mở cửa! Ai chạm trước nhận thưởng', '#ffe08a');
+  }
+
+  private closeGateFx(quick = false) {
+    for (const o of this.gateObjs) { this.tweens.killTweensOf(o); this.tweens.add({ targets: o, alpha: 0, duration: quick ? 10 : 700, onComplete: () => o.destroy() }); }
+    this.gateObjs = [];
+  }
+
   /** Tiên Nhân Ban Phúc: ánh vàng từ trời rót xuống người được chọn, vòng hào quang trên đầu, hoa vàng rơi, máu đầy. */
   private blessFx(id: string) {
     const e = this.sim.entities.get(id); if (!e) return;
@@ -897,6 +927,15 @@ export class WorldScene extends Phaser.Scene {
       const a = at(f.from), p = at(f.to); if (!p) return;
       if (a) this.raiseArm(f.from, a, p, f.realm, f.crit, 55);
       if (this.liveFx < 120) this.time.delayedCall(260, () => this.floatText(p.x + (Math.random() - 0.5) * 24, this.topY(p) - 20, `−${f.dmg}`, f.side === 'demon' ? '#d9a8ff' : '#7fe3ff', f.crit ? 28 : 18, false));
+    } else if (f.t === 'gateOpen') {
+      this.gateFx(f.pos);
+    } else if (f.t === 'gateClaim') {
+      const gp = this.sim.gate?.pos, ep = at(f.id);
+      if (ep) this.floatText(ep.x, this.topY(ep) - 40, f.first ? 'Vào Bí Cảnh đầu tiên!' : 'Vào Bí Cảnh', f.first ? '#ffe08a' : '#bff3ff', f.first ? 22 : 18);
+      if (gp) this.impact(gp.x, gp.y - 30, 3, 0xffe08a);
+    } else if (f.t === 'gateClose') {
+      this.closeGateFx();
+      if (f.claimed > 0) this.say(`🌀 Bí Cảnh đóng: ${f.claimed} người nhận ${f.reward} Tu Vi`, '#ffe08a');
     } else if (f.t === 'bless') {
       this.blessFx(f.id);
     } else if (f.t === 'rainStart') {

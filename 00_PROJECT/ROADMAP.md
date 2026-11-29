@@ -33,6 +33,7 @@ Cập nhật lần cuối: 2026-11-29 (tối), sau PR Thiên Kiếp 2 Đại C�
 - [x] [D-051] Tiên Nhân Ban Phúc (core có test, client: ánh vàng + hoa vàng + chữ nổi + nút dev `Phúc`)
 - [x] [D-052] Trăng Máu (core có test: HP/thưởng ×2, đánh trả ×2; client: trời đỏ + trăng đỏ + nút dev `Trăng`)
 - [x] Tin lọt Top 10 và mốc thắng liên tiếp (3/5/10/20/50 trận) nổi trên đầu người đó rồi tan
+- [x] [D-053] Bí Cảnh Mở Cửa (core có test; client: cổng sáng, chữ nổi người vào, nút dev `Cổng`). Còn lại trong GDD 20.2: Lôi Đài
 
 ## Đang làm dở
 (trống. Agent ghi vào đây khi dừng giữa chừng: nhánh, làm tới đâu, bước kế tiếp)
