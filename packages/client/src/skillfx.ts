@@ -56,15 +56,17 @@ export function skyBolt(sc: Phaser.Scene, x: number, y: number, col: number, bum
 /** Đám mây đen trên đầu mục tiêu, sét đánh xuống liên tục trong `ms`. */
 export function stormCloud(sc: Phaser.Scene, x: number, y: number, col: number, bump: Bump, ms: number, every: number) {
   const cy = y - 270, parts: Phaser.GameObjects.Image[] = [];
-  for (let i = 0; i < 12; i++) {
-    const o = sc.add.image(x + ((i % 6) - 2.5) * 26 + (Math.random() - 0.5) * 12, cy + (i < 6 ? 0 : -14) + (Math.random() - 0.5) * 14, 'soft').setTint(i % 2 ? 0x0c0e1c : 0x1b1f36).setDepth(8004).setScale(1.5 + Math.random() * 0.6, 0.85).setAlpha(0);
+  // mây xù: nhiều cụm nhỏ chồng nhau, giữa dày hai bên mỏng, mép trên sáng hơn
+  const rows = [[-2, 0], [-1, -10], [0, -14], [1, -10], [2, 0], [-1, 8], [0, 12], [1, 8], [-0.5, -2], [0.5, -2]] as const;
+  rows.forEach(([cx, dy], i) => {
+    const o = sc.add.image(x + cx * 30 + (Math.random() - 0.5) * 8, cy + dy + (Math.random() - 0.5) * 6, 'soft').setTint(dy < -5 ? 0x3a4064 : i % 2 ? 0x161a30 : 0x232844).setDepth(8004).setScale(0.8 + Math.random() * 0.3, 0.6).setAlpha(0);
     parts.push(o); bump(1);
-    sc.tweens.add({ targets: o, alpha: 1, duration: 160, yoyo: true, hold: ms - 320, onComplete: () => { o.destroy(); bump(-1); } });
-  }
+    sc.tweens.add({ targets: o, alpha: 0.95, duration: 180, yoyo: true, hold: ms - 360, onComplete: () => { o.destroy(); bump(-1); } });
+  });
   for (let t = 120; t < ms - 100; t += every) {
     sc.time.delayedCall(t, () => {
       skyBolt(sc, x + (Math.random() - 0.5) * 36, y, col, bump, 270);
-      for (const o of parts) if (o.active) { o.setTint(0x8a94d0); sc.time.delayedCall(80, () => o.active && o.setTint(0x1b1f36)); }
+      for (const o of parts) if (o.active) { o.setTint(0x9aa4e0); sc.time.delayedCall(80, () => o.active && o.setTint(0x232844)); }
     });
   }
 }
