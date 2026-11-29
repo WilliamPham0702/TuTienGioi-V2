@@ -114,3 +114,7 @@ Bản ghi các quyết định PO đưa ra trong cuộc hội thoại ngày 2026
 | ID | Topic | Decision / status | Owner | Date |
 |---|---|---|---|---|
 | D-038 | Camera và Top 10 | PO: camera mặc định **toàn cảnh cả bản đồ**, chỉ chuyển **trung cảnh** khi có sự kiện nổi bật (Boss, trận PvP, người mới vào/gõ "cam") rồi lùi lại toàn cảnh. Bỏ cận cảnh. Top 10 hiển thị dạng **chữ chạy ngang trên cùng**, dành toàn bộ không gian còn lại cho game. | Product Owner | 2026-11-29 |
+
+| ID | Topic | Decision / status | Owner | Date |
+|---|---|---|---|---|
+| D-039 | Camera êm, PvP dài hơn, Boss đánh trả | PO: camera lia chậm, mục tiêu chính phải nằm gọn trong khung (Boss không được lòi nửa màn hình). Top 10 chạy chậm lại. Đo bằng mô phỏng: trận PvP trước đây kết thúc sau 1-2 đòn khi hai bên lệch cảnh giới, nay trung vị ~14 giây (hạ `COMBAT.base` 0.16 → 0.10, `maxFrac` 0.6 → 0.3, số đề xuất). Boss luôn đánh trả (code đã có): nay đánh 4+ người mỗi 2,5 giây, mỗi đòn 35% máu tối đa (số đề xuất), có hoạt ảnh cầu tối bay tới người bị đánh; mô phỏng 40 người cho thấy một số người gục về Khu Tu Luyện trong một trận Boss. | Product Owner | 2026-11-29 |

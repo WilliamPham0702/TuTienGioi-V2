@@ -77,7 +77,7 @@ export class HudScene extends Phaser.Scene {
     const txt = rows.length ? rows.join('     ✦     ') + '     ✦     ' : '';
     if (txt !== this.tickText) { this.tickText = txt; this.board.setText(txt + txt); }
     const unit = this.board.width / 2; // chữ lặp hai lần để chạy liền mạch
-    if (unit > 0) { this.tickX -= 70 * this.u * (this.game.loop.delta / 1000); if (this.tickX <= -unit) this.tickX += unit; }
+    if (unit > 0) { this.tickX -= 30 * this.u * (this.game.loop.delta / 1000); if (this.tickX <= -unit) this.tickX += unit; }
     this.board.setX(this.tickX);
     this.info.setText(this.w.infoLine);
     const b = this.w.sim.boss;

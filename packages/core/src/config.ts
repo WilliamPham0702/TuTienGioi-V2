@@ -69,10 +69,10 @@ export const DEFENSE_FACTOR = 10;
  * phần = clamp(base × (công/thủ)^k, min, max). Công = HP×Sức mạnh×hệ số kỹ năng; thủ = HP×Sức mạnh×10 (GDD 6.3).
  */
 export const COMBAT = {
-  base: 0.16,
+  base: 0.10, // [PO 29/11] hạ từ 0.16: trận PvP dài hơn, ít nhất vài đòn mỗi bên thay vì 1-2 đòn
   exponent: 0.35,
   minFrac: 0.004,
-  maxFrac: 0.6,
+  maxFrac: 0.3,
   critChance: 0.1,
   critMult: 1.5,
   spread: 0.5, // mỗi đòn nhân ngẫu nhiên trong [1-spread, 1+spread]
@@ -121,9 +121,9 @@ export const BOSS = {
   noAttackDespawn: 600, // GDD: 10 phút không ai đánh thì biến mất
   ringRadius: 300,
   ringSpacing: 34, // vòng tự mở rộng khi đông người
-  hitInterval: 3,
-  hitTargets: 3,
-  hitFrac: 0.3,
+  hitInterval: 2.5,
+  hitTargets: 4, // tối thiểu; đông người thì tăng theo tỉ lệ (xem tickBoss)
+  hitFrac: 0.35,
   poolPerCap: 3, // [PROPOSED] quỹ thưởng Tu Vi cố định theo loại Boss = 3 × ngưỡng Đại Cảnh của loại đó
   minPlayers: 5,
   heartDamagePer: 0.002,

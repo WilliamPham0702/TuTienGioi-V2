@@ -399,7 +399,8 @@ export class Game {
     b.hitTimer -= dt;
     if (b.hitTimer <= 0 && members.length) { // Boss đánh trả; người đang hồi (HP = 0) không bị đánh
       b.hitTimer += BOSS.hitInterval;
-      for (let i = 0; i < Math.min(BOSS.hitTargets, members.length); i++) {
+      const nTargets = Math.max(BOSS.hitTargets, Math.ceil(members.length * 0.12));
+      for (let i = 0; i < Math.min(nTargets, members.length); i++) {
         const t = members[Math.floor(this.rng() * members.length)]!;
         if (t.char.hp <= 0 || t.mode !== 'boss') continue;
         const dmg = Math.round(maxHp(posOf(t.char.tuvi)) * BOSS.hitFrac);
