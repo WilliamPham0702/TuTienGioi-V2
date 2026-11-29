@@ -54,6 +54,7 @@ export class WorldScene extends Phaser.Scene {
 
   preload() {
     this.load.json('meta', 'map/meta.json');
+    this.load.image('photo', 'map/photo.jpg');
     const names = ['01_sky_far', '02_clouds_back', '03_islands_hall', '03b_cloud_sea', '04_waterfalls_far', '05_plaza_ground', '06_water', '07_structures_mid', '09_foreground', '10_mist_front'];
     for (const n of names) this.load.image('L' + n, `map/layers/${n}.png`);
     for (const id of ['tree_cherry_01', 'tree_cherry_02', 'tree_cherry_03', 'tree_cherry_04', 'tree_cherry_05', 'tree_cherry_06', 'tree_cherry_07', 'tree_pine_01', 'tree_pine_02', 'tree_pine_03', 'tree_pine_04']) this.load.image(id, `map/trees/${id}.png`);
@@ -82,6 +83,11 @@ export class WorldScene extends Phaser.Scene {
 
   // ---------- Bản đồ + hiệu ứng sống ----------
   private buildMap(meta: Meta) {
+    if (new URLSearchParams(location.search).get('bg') !== 'vector') { // thử nghiệm: dùng thẳng ảnh nền gốc (?bg=vector để về bản vẽ vector cũ)
+      this.add.image(960, 540, 'photo').setDisplaySize(1920, 1080).setDepth(-100);
+      this.buildZone();
+      return;
+    }
     const add = (n: string, depth: number) => this.add.image(960, 540, 'L' + n).setDepth(depth);
     add('01_sky_far', -100);
     const c1 = add('02_clouds_back', -95); this.clouds.push({ o: c1, base: 960, amp: 30, sp: 0.05 });
