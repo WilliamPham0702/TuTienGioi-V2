@@ -45,7 +45,7 @@ Cập nhật lần cuối: 2026-11-29 (tối), sau PR Thiên Kiếp 2 Đại C�
 2. [x] Sự kiện GDD 20.2 (XONG hết, chờ PO test) [PO 29/11: tự làm hết, không hỏi]: thứ tự đã làm/sẽ làm: Mưa Linh Khí (xong), Tiên Nhân Ban Phúc, Trăng Máu, Bí Cảnh Mở Cửa, Lôi Đài (Thiên Kiếp đã có từ trước)
 3. [x] Tin lọt Top 10 / thắng liên tiếp nổi trên đầu (xong)
 4. [x] [D-055/D-056 PO chốt] Chỉ còn âm Thiên Kiếp + đột phá; nhạc nền = `public/audio/bgm.mp3` tách từ video PO gửi (D-057). Bỏ nhạc tự sinh. (cũ: nhạc nền tự sinh bằng code theo Đại Cảnh người đang quay (nền ngân + nốt ngũ cung, Boss/Ma Vực thì trầm; AI chưa nghe thật, chờ PO nghe). Cinematic đột phá từng Đại Cảnh: xong (D-059, thẻ tên + camera)
-5. [ ] Đồ họa nhân vật/Boss đẹp hơn (hiện vẽ bằng code). Đã thử: trang phục `tam` dùng ảnh vẽ tay tạo bằng Canva (b8, ảnh mẫu 200px). Còn: 5 trang phục kia, Boss, công trình/nền; cần bản ảnh độ phân giải cao (shell không tải được ảnh từ Canva/Gamma)
+5. [ ] Đồ họa nhân vật/Boss đẹp hơn (hiện vẽ bằng code). Đã thử: cả 6 trang phục dùng chung 1 ảnh vẽ tay Canva (b9, ảnh mẫu 200px), đổi màu bằng bộ lọc. Còn: 5 trang phục kia, Boss, công trình/nền; cần bản ảnh độ phân giải cao (shell không tải được ảnh từ Canva/Gamma)
 6. [ ] Đo hiệu năng và tải (PC, iPad, điện thoại), cần PO thử trên máy thật
 7. [?] Kết nối TikTok LIVE thật: CHỜ PO cho phép (D-007). Hiện dữ liệu người chơi là bot mô phỏng
 
