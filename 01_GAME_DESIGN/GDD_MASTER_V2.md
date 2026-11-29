@@ -642,7 +642,7 @@ Giới hạn chống spam: gộp tin cùng loại trong cùng một giây; khi q
 
 | ID | Nội dung | Trạng thái | Hướng xử lý |
 |---|---|---|---|
-| OPEN-01 | Chuẩn hóa công thức thời gian tung kỹ năng từ tim 5 giây | OPEN | Giữ công thức gốc; tạo test biên và đề xuất clamp |
+| OPEN-01 | Chuẩn hóa công thức thời gian tung kỹ năng từ tim 5 giây | ĐÃ CHUẨN HÓA (D-059) | 0 tim = 4s, mỗi tim −0,01s, sàn 1,5s (TUNABLE), có test biên |
 | OPEN-02 | Sát thương tối thiểu khi Damage ≤ 0 | OPEN | Mô phỏng; đề xuất floor dương có thể cấu hình |
 | OPEN-03 | HP hiện tại hay HP tối đa dùng trong Skill Combat Power | OPEN | So sánh hai mô hình; đề xuất dùng chỉ số được định nghĩa rõ |
 | OPEN-04 | Hệ số kỹ năng và đường cong thuộc tính theo Cảnh Giới/Tiểu Cảnh | TUNABLE | Tạo bảng cấu hình, mô phỏng PvP/Boss |
@@ -711,6 +711,7 @@ Diễn biến:
 ## 19. Lịch sử phiên bản
 
 - **3.3 (2026-11-29 tối):** Bí Cảnh Mở Cửa làm xong (D-053).
+- **3.8 (2026-11-29 đêm):** Chuẩn hóa công thức giây ra skill (OPEN-01) và cinematic đột phá từng Đại Cảnh (D-059).
 - **3.7 (2026-11-29 đêm):** Ma Vực Sâm Lấn đổi tên Ma Tôn Xuất Thế; thêm thông báo phe thắng, 5 giây sau Tiên Đế giáng lâm (D-058). Các chỗ khác trong GDD còn gọi 'Ma Vực Sâm Lấn' là cùng sự kiện này.
 - **3.6 (2026-11-29 tối):** Bỏ Mưa Linh Khí, bỏ Linh Căn, tim không cộng Tu Vi; bỏ nhạc nền tự sinh (D-056).
 - **3.5 (2026-11-29 tối):** Mưa Linh Khí còn 5 giây; âm thanh chỉ giữ nhạc nền + Thiên Kiếp/đột phá (D-055).

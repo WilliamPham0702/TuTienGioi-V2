@@ -93,6 +93,8 @@ describe('Khớp GDD', () => {
     expect(castSeconds(100)).toBeCloseTo(3, 10);
     expect(castSeconds(1_000_000)).toBe(COMBAT.castMin);
     expect(castSeconds(0)).toBeGreaterThan(castSeconds(50));
+    expect(castSeconds(250)).toBeCloseTo(COMBAT.castMin, 10); // chạm sàn đúng ở 250 tim/5s
+    expect(castSeconds(249)).toBeGreaterThan(COMBAT.castMin);
   });
   it('PvP chỉ bắt đầu khi HP đầy; người thua HP = 0 về điểm xuất phát hồi đủ rồi mới đánh tiếp', () => {
     const g = new Game(11, false);
