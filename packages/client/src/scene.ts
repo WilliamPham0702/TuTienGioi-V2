@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { sfx } from './audio';
 import { skillImpact, skillCharge, swordVolley } from './skillfx';
 import { Game, OUTFITS, leaderboard, posOf, subStart, realmLabel, REALMS, WORLD, WORLD_CENTER, INVASION, ZONE, ZONE_SEATS, maxHp, sizeMul, SKILLS, type Entity, type Fx } from '@ttg/core';
-import { ARM_LEN, AURA, BEAM_COLORS, CHAR_H, PIX_CELL_H, PIX_CELL_W, PIX_CHAR, PIX_FEET, PIX_SCALE, pixFrame, makeBossTexture, makeCharTextures, makeFxTextures, makeGearTextures, SHOULDER } from './art';
+import { ARM_LEN, AURA, BEAM_COLORS, CHAR_H, PIX_CELL_H, PIX_CELL_W, TS_CELL, TS_FEET, TS_SCALE, PIX_CHAR, PIX_FEET, PIX_SCALE, pixFrame, makeBossTexture, makeCharTextures, makeFxTextures, makeGearTextures, SHOULDER } from './art';
 
 interface Meta {
   layers: { name: string }[];
@@ -38,6 +38,7 @@ export class WorldScene extends Phaser.Scene {
   private speed = 1;
   private bots = 40;
   private hasPix = false;
+  private hasTs = false;
   private botSeq = 0;
   private bossSprite?: Phaser.GameObjects.Image;
   private clouds: { o: Phaser.GameObjects.Image; base: number; amp: number; sp: number }[] = [];
@@ -68,6 +69,7 @@ export class WorldScene extends Phaser.Scene {
   preload() {
     this.load.json('meta', 'map/meta.json');
     this.load.spritesheet('pix_npc', 'pix/npc.png', { frameWidth: PIX_CELL_W, frameHeight: PIX_CELL_H });
+    for (const o of OUTFITS) for (const k of ['idle', 'run']) this.load.spritesheet(`ts_${o}_${k}`, `pix/ts/${o}_${k}.png`, { frameWidth: TS_CELL, frameHeight: TS_CELL }); // nhân vật Tiny Swords (không có trong git)
     this.load.image('photo', 'map/photo.jpg');
     if (new URLSearchParams(location.search).get('bg') !== 'photo') this.load.image('ts_bg', 'map/ts_bg.png'); // bản đồ thử Tiny Swords (không có trong git; thiếu thì dùng ảnh nền gốc)
     const names = ['01_sky_far', '02_clouds_back', '03_islands_hall', '03b_cloud_sea', '04_waterfalls_far', '05_plaza_ground', '06_water', '07_structures_mid', '09_foreground', '10_mist_front'];
@@ -83,6 +85,8 @@ export class WorldScene extends Phaser.Scene {
     this.sim = new Game(Number(q.get('seed') ?? 7));
     this.hasPix = this.textures.exists('pix_npc') && this.textures.get('pix_npc').frameTotal > 1;
     if (this.hasPix) this.textures.get('pix_npc').setFilter(Phaser.Textures.FilterMode.NEAREST);
+    this.hasTs = new URLSearchParams(location.search).get('chars') !== 'npc' && OUTFITS.every((o) => ['idle', 'run'].every((k) => this.textures.exists(`ts_${o}_${k}`) && this.textures.get(`ts_${o}_${k}`).frameTotal > 2));
+    if (this.hasTs) for (const o of OUTFITS) for (const k of ['idle', 'run']) this.textures.get(`ts_${o}_${k}`).setFilter(Phaser.Textures.FilterMode.NEAREST);
     makeCharTextures(this); makeGearTextures(this); makeFxTextures(this); makeBossTexture(this);
     this.buildMap(this.cache.json.get('meta') as Meta);
     this.fitCamera();
@@ -467,12 +471,12 @@ export class WorldScene extends Phaser.Scene {
     const shadow = this.add.image(0, 2, 'shadow').setOrigin(0.5, 0.5);
     const aura = this.add.image(0, -4, 'aura').setOrigin(0.5, 0.5);
     const armB = this.add.image(-SHOULDER.x, SHOULDER.y, 'arm_' + id).setOrigin(0.5, 0.12).setTint(0xb8b8b8);
-    const body = this.hasPix ? this.add.image(0, 0, 'pix_npc', pixFrame(PIX_CHAR[id] ?? 0, 0, 1)).setOrigin(0.5, PIX_FEET) : this.add.image(0, 0, 'ch_' + id).setOrigin(0.5, 0.96);
+    const body = this.hasTs ? this.add.image(0, 0, `ts_${id}_idle`, 0).setOrigin(0.5, TS_FEET) : this.hasPix ? this.add.image(0, 0, 'pix_npc', pixFrame(PIX_CHAR[id] ?? 0, 0, 1)).setOrigin(0.5, PIX_FEET) : this.add.image(0, 0, 'ch_' + id).setOrigin(0.5, 0.96);
     const armF = this.add.image(SHOULDER.x, SHOULDER.y, 'arm_' + id).setOrigin(0.5, 0.12);
-    if (this.hasPix) { armB.setVisible(false); armF.setVisible(false); }
+    if (this.hasPix || this.hasTs) { armB.setVisible(false); armF.setVisible(false); }
     const gearB = this.add.image(0, 0, 'gb_0').setOrigin(0.5, 0.96);
     const gearF = this.add.image(0, 0, 'gf_0').setOrigin(0.5, 0.96);
-    if (this.hasPix) { gearB.setVisible(false); gearF.setVisible(false); } // trang phục theo cảnh giới vẽ cho thân cũ, tạm ẩn với nhân vật pixel
+    if (this.hasPix || this.hasTs) { gearB.setVisible(false); gearF.setVisible(false); } // trang phục theo cảnh giới vẽ cho thân cũ, tạm ẩn với nhân vật pixel
     const halo = this.add.image(0, -74, 'halo').setBlendMode(Phaser.BlendModes.ADD).setVisible(false);
     const rig = this.add.container(0, 0, [halo, gearB, armB, body, gearF, armF]);
     const sparks: Phaser.GameObjects.Image[] = [];
@@ -531,7 +535,7 @@ export class WorldScene extends Phaser.Scene {
       }
     }
     // thân: ngồi thì thấp xuống và thở; đi thì nhún
-    const bs = this.hasPix ? PIX_SCALE : 1;
+    const bs = this.hasTs ? TS_SCALE : this.hasPix ? PIX_SCALE : 1;
     v.body.setY(seated ? -2 + bob : -bob).setScale(bs, bs * (seated ? 0.8 : 1));
     v.body.setAngle(moving ? Math.sin(phase) * 3 : e.mode === 'fight' ? Math.sin(t * 14 + v.seed) * 5 : 0);
     // tay
@@ -548,7 +552,17 @@ export class WorldScene extends Phaser.Scene {
     } else {
       v.armF.setRotation(0.08 + Math.sin(t * 2 + v.seed) * 0.03); v.armB.setRotation(-0.08);
     }
-    if (this.hasPix) {
+    if (this.hasTs) {
+      const dx = e.target.x - e.pos.x;
+      if (moving && Math.abs(dx) > 1) v.dir = dx < 0 ? 1 : 2; // chỉ có hướng trái/phải (lật hình)
+      const run = moving && !seated;
+      const tk = `ts_${e.char.outfit}_${run ? 'run' : 'idle'}`;
+      const n = this.textures.get(tk).frameTotal - 1; // frameTotal tính cả khung gốc
+      const f = Math.floor(t * (run ? 10 : 7) + v.seed * 10) % n;
+      const key = tk + ':' + f;
+      if (v.pk !== key) { v.pk = key; v.body.setTexture(tk, f); }
+      v.body.setFlipX(v.dir === 1).setAngle(0);
+    } else if (this.hasPix) {
       const dx = e.target.x - e.pos.x, dy = e.target.y - e.pos.y;
       if (moving && Math.hypot(dx, dy) > 2) v.dir = Math.abs(dy) > Math.abs(dx) ? (dy > 0 ? 0 : 3) : dx < 0 ? 1 : 2;
       if (casting) v.dir = 0; // niệm chiêu: quay mặt xuống (nhìn người xem)
@@ -1062,7 +1076,7 @@ export class WorldScene extends Phaser.Scene {
     const lines = ['TOP 10 TU TIÊN'];
     top.forEach((r, i) => lines.push(`${i + 1}. ${r.name}  ·  ${realmLabel(r.tuvi)}`));
     this.boardRows = lines;
-    this.infoLine = (`Mô phỏng nội bộ · ${this.sim.entities.size} tu sĩ · ${this.sim.duelsFinished} trận PvP · Boss hạ: ${this.sim.bossesKilled} · b15`);
+    this.infoLine = (`Mô phỏng nội bộ · ${this.sim.entities.size} tu sĩ · ${this.sim.duelsFinished} trận PvP · Boss hạ: ${this.sim.bossesKilled} · b16`);
     this.pickFocus();
   }
 }
