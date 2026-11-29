@@ -1,4 +1,4 @@
-import { BI_CANH, BLESS, BLOOD_MOON, BOSS, BOSS_NAMES, COMBAT, DUEL, INVASION, KIEP, LINH_KHI_RAIN, REALMS, TU_VI, WORLD, ZONE } from './config';
+import { ARENA, BI_CANH, BLESS, BLOOD_MOON, BOSS, BOSS_NAMES, COMBAT, DUEL, INVASION, KIEP, LINH_KHI_RAIN, REALMS, TU_VI, WORLD, ZONE } from './config';
 import { addTuVi, applyPvpResult, createCharacter, linhCanMult, type Breakthrough, type Character } from './character';
 import { attackPower, castSeconds, heartPower, hitDamage } from './combat';
 import { maxHp, posOf, speedMul } from './realm';
@@ -78,6 +78,9 @@ export type Fx =
   | { t: 'bossHit'; from: string; dmg: number; crit: boolean; realm: number; sub: number }
   | { t: 'bossHurt'; to: string; dmg: number }
   | { t: 'bossEnd'; killed: boolean; name: string; top: string | null; topDmg: number }
+  | { t: 'arenaStart'; realm: number; ids: string[] }
+  | { t: 'arenaMatch'; a: string; b: string; round: number; rounds: number }
+  | { t: 'arenaEnd'; champion: string | null; runnerUp: string | null; reward: number }
   | { t: 'gateOpen'; pos: Vec; seconds: number }
   | { t: 'gateClaim'; id: string; first: boolean }
   | { t: 'gateClose'; claimed: number; reward: number }
@@ -101,6 +104,9 @@ export class Game {
   private nextInvasionAt: number;
   private nextBlessAt: number;
   private nextGateAt: number;
+  private nextArenaAt: number;
+  /** Lôi Đài đang diễn ra (null nếu không). */
+  arena: { realm: number; queue: string[]; winners: string[]; current: [string, string] | null; round: number; rounds: number; t: number; lastLoser: string | null; runnerUp: string | null } | null = null;
   /** Bí Cảnh đang mở (null nếu không). */
   gate: { pos: Vec; until: number; goers: Set<string>; claimed: string[] } | null = null;
   fx: Fx[] = [];
@@ -123,6 +129,7 @@ export class Game {
     this.rng = makeRng(seed);
     this.nextInvasionAt = INVASION.minSpawnGap + this.expo(INVASION.meanSpawnSeconds - INVASION.minSpawnGap);
     this.nextBossAt = BOSS.minSpawnGap + this.expo(BOSS.meanSpawnSeconds - BOSS.minSpawnGap);
+    this.nextArenaAt = ARENA.minSpawnGap + this.expo(ARENA.meanSpawnSeconds - ARENA.minSpawnGap);
     this.nextGateAt = BI_CANH.minSpawnGap + this.expo(BI_CANH.meanSpawnSeconds - BI_CANH.minSpawnGap);
     this.nextBlessAt = BLESS.minSpawnGap + this.expo(BLESS.meanSpawnSeconds - BLESS.minSpawnGap);
   }
@@ -239,6 +246,82 @@ export class Game {
     for (const h of log) s += h.n;
     return s;
   }
+  /** Mở Lôi Đài: chọn Đại Cảnh có đủ người (ưu tiên Đại Cảnh cao nhất đủ điều kiện), lấy Top 8 hoặc Top 4. Trả true nếu mở được. */
+  startArena(): boolean {
+    if (this.arena || this.boss || this.invasion || this.gate) return false;
+    const byRealm = new Map<number, Entity[]>();
+    for (const e of this.entities.values()) if (e.mode === 'wander' && e.char.hp > 0) { const k = posOf(e.char.tuvi).realm; (byRealm.get(k) ?? byRealm.set(k, []).get(k)!).push(e); }
+    const realms = [...byRealm.entries()].filter(([, l]) => l.length >= ARENA.minEntrants).sort((a, b) => b[0] - a[0]);
+    if (!realms.length) return false;
+    this.nextArenaAt = this.time + ARENA.minSpawnGap + this.expo(ARENA.meanSpawnSeconds - ARENA.minSpawnGap);
+    const [realm, list] = realms[0]!;
+    list.sort((a, b) => b.char.tuvi - a.char.tuvi);
+    const n = list.length >= ARENA.maxEntrants ? ARENA.maxEntrants : 4;
+    const ids = list.slice(0, n).map((e) => e.char.id);
+    // sắp cặp 1-8, 2-7...: hạt giống mạnh gặp nhau muộn
+    const order: string[] = [];
+    for (let i = 0; i < n / 2; i++) order.push(ids[i]!, ids[n - 1 - i]!);
+    this.arena = { realm, queue: order, winners: [], current: null, round: 1, rounds: Math.log2(n), t: 0, lastLoser: null, runnerUp: null };
+    for (const id of ids) { const e = this.entities.get(id)!; e.char.hp = maxHp(posOf(e.char.tuvi)); }
+    this.fx.push({ t: 'arenaStart', realm, ids });
+    return true;
+  }
+
+  private tickArena(dt: number) {
+    const a = this.arena!;
+    if (this.boss || this.invasion) { this.arena = null; return; }
+    if (a.current) {
+      a.t += dt;
+      const [x, y] = a.current.map((id) => this.entities.get(id)) as [Entity | undefined, Entity | undefined];
+      if (!x || !y) { // một người rời LIVE: người còn lại thắng
+        const win = x ?? y; this.arenaMatchDone(win ? win.char.id : null, (x ? y : x)?.char.id ?? a.current[x ? 1 : 0]); return;
+      }
+      if (x.mode === 'wander' && y.mode === 'wander') { x.mode = y.mode = 'meet'; x.foe = y; y.foe = x; } // bị gián đoạn: ghép lại
+      if (a.t > ARENA.matchTimeout * 3) { // chặn kẹt: bên nhiều HP% hơn thắng
+        const pa = x.char.hp / maxHp(posOf(x.char.tuvi)), pb = y.char.hp / maxHp(posOf(y.char.tuvi));
+        const [w, l] = pa >= pb ? [x, y] : [y, x];
+        this.cancelPair(x); this.arenaMatchDone(w.char.id, l.char.id);
+      }
+      return;
+    }
+    while (a.queue.length >= 2) {
+      const e1 = this.entities.get(a.queue.shift()!), e2 = this.entities.get(a.queue.shift()!);
+      if (e1 && e2) {
+        for (const e of [e1, e2]) { if (e.mode !== 'wander') { e.mode = 'wander'; e.foe = null; } e.char.hp = maxHp(posOf(e.char.tuvi)); e.cool = 0; }
+        e1.mode = e2.mode = 'meet'; e1.foe = e2; e2.foe = e1;
+        a.current = [e1.char.id, e2.char.id]; a.t = 0;
+        this.fx.push({ t: 'arenaMatch', a: e1.char.id, b: e2.char.id, round: a.round, rounds: a.rounds });
+        return;
+      }
+      const alive = e1 ?? e2; if (alive) a.winners.push(alive.char.id); // đối thủ vắng mặt: đi tiếp
+    }
+    if (a.queue.length === 1) { a.winners.push(a.queue.shift()!); }
+    if (a.winners.length >= 2) { a.queue = a.winners; a.winners = []; a.round++; }
+    else if (a.winners.length === 1) this.endArena(a.winners[0]!);
+    else this.endArena(null);
+  }
+
+  private arenaMatchDone(winner: string | null, loser: string | null | undefined) {
+    const a = this.arena; if (!a || !a.current) return;
+    if (!a.current.includes(winner ?? '') || (loser && !a.current.includes(loser))) return; // trận này không thuộc Lôi Đài
+    if (winner) a.winners.push(winner);
+    a.lastLoser = loser ?? null;
+    if (a.round === a.rounds && a.queue.length === 0) a.runnerUp = loser ?? null;
+    a.current = null; a.t = 0;
+    if (a.queue.length === 0 && a.winners.length === 1) a.runnerUp = loser ?? a.runnerUp; // trận chung kết
+  }
+
+  private endArena(champ: string | null) {
+    const a = this.arena!; this.arena = null;
+    let reward = 0;
+    const give = (id: string | null, frac: number) => {
+      const e = id ? this.entities.get(id) : undefined; if (!e) return;
+      const amt = Math.floor(REALMS[a.realm]!.cap * frac); this.gain(e, amt); reward += amt;
+    };
+    give(champ, ARENA.championCapFrac); give(a.runnerUp, ARENA.runnerUpCapFrac);
+    this.fx.push({ t: 'arenaEnd', champion: champ, runnerUp: a.runnerUp, reward });
+  }
+
   /** Mở Bí Cảnh ở chỗ ngẫu nhiên; những người đi dạo gần nhất bị thu hút. Trả true nếu mở được. */
   startGate(): boolean {
     this.nextGateAt = this.time + BI_CANH.minSpawnGap + this.expo(BI_CANH.meanSpawnSeconds - BI_CANH.minSpawnGap);
@@ -310,17 +393,19 @@ export class Game {
       this.secClock -= s;
       for (const e of this.entities.values()) this.gain(e, TU_VI.perSecond * linhCanMult(e.char.linhCan) * s);
     }
-    if (this.bossEnabled && !this.boss && !this.invasion && !this.gate && this.time >= this.nextGateAt && this.entities.size >= BI_CANH.minPlayers) this.startGate();
+    if (this.bossEnabled && !this.boss && !this.invasion && !this.gate && !this.arena && this.time >= this.nextArenaAt && !this.startArena()) this.nextArenaAt = this.time + 20; // chưa đủ người rảnh: thử lại sau 20 giây
+    if (this.arena) this.tickArena(dt);
+    if (this.bossEnabled && !this.boss && !this.invasion && !this.gate && !this.arena && this.time >= this.nextGateAt && this.entities.size >= BI_CANH.minPlayers) this.startGate();
     if (this.gate) this.tickGate();
     if (this.bossEnabled && !this.boss && !this.invasion && this.time >= this.nextBlessAt && this.entities.size >= BLESS.minPlayers) this.startBless();
     if (this.rainUntil > 0 && this.time >= this.rainUntil) { this.rainUntil = 0; this.fx.push({ t: 'rainEnd' }); }
-    if (this.bossEnabled && !this.boss && !this.invasion && this.time >= this.nextBossAt && this.entities.size >= BOSS.minPlayers) this.spawnBoss();
-    if (this.invasionEnabled && !this.boss && !this.invasion && this.time >= this.nextInvasionAt && this.eventPlayers().length >= INVASION.minPlayers) this.startInvasion();
+    if (this.bossEnabled && !this.boss && !this.invasion && !this.arena && this.time >= this.nextBossAt && this.entities.size >= BOSS.minPlayers) this.spawnBoss();
+    if (this.invasionEnabled && !this.boss && !this.invasion && !this.arena && this.time >= this.nextInvasionAt && this.eventPlayers().length >= INVASION.minPlayers) this.startInvasion();
     if (this.boss) this.tickBoss(dt);
     else if (this.invasion) this.tickInvasion(dt);
     else {
       this.pairTimer -= dt;
-      if (this.pairTimer <= 0) { this.pairTimer = DUEL.pairEvery; this.pairUp(); }
+      if (this.pairTimer <= 0) { this.pairTimer = DUEL.pairEvery; if (!this.arena) this.pairUp(); } // đang Lôi Đài: chỉ có các trận của Lôi Đài
     }
     this.crowdTimer -= dt;
     if (this.crowdTimer <= 0) { this.crowdTimer = 1; this.refreshCrowd(); }
@@ -491,6 +576,7 @@ export class Game {
     w.foe = l.foe = null; w.fightT = l.fightT = 0;
     this.toZone(l, l.pos); // người thua biến về Khu Tu Luyện
     this.duelsFinished++;
+    this.arenaMatchDone(w.char.id, l.char.id);
   }
 
   // ---------- Ma Vực Sâm Lấn ----------
