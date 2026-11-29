@@ -1,5 +1,5 @@
 /**
- * Nút xem thử cho PO: bật tay Boss hoặc Ma Vực Sâm Lấn. Chỉ là một nút nhỏ ở mép phải dưới, bấm mới mở
+ * Nút xem thử cho PO: bật tay Boss hoặc Ma Vực Xâm Lấn. Chỉ là một nút nhỏ ở mép phải dưới, bấm mới mở
  * (nguyên tắc "game là chính"). Không phải tính năng cho người xem LIVE: ẩn bằng ?test=0.
  */
 export type TestEvent = 'boss' | 'invasion';
@@ -43,7 +43,7 @@ export function mountTestPanel(api: TestPanelApi, root: HTMLElement = document.b
     menu.appendChild(b);
   };
   add('Gọi Boss', 'boss');
-  add('Ma Vực Sâm Lấn', 'invasion');
+  add('Ma Vực Xâm Lấn', 'invasion');
   toggle.onclick = () => setOpen(!open);
   box.append(note, menu, toggle);
   root.appendChild(box);

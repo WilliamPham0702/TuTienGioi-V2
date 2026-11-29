@@ -213,7 +213,7 @@ describe('Luật PO 29/11: đối thủ cùng Đại Cảnh, Boss đánh theo c�
     }
   });
 
-  it('Ma Vực Sâm Lấn: chia đôi, đánh nhau, thưởng theo sát thương không trần, giải trừ ma khí', () => {
+  it('Ma Vực Xâm Lấn: chia đôi, đánh nhau, thưởng theo sát thương không trần, giải trừ ma khí', () => {
     const g = new Game(5, false, false);
     fill(g, 20);
     for (const e of g.entities.values()) { e.mode = 'wander'; e.cool = 99; e.char.tuvi = 400 + e.char.id.length * 3; }
@@ -226,7 +226,7 @@ describe('Luật PO 29/11: đối thủ cùng Đại Cảnh, Boss đánh theo c�
     for (let i = 0; i < 4000 && g.invasion; i++) { g.tick(); fx = fx.concat(g.drainFx()); }
     expect(g.invasion).toBeNull();
     expect(g.invasionsDone).toBe(1);
-    const end = fx.find((f) => f.t === 'invEnd') as { winner: string; reward: number } | undefined;
+    const end = fx.find((f) => f.t === 'invBless') as { winner: string; reward: number } | undefined;
     expect(end).toBeTruthy();
     expect(end!.reward).toBeGreaterThan(0);
     expect(fx.some((f) => f.t === 'invHit')).toBe(true);
@@ -234,7 +234,7 @@ describe('Luật PO 29/11: đối thủ cùng Đại Cảnh, Boss đánh theo c�
     expect([...g.entities.values()].some((e) => e.char.tuvi > before.get(e.char.id)! + 10)).toBe(true);
   });
 
-  it('Bên lực chiến cao hơn thắng Ma Vực Sâm Lấn', () => {
+  it('Bên lực chiến cao hơn thắng Ma Vực Xâm Lấn', () => {
     const wins = { strong: 0, weak: 0 };
     for (let seed = 1; seed <= 8; seed++) {
       const g = new Game(seed, false, false);

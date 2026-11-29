@@ -4,7 +4,7 @@ Claude sở hữu và cập nhật file này sau mỗi việc. Trạng thái: [x
 Cập nhật lần cuối: 2026-11-29 (tối), sau PR #45.
 
 ## Đã làm
-- [x] Chốt luật chơi (GDD 2.5, Decision Log đến D-045)
+- [x] Chốt luật chơi (GDD 2.6, Decision Log đến D-046)
 - [x] Lõi mô phỏng (`packages/core`): Tu Vi, Linh Căn, đột phá, Top 10, PvP tự động cùng Đại Cảnh, Boss chung, lưu SQLite, chống trùng sự kiện, 36 test; 1000 người chạy 1 phút game trong khoảng 1,3 giây
 - [x] Người mới vào: HP 0, ngồi hồi ở Khu Tu Luyện (sân cầu thang dưới trái, đúng tâm bệ tròn); nhân vật demo WilliamPham là PO
 - [x] Ảnh nền gốc, vùng cấm đi lại tách từ ảnh (`tools/build_walkgrid.py`), nhân vật nhỏ lại theo phối cảnh
@@ -15,14 +15,14 @@ Cập nhật lần cuối: 2026-11-29 (tối), sau PR #45.
 - [x] 10 kỹ năng theo Đại Cảnh, hiệu ứng kế thừa, chí mạng, tim và bình luận bay
 
 ## Đang làm dở
-Nút bật tay Boss / Ma Vực Sâm Lấn. Nhánh `claude/nut-thu-su-kien` (PR nháp, CHƯA merge).
-- Đã xong: `Game.summonBoss()`, nút "Thử sự kiện" ở mép phải dưới (`client/src/testpanel.ts`, ẩn bằng `?test=0`), camera quay tới sự kiện ngay.
-- Đã kiểm tra: `bun test` 40/40 (không phải vitest); tsc riêng `core/src/index.ts` và `testpanel.ts` đạt; bấm thử nút trong Chromium với lõi game thật, trên trang giả (không có Phaser).
-- CHƯA kiểm tra (phiên cũ không cài được thư viện): 2 lệnh tsc theo CLAUDE.md, `npx vitest run`, build client, chụp ảnh game thật, bản chạy thử cho PO.
-- Bước kế tiếp: trong phiên cài được thư viện: `npm ci`, chạy đủ 4 lệnh, chụp màn dọc + ngang lúc có Boss và Ma Vực (kiểm tra nút không đè khung chat/HUD, camera chuyển đúng), rồi merge và đăng bản chạy thử.
+Nhánh `claude/chat-thongbao-mavuc` (PR nháp vào `main`, CHƯA merge). Gồm cả PR #47: chỉ merge PR mới, rồi đóng #47.
+- Đã xong: nút "Thử sự kiện" (ẩn bằng `?test=0`); chat 5 dòng (dòng chat giữ 12 giây); thông báo đột phá và đấu pháp cùng 3 giây; đổi tên Ma Vực Xâm Lấn; trình tự mới (`client/src/invasionView.ts`); sửa lỗi tim làm trận ngắn còn khoảng 18 giây; GDD 2.6, D-046.
+- Đã kiểm tra: `bun test` đạt hết (không phải vitest); tsc với Phaser giả: chỉ còn 1 lỗi ở `art.ts` do bản giả thiếu `Phaser.Display`; nút thử đã bấm trên trang giả (trước đợt sửa này).
+- CHƯA kiểm tra (không cài được thư viện): 2 lệnh tsc theo CLAUDE.md, `npx vitest run`, build client, xem game thật, bản chạy thử cho PO.
+- Bước kế tiếp: phiên cài được thư viện: `npm ci`, chạy đủ 4 lệnh, chụp màn dọc + ngang từng pha Ma Vực, chat 5 dòng (không đè nút thử và thông tin khác), thông báo đấu pháp (chữ dài có tràn/chồng không), màn dọc có thấy đủ hai phe không; rồi merge và đăng bản chạy thử.
 
 ## Việc tiếp theo (gợi ý, thứ tự ưu tiên)
-1. [~] Nút/đường dẫn bật tay sự kiện (Boss, Ma Vực Sâm Lấn) để PO xem thử nhanh
+1. [~] Nút/đường dẫn bật tay sự kiện (Boss, Ma Vực Xâm Lấn) để PO xem thử nhanh
 2. [ ] Màn dọc điện thoại: chỉ thấy khoảng 1/4 bề ngang bản đồ, tìm cách để PO thấy hai bên đánh nhau và Boss đủ rõ
 3. [ ] Các sự kiện đề xuất trong GDD mục 20.2 (Thiên Kiếp, Mưa Linh Khí, Bí Cảnh, Trăng Máu, Lôi Đài, Tiên Nhân Ban Phúc): hỏi PO chọn cái nào trước
 4. [ ] Tin lọt Top 10 và mốc thắng liên tiếp hiện nay không có chỗ hiển thị (đã bỏ dòng chạy chữ): hỏi PO muốn nổi trên đầu như tin thắng không
