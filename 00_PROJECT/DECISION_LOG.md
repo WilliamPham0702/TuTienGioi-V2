@@ -81,3 +81,12 @@ The PO confirmed the updated game direction through Questions 1–167 on 2026-11
 - All unapproved balance values and implementation details remain TUNABLE/OPEN; no proposal becomes an approved decision by appearing in the GDD.
 
 Conflict mapping: `00_PROJECT/GDD_CONFLICT_REPORT_2026-11-29.md`.
+
+## PO decisions — 2026-11-29 (asset AI và bản đồ thế giới)
+
+Bản ghi các quyết định PO đưa ra trong cuộc hội thoại ngày 2026-11-29. Append-only; không sửa các dòng cũ.
+
+| ID | Topic | Decision / status | Owner | Date |
+|---|---|---|---|---|
+| D-031 | Asset hình ảnh do AI tạo | Chấp nhận asset do AI tạo cho **bản đồ thế giới và cảnh nền**. Nhân vật và hiệu ứng vẫn do Claude vẽ vector gốc. Mọi asset AI phải ghi nguồn gốc trong `ART_RESEARCH/ASSET_LICENSE_MANIFEST.md`. Việc kiểm tra điều khoản sử dụng của công cụ tạo ảnh do PO thực hiện. Không mở rộng cho nhân vật/hiệu ứng nếu PO chưa duyệt. | Product Owner | 2026-11-29 |
+| D-032 | Bản đồ "Thiên Cung Giữa Mây Ngàn" | File `Assets/World Map/Thiên Cung Giữa Mây Ngàn.png` (ChatGPT tạo) được dùng làm **nền tạm cho Vertical Slice**. Chưa phải bản đồ cuối: cần bản độ phân giải cao hơn, tách lớp parallax, bản cắt theo tỷ lệ khung hình (điện thoại dọc, iPad, PC) và mặt nạ vùng đi được. | Product Owner | 2026-11-29 |
