@@ -671,18 +671,22 @@ Giới hạn chống spam: gộp tin cùng loại trong cùng một giây; khi q
 
 **CONFIRMED — PO 2026-11-29 (chiều):** PO sẽ bổ sung sự kiện về sau; AI đề xuất trước. Mọi sự kiện: PvP và Boss tạm dừng trong lúc sự kiện chạy; người vào LIVE giữa chừng chỉ xem (an toàn, không tính thưởng) hoặc vào phe theo quy tắc từng sự kiện; người rời LIVE giữ phe; tối đa một sự kiện thế giới tại một thời điểm.
 
-### 20.1 Ma Vực Sâm Lấn (trước đây gọi “Hóa Ma”) (**CONFIRMED — PO 2026-11-29; số liệu AI đề xuất**)
+### 20.1 Ma Vực Xâm Lấn (tên cũ “Ma Vực Sâm Lấn” **SUPERSEDED**; trước nữa là “Hóa Ma”) (**CONFIRMED — PO 2026-11-29; số liệu AI đề xuất**)
 
-Diễn biến:
-1. **Ma Vực xâm chiếm:** một nửa số người chơi đang có mặt (chọn ngẫu nhiên) bị **hóa ma**: ma khí xoay quanh người, đổi màu hào quang. Một nửa còn lại là **Tu sĩ**.
-2. **Tiêu diệt Ma Vực:** sau khi hóa ma thành công. Tu sĩ đứng về **một bên màn hình**, Ma đứng bên còn lại. Mỗi bên có **thanh máu tổng** (tổng HP cả phe) hiển thị rõ. Hai bên tự chiến đấu lẫn nhau. **Bên có lực chiến cao hơn sẽ thắng.**
-3. **Tiên Đế giáng lâm:** sau trận (bên nào thắng cũng vậy), ánh hào quang tràn khắp màn hình.
-4. **Thưởng:** bên thắng nhận Tu Vi bằng **100%** sát thương mình đã gây ra; bên thua nhận **50%** sát thương đã gây ra và được **giải trừ ma khí**, trở lại người thường.
-5. Game trở về trạng thái bình thường, không còn Ma Giới.
+Diễn biến (trình tự **CONFIRMED — PO 2026-11-29, D-046**):
+1. **Thông báo sự kiện:** màn hình tối xuống, chữ to “MA VỰC XÂM LẤN”. Một nửa số người chơi đang có mặt (chọn ngẫu nhiên) bị **hóa ma**: ma khí xoay quanh người, đổi màu hào quang. Một nửa còn lại là **Tu sĩ**.
+2. **Dàn trận:** Tu sĩ về **một bên màn hình**, người bị ma hóa về bên còn lại.
+3. **Chữ “CHIẾN ĐẤU”** hiện to. Sau chữ này màn hình **trở về bình thường** (người bị ma hóa đã có hiệu ứng riêng nên không cần phủ tối).
+4. **Giao chiến:** mỗi bên có **thanh máu tổng** (tổng HP cả phe). Hai bên tự đánh nhau. **Bên có lực chiến cao hơn sẽ thắng.**
+5. **Công bố thắng thua:** Tu sĩ thắng thì thông báo **tươi sáng**; Ma Vực thắng thì thông báo **tối**. Người bị ma hóa vẫn còn ma khí ở bước này.
+6. **Tiên Đế giáng lâm:** sau công bố (bên nào thắng cũng vậy), ánh hào quang tràn khắp màn hình, giải trừ ma khí và phát thưởng.
+7. **Thưởng:** bên thắng nhận Tu Vi bằng **100%** sát thương mình đã gây ra; bên thua nhận **50%**.
+8. Game trở về trạng thái bình thường.
 
 **PROPOSED/TUNABLE (AI):**
 - Điều kiện kích hoạt: tối thiểu 8 người đang đi dạo/đánh nhau; mỗi khoảng ~5–15 phút (ngẫu nhiên, trung bình ~15 phút), không trùng Boss (Boss đang có mặt thì sự kiện chờ).
-- Các pha: ma khí xâm chiếm 6 giây → hai bên về hai phía tâm bản đồ 5 giây → đánh nhau (~40 giây nếu cân sức, tối đa 120 giây) → Tiên Đế giáng lâm 7 giây.
+- Các pha: thông báo + ma khí xâm chiếm 6 giây → dàn trận 5 giây → chữ CHIẾN ĐẤU 3,5 giây → đánh nhau (~40 giây nếu cân sức, tối đa 120 giây) → công bố thắng thua 5 giây → Tiên Đế giáng lâm 7 giây.
+- Tim trong lúc đánh làm tung chiêu nhanh hơn, mỗi đòn nhẹ đi tương ứng, nên tim không rút ngắn trận. Tu Vi tăng trong trận vẫn làm đòn mạnh hơn.
 - Lực chiến mỗi phe = tổng sức tấn công của các thành viên; phe có lực chiến cao hơn gây sát thương nhanh hơn nên thắng. Thanh máu tổng mỗi phe = tổng HP tối đa của phe, hiện ở đầu màn hình (Tu sĩ trái, Ma Vực phải).
 - **CONFIRMED — PO 2026-11-29: KHÔNG có trần Tu Vi.** Gây sát thương bao nhiêu nhận bấy nhiêu (thắng ×1, thua ×0,5). **SUPERSEDED:** “có trần mỗi người”.
 - Người đang ngồi hồi phục ở Khu Tu Luyện (HP = 0) và người vào giữa sự kiện: không tham gia, không bị hóa ma, không nhận thưởng.
@@ -701,6 +705,7 @@ Diễn biến:
 
 - **1.0 (2026-11-27):** đồng bộ checkpoint 2026-11-26; gameplay 2.5D, offline BOT, Boss L1–L7, challenge/chức vụ.
 - **2.0 (2026-11-29):** cập nhật theo quyết định PO đến Câu 167; bản hợp nhất ban đầu ghi sai định dạng 3D toàn phần. Định dạng 2.5D được PO xác nhận lại và sửa trong bản hiệu chỉnh sau; các hệ thống gameplay PvP 1v1, Boss cộng đồng, offline pause, Top 10 realtime và HUD tối giản vẫn được giữ nguyên.
+- **2.6 (2026-11-29 tối):** đổi tên thành Ma Vực Xâm Lấn; trình tự mới có thông báo sự kiện, chữ CHIẾN ĐẤU, màn hình sáng lại khi đánh, công bố thắng thua trước Tiên Đế giáng lâm (20.1); khung chat LIVE tối đa 5 dòng (**SUPERSEDED** 3 dòng ở 2.5); thông báo thắng/thua đấu pháp và đột phá cùng hiện 3 giây.
 - **2.5 (2026-11-29 tối):** bỏ dòng tin chạy chữ dưới Top 10 (**SUPERSEDED** 10.4); “A đã thắng B trong trận đấu pháp” hiện nổi trên đầu người thắng rồi tan, giống báo đột phá; tên nhân vật in đậm, cảnh giới in nghiêng mỗi Đại Cảnh một màu; bỏ chữ “Khu Tu Luyện”; thanh máu dời xuống chân để không che tên; khung chat LIVE tối đa 3 dòng, thấp, góc dưới trái.
 - **2.4 (2026-11-29 tối):** sự kiện Ma Vực Sâm Lấn (đổi tên từ Hóa Ma), thưởng Tu Vi không trần; Khu Tu Luyện đặt đúng tâm bệ tròn ở sân bậc thang; Boss và sự kiện xuất hiện đúng tâm vòng tròn đồng tâm giữa bản đồ.
 - **2.3 (2026-11-29 chiều tối):** game là chính, bỏ bảng tin che màn hình; thông báo thắng chạy chữ dưới Top 10, người vào game hiện trong khung chat; màn dọc lấp đầy màn hình; chỉ Top 1 có hào quang Phật, bỏ mão.

@@ -38,7 +38,7 @@ Cập nhật GDD (phần liên quan + dòng mới ở mục "Lịch sử phiên 
 
 ## Thử cục bộ
 - Bản chạy: `cd packages/client && npx vite preview --port 4173 --host 127.0.0.1` (sau khi build).
-- Tham số URL: `?bots=40` số bot, `?speed=3` tăng tốc, `?me=<id>` nhân vật người xem, `?seed=7`, `?bg=vector` về nền vector cũ.
+- Tham số URL: `?bots=40` số bot, `?speed=3` tăng tốc, `?me=<id>` nhân vật người xem, `?seed=7`, `?bg=vector` về nền vector cũ, `?test=0` ẩn nút "Thử sự kiện".
 - Trong trình duyệt: `window.__ttg.sim` là Game, `.scene` là cảnh. Ví dụ ép sự kiện: `__ttg.sim.startInvasion()`.
 
 ## Nguyên tắc thiết kế PO đã nhấn mạnh (đừng vi phạm)

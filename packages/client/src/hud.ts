@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { REALMS } from '@ttg/core';
+import { invasionView } from './invasionView';
 import type { WorldScene } from './scene';
 
 const FONT = '"Noto Sans","Segoe UI",system-ui,sans-serif';
@@ -22,7 +23,9 @@ export class HudScene extends Phaser.Scene {
   private glow!: Phaser.GameObjects.Rectangle; // ánh sáng Tiên Đế Giáng Lâm
   private rays!: Phaser.GameObjects.Image;
   private invText!: Phaser.GameObjects.Text;
-  private blessAt = -1;
+  private bigTitle!: Phaser.GameObjects.Text; // chữ to giữa màn hình trong sự kiện Ma Vực
+  private bigSub!: Phaser.GameObjects.Text;
+  private bigKey = '';
   private u = 1;
   private newsItems: { text: string; color: string; born: number }[] = [];
   private newsDirty = false;
@@ -45,6 +48,8 @@ export class HudScene extends Phaser.Scene {
     this.rays = this.add.image(0, 0, 'halo').setTint(0xffe9a0).setAlpha(0).setBlendMode(Phaser.BlendModes.ADD);
     this.invText = this.add.text(0, 0, '', { ...st, color: '#ffffff' }).setOrigin(0.5, 0);
     this.banner = this.add.text(0, 0, '', { ...st, color: '#ffd87a' }).setOrigin(0.5).setAlpha(0);
+    this.bigTitle = this.add.text(0, 0, '', { ...st, fontStyle: 'bold' }).setOrigin(0.5).setAlpha(0);
+    this.bigSub = this.add.text(0, 0, '', { ...st, align: 'center' }).setOrigin(0.5, 0).setAlpha(0);
     this.newsStrip = this.add.graphics();
     this.newsText = this.add.text(0, 0, '', { ...st, color: '#ffe9a8' }).setOrigin(0, 0.5);
     this.w.events.on('news', (t: string, c: string) => this.news(t, c));
@@ -72,7 +77,26 @@ export class HudScene extends Phaser.Scene {
     this.bossName.setFontSize(Math.round(14 * u)).setStroke('#0a0f1c', Math.round(3 * u)).setPosition(W / 2, sy2 + sh2 + 3 * u);
     this.shade.setSize(W, H); this.glow.setSize(W, H); this.rays.setPosition(W / 2, H * 0.4).setScale(Math.max(W, H) / 60);
     this.invText.setFontSize(Math.round((p ? 11 : 12) * u)).setStroke('#0a0f1c', Math.round(2.5 * u)).setPosition(W / 2, sy2 + sh2 + 3 * u);
+    this.bigTitle.setFontSize(Math.round((p ? 34 : 54) * u)).setStroke('#0a0f1c', Math.round(6 * u)).setPosition(W / 2, H * 0.34);
+    this.bigSub.setFontSize(Math.round((p ? 13 : 18) * u)).setStroke('#0a0f1c', Math.round(3.5 * u)).setWordWrapWidth(W * 0.9).setPosition(W / 2, H * 0.34 + (p ? 28 : 44) * u);
+    this.bigKey = ''; // đổi cỡ màn hình: tính lại độ co chữ
     this.banner.setFontSize(Math.round((p ? 22 : 36) * u)).setStroke('#0a0f1c', Math.round(4 * u)).setPosition(W / 2, H * 0.36);
+  }
+
+  /** Chữ to của sự kiện: bật nảy khi đổi nội dung, tự co để không tràn mép màn hình dọc. */
+  private showBig(title: string, sub: string, color: string) {
+    const key = title + '|' + sub;
+    if (key === this.bigKey) return;
+    const newTitle = !this.bigKey.startsWith(title + '|');
+    this.bigKey = key;
+    this.tweens.killTweensOf(this.bigTitle);
+    if (!title) { this.bigTitle.setAlpha(0); this.bigSub.setAlpha(0); return; }
+    this.tweens.killTweensOf(this.banner); this.banner.setAlpha(0);
+    this.bigTitle.setText(title).setColor(color).setAlpha(1);
+    this.bigSub.setText(sub).setAlpha(1);
+    const fit = Math.min(1, (this.scale.width * 0.94) / this.bigTitle.width);
+    this.bigTitle.setScale(newTitle ? fit * 0.5 : fit);
+    if (newTitle) this.tweens.add({ targets: this.bigTitle, scale: fit, duration: 350, ease: 'Back.Out' });
   }
 
   /** Tin chạy ngay dưới Top 10: ai thắng ai, đột phá, hạ Boss... (không chiếm chỗ của game; người vào game đã hiện trong khung chat của LIVE). */
@@ -98,14 +122,14 @@ export class HudScene extends Phaser.Scene {
   }
 
   private chat: Phaser.GameObjects.Text[] = [];
-  /** Khung chat LIVE nhỏ gọn ở góc dưới trái: tối đa 3 dòng, thấp, để màn hình dành cho game. */
+  /** Khung chat LIVE nhỏ gọn ở góc dưới trái: tối đa 5 dòng, thấp, để màn hình dành cho game. */
   private comment(text: string) {
     const u = this.u, H = this.scale.height, lh = 14 * u;
     const t = this.add.text(10 * u, H - 12 * u, text, { fontFamily: FONT, fontSize: Math.round(10 * u) + 'px', color: '#ffffff', stroke: '#0a0f1c', strokeThickness: Math.round(2.5 * u) }).setOrigin(0, 1).setAlpha(0.9);
     for (const o of this.chat) o.y -= lh;
     this.chat.push(t);
-    while (this.chat.length > 3) this.chat.shift()!.destroy();
-    this.tweens.add({ targets: t, alpha: 0, delay: 4500, duration: 800, onComplete: () => { this.chat = this.chat.filter((x) => x !== t); t.destroy(); } });
+    while (this.chat.length > 5) this.chat.shift()!.destroy();
+    this.tweens.add({ targets: t, alpha: 0, delay: 12000, duration: 800, onComplete: () => { this.chat = this.chat.filter((x) => x !== t); t.destroy(); } });
   }
 
   update() {
@@ -142,26 +166,27 @@ export class HudScene extends Phaser.Scene {
       this.bossBar.fillStyle(0x000000, 0.65).fillRoundedRect(x - 2 * u, y - 2 * u, bw + 4 * u, 12 * u, 4 * u);
       this.bossBar.fillStyle(0xe5445c, 1).fillRoundedRect(x, y, bw * f, 8 * u, 3 * u);
     }
-    // Ma Vực Sâm Lấn: hai thanh máu tổng, Tu sĩ bên trái, Ma Vực bên phải
+    // Ma Vực Xâm Lấn: hai thanh máu tổng, Tu sĩ bên trái, Ma Vực bên phải
     const shown = v && v.phase !== 'infect';
     this.invText.setVisible(!!v);
     if (v) {
       const y = (p ? 14 * u : 0) + (p ? 22 : 24) * u + (p ? 19 : 20) * u + 22 * u, gap = 18 * u, bw = (W - 2 * 14 * u - gap) / 2;
       const hf = Math.max(0, v.hp.human / v.maxHp.human), df = Math.max(0, v.hp.demon / v.maxHp.demon);
-      const title = v.phase === 'infect' ? 'MA VỰC SÂM LẤN — ma khí đang xâm chiếm Tu Tiên Giới!' : v.phase === 'form' ? 'MA VỰC SÂM LẤN — hai bên dàn trận' : v.phase === 'battle' ? `TIÊU DIỆT MA VỰC   Tu sĩ ${v.humans.size}  ⚔  Ma ${v.demons.size}` : v.winner === 'human' ? 'TIÊN ĐẾ GIÁNG LÂM — Tu sĩ chiến thắng' : 'TIÊN ĐẾ GIÁNG LÂM — Ma Vực chiến thắng';
-      this.invText.setText(title).setColor(v.phase === 'bless' ? '#ffe9a0' : '#e6c7ff');
+      this.invText.setText(v.phase === 'battle' ? `TIÊU DIỆT MA VỰC   Tu sĩ ${v.humans.size}  ⚔  Ma ${v.demons.size}` : '').setColor('#e6c7ff');
       if (shown) {
         this.bossBar.fillStyle(0x000000, 0.65).fillRoundedRect(14 * u - 2 * u, y - 2 * u, bw + 4 * u, 12 * u, 4 * u).fillRoundedRect(14 * u + bw + gap - 2 * u, y - 2 * u, bw + 4 * u, 12 * u, 4 * u);
         this.bossBar.fillStyle(0x4fd6ff, 1).fillRoundedRect(14 * u + bw * (1 - hf), y, bw * hf, 8 * u, 3 * u); // Tu sĩ cạn dần về phía ngoài
         this.bossBar.fillStyle(0xb04bff, 1).fillRoundedRect(14 * u + bw + gap, y, bw * df, 8 * u, 3 * u);
       }
     }
-    // lớp phủ: tím khi có Ma Vực, vàng chói khi Tiên Đế Giáng Lâm
+    // chữ to và lớp phủ sáng/tối theo từng pha (xem invasionView.ts)
     const t = this.time.now / 1000;
-    const dark = v && v.phase !== 'bless' ? (v.phase === 'infect' ? Math.min(0.32, v.t * 0.08) : 0.22 + Math.sin(t * 3) * 0.03) : 0;
-    this.shade.setAlpha(dark);
-    let g = 0, r = 0;
-    if (v && v.phase === 'bless') { const k = v.t / 7; g = k < 0.15 ? 0.85 * (k / 0.15) : Math.max(0.14, 0.85 - (k - 0.15) * 1.6); r = Math.min(0.9, k * 6) * (k > 0.8 ? Math.max(0, (1 - k) * 5) : 1); }
-    this.glow.setAlpha(g); this.rays.setAlpha(r).setRotation(t * 0.15);
+    const iv = v ? invasionView(v.phase, v.t, v.winner) : null;
+    this.showBig(iv?.title ?? '', iv?.sub ?? '', iv?.color ?? '#ffffff');
+    const ease = Math.min(1, dt * 6); // chuyển sáng/tối êm, khoảng nửa giây
+    const demonWin = v?.phase === 'result' && v.winner === 'demon';
+    this.shade.setFillStyle(demonWin ? 0x0b0214 : 0x2a0a4a, 1).setAlpha(this.shade.alpha + ((iv?.dark ?? 0) - this.shade.alpha) * ease);
+    this.glow.setAlpha(this.glow.alpha + ((iv?.light ?? 0) - this.glow.alpha) * ease);
+    this.rays.setAlpha(this.rays.alpha + ((iv?.rays ?? 0) - this.rays.alpha) * ease).setRotation(t * 0.15);
   }
 }

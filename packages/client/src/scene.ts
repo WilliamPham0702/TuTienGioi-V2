@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { Game, leaderboard, posOf, subStart, realmLabel, REALMS, WORLD, WORLD_CENTER, INVASION, ZONE, ZONE_SEATS, maxHp, sizeMul, SKILLS, type Entity, type Fx } from '@ttg/core';
+import { Game, leaderboard, posOf, subStart, realmLabel, REALMS, WORLD, WORLD_CENTER, ZONE, ZONE_SEATS, maxHp, sizeMul, SKILLS, type Entity, type Fx } from '@ttg/core';
+import { mountTestPanel, type TestEvent } from './testpanel';
 import { ARM_LEN, AURA, CHAR_H, makeBossTexture, makeCharTextures, makeFxTextures, makeGearTextures, SHOULDER } from './art';
 
 interface Meta {
@@ -27,6 +28,8 @@ export type CamMode = 'auto' | 'me' | Shot;
 const NAMES = ['Lăng', 'Hàn', 'Vân', 'Nguyệt', 'Phong', 'Thanh', 'Diệp', 'Tuyết', 'Long', 'Kiếm', 'Mộc', 'Hỏa', 'Thủy', 'Kim', 'Thổ', 'Lam', 'Bạch', 'Mặc', 'Liên', 'Ảnh'];
 const COMMENTS = ['Cố lên!', 'Đánh đi!', 'Tu vi cao quá', 'Đột phá nào', 'Boss kìa', 'Hay quá', 'Theo dõi nha', 'Sắp lên cảnh giới rồi'];
 const PERSP_MIN = 0.4, PERSP_MAX = 0.68;
+/** Thông báo nổi trên đầu (đột phá, thắng/thua đấu pháp) dùng chung thời gian: đứng rõ rồi mới mờ. */
+const NOTICE_MS = 3000, NOTICE_FADE_MS = 800;
 const FONT = '"Noto Sans","Segoe UI",system-ui,sans-serif';
 
 export class WorldScene extends Phaser.Scene {
@@ -88,6 +91,10 @@ export class WorldScene extends Phaser.Scene {
     this.spotlight('williampham');
     (window as unknown as { __ttg: unknown }).__ttg = { sim: this.sim, scene: this };
     this.scale.on('resize', () => this.fitCamera());
+    if (q.get('test') !== '0') mountTestPanel({ // ?test=0 để ẩn nút (khi quay/phát LIVE)
+      trigger: (k) => this.triggerEvent(k),
+      busy: () => !!(this.sim.boss || this.sim.invasion),
+    });
   }
 
   // ---------- Bản đồ + hiệu ứng sống ----------
@@ -217,6 +224,13 @@ export class WorldScene extends Phaser.Scene {
     if (m === 'me') { this.shot = 'mid'; this.shotSeq = 0; this.pickFocusTarget(); this.shotT = 7; }
     else if (m !== 'auto') { this.shot = m; this.pickFocusTarget(); this.shotT = 7; }
     this.events.emit('cam', m);
+  }
+
+  /** Bật tay sự kiện khi xem thử; thành công thì camera quay tới ngay, không chờ hết cảnh đang quay. */
+  triggerEvent(kind: TestEvent): boolean {
+    const ok = kind === 'boss' ? this.sim.summonBoss() : this.sim.startInvasion();
+    if (ok) { this.camMode = 'auto'; this.shot = 'wide'; this.focusZone = false; this.shotT = 0; }
+    return ok;
   }
 
   /** Chọn đối tượng quay: người đang đánh nhau (ưu tiên), không có thì Boss, rồi người đứng đầu; thỉnh thoảng quay Khu Tu Luyện. */
@@ -626,16 +640,16 @@ export class WorldScene extends Phaser.Scene {
       if (major) {
         const beam = this.add.rectangle(p.x, p.y - 110, 14, 230, col, 0.5).setBlendMode(Phaser.BlendModes.ADD).setDepth(7999);
         this.tweens.add({ targets: beam, scaleX: 0.1, alpha: 0, duration: 1000, onComplete: () => beam.destroy() });
-        this.floatText(p.x, this.topY(p) - 50, 'Đột phá!', '#ffe08a', 28);
+        this.floatText(p.x, this.topY(p) - 50, 'Đột phá!', '#ffe08a', 28, NOTICE_MS);
         const bn = this.sim.entities.get(f.id); if (bn && this.started) this.news(`🌟 ${bn.char.name} đột phá lên ${REALMS[Math.min(9, f.realm)]!.name}!`, '#ffe08a');
       }
     } else if (f.t === 'duelEnd') {
       const w = at(f.winner), l = at(f.loser);
-      if (w) this.floatText(w.x, this.topY(w) - 40, `+${f.gain} Tu Vi`, '#5ee08a', 22);
-      if (l && f.loss) this.floatText(l.x, this.topY(l) - 40, `−${f.loss} Tu Vi`, '#c58bff', 20);
+      if (w) this.floatText(w.x, this.topY(w) - 40, `+${f.gain} Tu Vi`, '#5ee08a', 22, NOTICE_MS);
+      if (l && f.loss) this.floatText(l.x, this.topY(l) - 40, `−${f.loss} Tu Vi`, '#c58bff', 20, NOTICE_MS);
       const we = this.sim.entities.get(f.winner), le = this.sim.entities.get(f.loser);
       if (we && le) {
-        if (w) this.floatText(w.x, this.topY(w) - 78, `${we.char.name} đã thắng ${le.char.name} trong trận đấu pháp`, '#ffffff', 20);
+        if (w) this.floatText(w.x, this.topY(w) - 78, `${we.char.name} đã thắng ${le.char.name} trong trận đấu pháp`, '#ffffff', 20, NOTICE_MS);
         if ([3, 5, 10, 20, 50].includes(we.char.pvpWins)) this.news(`🔥 ${we.char.name} đã thắng ${we.char.pvpWins} trận đấu pháp!`, '#ffb36b');
       }
     } else if (f.t === 'bossSpawn') { this.say(`${f.name} giáng thế!`, '#ff9fb2'); this.news(`⚠ ${f.name} · ${REALMS[f.type]!.name} giáng thế! Cùng nhau hạ Boss!`, '#ff9fb2'); }
@@ -648,22 +662,17 @@ export class WorldScene extends Phaser.Scene {
       if (a) this.raiseArm(f.from, a, p, f.realm, f.crit, 55);
       if (this.liveFx < 120) this.time.delayedCall(260, () => this.floatText(p.x + (Math.random() - 0.5) * 24, this.topY(p) - 20, `−${f.dmg}`, f.side === 'demon' ? '#d9a8ff' : '#7fe3ff', f.crit ? 28 : 18));
     } else if (f.t === 'invStart') {
-      this.say('MA VỰC SÂM LẤN!', '#c58bff');
-      this.news(`☠ Ma Vực Sâm Lấn! ${f.demons} Tu sĩ bị ma khí xâm chiếm, ${f.humans} Tu sĩ còn tỉnh táo`, '#c58bff');
+      if (this.camMode === 'auto') { this.shot = 'wide'; this.focusZone = false; this.shotT = 0; } // camera quay tới sự kiện ngay
+      this.news(`☠ Ma Vực Xâm Lấn! ${f.demons} Tu sĩ bị ma khí xâm chiếm, ${f.humans} Tu sĩ còn tỉnh táo`, '#c58bff');
     } else if (f.t === 'invEnd') {
-      this.say('TIÊN ĐẾ GIÁNG LÂM', '#ffe9a0');
-      this.news(f.winner === 'human' ? `✨ Tu sĩ đã đánh bại Ma Vực! Tiên Đế giáng lâm, ma khí tan biến (+${f.reward} Tu Vi chia theo sát thương)` : `✨ Ma Vực thắng thế, nhưng Tiên Đế giáng lâm giải trừ ma khí (+${f.reward} Tu Vi chia theo sát thương)`, '#ffe9a0');
+      this.news(f.winner === 'human' ? '✨ Tu sĩ đã đánh bại Ma Vực!' : '☠ Ma Vực thắng thế!', '#ffe9a0');
       const te = f.top ? this.sim.entities.get(f.top) : undefined;
       if (te) this.news(`💥 ${te.char.name} gây sát thương cao nhất trận Ma Vực: ${f.topDmg}`, '#ffb36b');
-      const v = this.sim.invasion;
-      if (v) {
-        const win = f.winner === 'human' ? v.humans : v.demons;
-        let n = 0;
-        for (const [id, d] of v.damage) {
-          const p = at(id); if (!p || n++ > 30) continue;
-          const amt = Math.floor(d * (win.has(id) ? INVASION.winMul : INVASION.loseMul));
-          if (amt > 0) this.time.delayedCall(Math.random() * 1200, () => this.floatText(p.x, this.topY(p) - 30, `+${amt} Tu Vi`, win.has(id) ? '#ffe08a' : '#9fe8ff', 20));
-        }
+    } else if (f.t === 'invBless') {
+      this.news(`✨ Tiên Đế giáng lâm, ma khí tan biến (+${f.reward} Tu Vi chia theo sát thương)`, '#ffe9a0');
+      for (const g of f.gains.slice(0, 31)) {
+        const p = at(g.id);
+        if (p) this.time.delayedCall(Math.random() * 1200, () => this.floatText(p.x, this.topY(p) - 30, `+${g.amount} Tu Vi`, g.won ? '#ffe08a' : '#9fe8ff', 20));
       }
     } else if (f.t === 'bossHurt') {
       const p = at(f.to); if (p) this.bossStrike(f.to, p, f.dmg);
@@ -678,10 +687,13 @@ export class WorldScene extends Phaser.Scene {
     }
   }
 
-  private floatText(x: number, y: number, s: string, color: string, size: number) {
+  /** `hold` > 0: thông báo cần đọc, giữ rõ chữ trong `hold` ms (tính cả lúc mờ dần). Bỏ trống: số sát thương bay nhanh. */
+  private floatText(x: number, y: number, s: string, color: string, size: number, hold = 0) {
     const fz = Math.max(1, Math.min(2.4, 0.85 / this.camZoom)); // camera xa thì số nổi phải to hơn mới đọc được
     const t = this.add.text(x, y, s, { fontFamily: FONT, fontSize: Math.round(size * fz) + 'px', color, stroke: '#0a0f1c', strokeThickness: 5, fontStyle: 'bold' }).setOrigin(0.5).setDepth(9200);
-    this.tweens.add({ targets: t, y: y - 50, alpha: 0, duration: 1000, ease: 'Cubic.Out', onComplete: () => t.destroy() });
+    if (!hold) { this.tweens.add({ targets: t, y: y - 50, alpha: 0, duration: 1000, ease: 'Cubic.Out', onComplete: () => t.destroy() }); return; }
+    this.tweens.add({ targets: t, y: y - 50, duration: hold, ease: 'Cubic.Out' });
+    this.tweens.add({ targets: t, alpha: 0, delay: hold - NOTICE_FADE_MS, duration: NOTICE_FADE_MS, onComplete: () => t.destroy() });
   }
 
   private drawBoss() {
