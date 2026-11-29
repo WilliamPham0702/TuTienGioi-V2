@@ -20,6 +20,8 @@ export const PIX_CELL_H = 96;
 export const PIX_FEET = 95 / 96;
 export const PIX_SCALE = 1.4;
 /** Trang phục -> số thứ tự nhân vật trên tờ (0-3 hàng trên, 4-7 hàng dưới). */
+/** Nhân vật Tiny Swords: khung 192x192, chân ở khoảng 70% chiều cao khung. */
+export const TS_CELL = 192; export const TS_FEET = 136 / 192; export const TS_SCALE = 1.25;
 export const PIX_CHAR: Record<string, number> = { tap: 6, song: 4, tam: 2, thien: 0, di: 5, tien: 1 };
 export function pixFrame(charIdx: number, dir: number, f: number) {
   return (Math.floor(charIdx / 4) * 4 + dir) * 12 + (charIdx % 4) * 3 + f;
