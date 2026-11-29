@@ -10,7 +10,7 @@ export type GameEvent =
   | { id: string; type: 'leave'; userId: string }
   | { id: string; type: 'hearts'; userId: string; count: number };
 
-/** wander: khám phá/tìm trận; meet: đi tới đối thủ; fight: PvP; boss: đánh Boss; recover: ngồi luyện công trong Khu Tu Luyện; exit: đi ra khỏi khu; event: tham gia sự kiện Ma Vực Sâm Lấn; kiep: đang độ Thiên Kiếp (đứng yên, xong mới lên Đại Cảnh). */
+/** wander: khám phá/tìm trận; meet: đi tới đối thủ; fight: PvP; boss: đánh Boss; recover: ngồi luyện công trong Khu Tu Luyện; exit: đi ra khỏi khu; event: tham gia sự kiện Ma Tôn Xuất Thế; kiep: đang độ Thiên Kiếp (đứng yên, xong mới lên Đại Cảnh). */
 export type Mode = 'wander' | 'meet' | 'fight' | 'boss' | 'recover' | 'exit' | 'event' | 'kiep';
 
 export interface Entity {
@@ -31,10 +31,10 @@ export interface Entity {
   pendingTuVi: number; // Tu Vi kiếm được trong lúc chờ/độ kiếp, cộng sau khi độ kiếp xong
 }
 
-export type InvasionPhase = 'infect' | 'form' | 'battle' | 'bless';
+export type InvasionPhase = 'infect' | 'form' | 'battle' | 'result' | 'bless';
 export type Side = 'human' | 'demon';
 
-/** Trạng thái sự kiện Ma Vực Sâm Lấn. */
+/** Trạng thái sự kiện Ma Tôn Xuất Thế. */
 export interface InvasionState {
   phase: InvasionPhase;
   t: number;
@@ -46,6 +46,7 @@ export interface InvasionState {
   power: Record<Side, number>; // lực chiến (tổng công lực)
   damage: Map<string, number>; // sát thương đã gây của từng người
   scale: number;
+  endFx?: Fx; // thông báo kết thúc, phát sau khi hết giai đoạn 'result'
   winner: Side | null;
   reward: number; // tổng Tu Vi đã phát (sau khi kết thúc)
 }
@@ -87,6 +88,7 @@ export type Fx =
   | { t: 'bless'; id: string; hpBefore: number }
   | { t: 'invStart'; humans: number; demons: number }
   | { t: 'invHit'; from: string; to: string; side: Side; dmg: number; crit: boolean; realm: number; sub: number }
+  | { t: 'invResult'; winner: Side }
   | { t: 'invEnd'; winner: Side; humans: number; demons: number; top: string | null; topDmg: number; reward: number };
 
 const keyOf = (x: number, y: number, size: number) => Math.floor(x / size) * 4096 + Math.floor(y / size);
@@ -564,7 +566,7 @@ export class Game {
     this.arenaMatchDone(w.char.id, l.char.id);
   }
 
-  // ---------- Ma Vực Sâm Lấn ----------
+  // ---------- Ma Tôn Xuất Thế ----------
   /** Những người đủ điều kiện vào sự kiện: đang đi dạo hoặc đánh nhau (người đang ngồi hồi phục thì không). */
   private eventPlayers(): Entity[] {
     return [...this.entities.values()].filter((e) => e.mode === 'wander' || e.mode === 'meet' || e.mode === 'fight');
@@ -620,7 +622,11 @@ export class Game {
       v.phase = 'battle'; v.t = 0;
       for (const e of this.entities.values()) if (e.mode === 'event') e.castTimer = this.rng() * castSeconds(0);
     } else if (v.phase === 'battle') this.tickInvasionBattle(dt);
-    else if (v.phase === 'bless' && v.t >= INVASION.blessSeconds) {
+    else if (v.phase === 'result' && v.t >= INVASION.resultSeconds) { // sau thông báo phe thắng, Tiên Đế mới giáng lâm
+      v.phase = 'bless'; v.t = 0;
+      for (const e of this.entities.values()) if (e.mode === 'event') e.demon = false; // ma khí tan hết
+      if (v.endFx) { this.fx.push(v.endFx); v.endFx = undefined; }
+    } else if (v.phase === 'bless' && v.t >= INVASION.blessSeconds) {
       for (const e of this.entities.values()) if (e.mode === 'event') { e.mode = 'wander'; e.demon = false; e.cool = DUEL.cooldown * (0.6 + this.rng() * 1.2); this.newTarget(e); }
       this.invasion = null; this.invasionsDone++;
       this.nextInvasionAt = this.time + INVASION.minSpawnGap + this.expo(INVASION.meanSpawnSeconds - INVASION.minSpawnGap);
@@ -655,10 +661,10 @@ export class Game {
     if (winner) this.endInvasion(winner);
   }
 
-  /** Tiên Đế Giáng Lâm: thưởng Tu Vi theo sát thương (không trần), giải trừ ma khí. */
+  /** Hết trận: thông báo phe thắng (invResult), 5 giây sau Tiên Đế Giáng Lâm: thưởng Tu Vi theo sát thương (không trần), giải trừ ma khí. */
   private endInvasion(winner: Side) {
     const v = this.invasion!;
-    v.winner = winner; v.phase = 'bless'; v.t = 0;
+    v.winner = winner; v.phase = 'result'; v.t = 0;
     v.hp[winner === 'human' ? 'demon' : 'human'] = Math.max(0, v.hp[winner === 'human' ? 'demon' : 'human']);
     const win = winner === 'human' ? v.humans : v.demons;
     let top: string | null = null, topDmg = 0, reward = 0;
@@ -670,8 +676,8 @@ export class Game {
       if (d > topDmg) { top = id; topDmg = d; }
     }
     v.reward = reward;
-    for (const e of this.entities.values()) if (e.mode === 'event') e.demon = false; // ma khí tan hết
-    this.fx.push({ t: 'invEnd', winner, humans: v.humans.size, demons: v.demons.size, top, topDmg: Math.round(topDmg), reward });
+    this.fx.push({ t: 'invResult', winner });
+    v.endFx = { t: 'invEnd', winner, humans: v.humans.size, demons: v.demons.size, top, topDmg: Math.round(topDmg), reward };
   }
 
   // ---------- Boss ----------

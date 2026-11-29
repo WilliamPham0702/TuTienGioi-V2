@@ -948,13 +948,16 @@ export class WorldScene extends Phaser.Scene {
     } else if (f.t === 'bless') {
       this.blessFx(f.id);
     } else if (f.t === 'invStart') {
-      this.say('MA VỰC SÂM LẤN!', '#c58bff');
-      this.news(`☠ Ma Vực Sâm Lấn! ${f.demons} Tu sĩ bị ma khí xâm chiếm, ${f.humans} Tu sĩ còn tỉnh táo`, '#c58bff');
+      this.say('MA TÔN XUẤT THẾ!', '#c58bff');
+      this.news(`☠ Ma Tôn Xuất Thế! ${f.demons} Tu sĩ bị ma khí xâm chiếm, ${f.humans} Tu sĩ còn tỉnh táo`, '#c58bff');
+    } else if (f.t === 'invResult') {
+      this.say(f.winner === 'human' ? 'TU SĨ CHIẾN THẮNG!' : 'MA TÔN THẮNG THẾ!', f.winner === 'human' ? '#9fe8ff' : '#c58bff');
+      this.news(f.winner === 'human' ? '⚔ Tu sĩ đã đánh bại Ma Tôn!' : '☠ Ma Tôn thắng thế!', f.winner === 'human' ? '#9fe8ff' : '#c58bff');
     } else if (f.t === 'invEnd') {
       this.say('TIÊN ĐẾ GIÁNG LÂM', '#ffe9a0');
-      this.news(f.winner === 'human' ? `✨ Tu sĩ đã đánh bại Ma Vực! Tiên Đế giáng lâm, ma khí tan biến (+${f.reward} Tu Vi chia theo sát thương)` : `✨ Ma Vực thắng thế, nhưng Tiên Đế giáng lâm giải trừ ma khí (+${f.reward} Tu Vi chia theo sát thương)`, '#ffe9a0');
+      this.news(f.winner === 'human' ? `✨ Tiên Đế giáng lâm, ma khí tan biến (+${f.reward} Tu Vi chia theo sát thương)` : `✨ Tiên Đế giáng lâm giải trừ ma khí (+${f.reward} Tu Vi chia theo sát thương)`, '#ffe9a0');
       const te = f.top ? this.sim.entities.get(f.top) : undefined;
-      if (te) this.news(`💥 ${te.char.name} gây sát thương cao nhất trận Ma Vực: ${f.topDmg}`, '#ffb36b');
+      if (te) this.news(`💥 ${te.char.name} gây sát thương cao nhất trận Ma Tôn: ${f.topDmg}`, '#ffb36b');
       const v = this.sim.invasion;
       if (v) {
         const win = f.winner === 'human' ? v.humans : v.demons;
@@ -1028,7 +1031,7 @@ export class WorldScene extends Phaser.Scene {
     const lines = ['TOP 10 TU TIÊN'];
     top.forEach((r, i) => lines.push(`${i + 1}. ${r.name}  ·  ${realmLabel(r.tuvi)}`));
     this.boardRows = lines;
-    this.infoLine = (`Mô phỏng nội bộ · ${this.sim.entities.size} tu sĩ · ${this.sim.duelsFinished} trận PvP · Boss hạ: ${this.sim.bossesKilled} · b5`);
+    this.infoLine = (`Mô phỏng nội bộ · ${this.sim.entities.size} tu sĩ · ${this.sim.duelsFinished} trận PvP · Boss hạ: ${this.sim.bossesKilled} · b6`);
     this.pickFocus();
   }
 }

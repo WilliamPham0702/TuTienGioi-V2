@@ -711,6 +711,7 @@ Diễn biến:
 ## 19. Lịch sử phiên bản
 
 - **3.3 (2026-11-29 tối):** Bí Cảnh Mở Cửa làm xong (D-053).
+- **3.7 (2026-11-29 đêm):** Ma Vực Sâm Lấn đổi tên Ma Tôn Xuất Thế; thêm thông báo phe thắng, 5 giây sau Tiên Đế giáng lâm (D-058). Các chỗ khác trong GDD còn gọi 'Ma Vực Sâm Lấn' là cùng sự kiện này.
 - **3.6 (2026-11-29 tối):** Bỏ Mưa Linh Khí, bỏ Linh Căn, tim không cộng Tu Vi; bỏ nhạc nền tự sinh (D-056).
 - **3.5 (2026-11-29 tối):** Mưa Linh Khí còn 5 giây; âm thanh chỉ giữ nhạc nền + Thiên Kiếp/đột phá (D-055).
 - **3.4 (2026-11-29 tối):** Lôi Đài Đại Cảnh làm xong (D-054). Hết nhóm sự kiện 20.2.
