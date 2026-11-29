@@ -13,7 +13,7 @@
 
 ## 2. Định hướng sản phẩm và hình ảnh
 - Game tu tiên tương tác TikTok LIVE trong một thế giới chung, liên tục và bền vững.
-- Nhân vật Anime 3D; thế giới tu tiên 3D chân thực; hiệu ứng chiến đấu điện ảnh.
+- Định dạng trình bày và gameplay 2.5D: nhân vật chibi/Anime 2.5D, thế giới tu tiên dựng theo lớp có chiều sâu, phối cảnh và hiệu ứng parallax; hiệu ứng chiến đấu điện ảnh.
 - Nhân vật tự động di chuyển, khám phá, chọn mục tiêu và chiến đấu theo GDD.
 - Hệ thống phát triển nhân vật, PvP, Boss, UI/LIVE và tiến trình theo GDD v2.0.
 - Không có hệ thống trang bị hoặc pháp bảo.
@@ -28,7 +28,7 @@
 
 ### Phase 1 — Technical design và Vertical Slice 1
 - Đề xuất kiến trúc phù hợp với GDD và repository sau khi kiểm tra kỹ thuật.
-- Xác định Vertical Slice nhỏ nhất chứng minh pipeline đồ họa 3D, một nhân vật, trạng thái cảnh giới và hành vi tự động trong thế giới thử nghiệm.
+- Xác định Vertical Slice nhỏ nhất chứng minh pipeline đồ họa 2.5D, một nhân vật, trạng thái cảnh giới và hành vi tự động trên mặt phẳng gameplay 2D với cảnh nền nhiều lớp.
 - Đề xuất engine/runtime, rendering, asset pipeline, simulation loop và cấu trúc dữ liệu dựa trên bằng chứng; không mặc định lựa chọn cũ nếu không tương thích.
 - Chuẩn bị tiêu chí nghiệm thu, kiểm thử và hiệu năng.
 - Chỉ bắt đầu implementation sau khi technical brief và phạm vi Vertical Slice được rà soát.

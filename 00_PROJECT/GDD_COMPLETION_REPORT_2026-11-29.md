@@ -30,7 +30,7 @@
 
 ## 2. Key conflicts resolved
 
-- 2.5D art direction → Anime 3D characters + realistic cultivation world + cinematic effects.
+- Art direction: bản hợp nhất ban đầu ghi chuyển 2.5D sang Anime 3D; nội dung này đã được PO đính chính ngày 2026-11-29. Định dạng hiện hành là game 2.5D.
 - Offline BOT/filler population → offline pause and exact state restore.
 - Old Boss L1–L7 and old reward/drop tables → shared Boss rules in SS-20.
 - Old challenge/seat combat → autonomous random-target PvP 1v1 in SS-19.

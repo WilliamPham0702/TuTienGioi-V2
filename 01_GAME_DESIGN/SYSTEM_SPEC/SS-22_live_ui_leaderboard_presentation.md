@@ -6,13 +6,13 @@
 ## 1. Layout principles
 
 **CONFIRMED**
-- The 3D world occupies almost the entire LIVE screen.
+- The 2.5D game scene occupies almost the entire LIVE screen.
 - HUD is minimal and appears only for necessary information.
 - Do not cover characters, combat, Boss HP or critical gameplay information.
 - The Top 10 leaderboard is permanently visible at the top-right.
 - Viewer count and total hearts are shown at the top-left.
 - Floating hearts appear lightly along the left edge.
-- TikTok comments float directly over the 3D world, enter from the bottom and rise sequentially.
+- TikTok comments float directly over the 2.5D game scene, enter from the bottom and rise sequentially.
 - Event notifications appear in the center and disappear after 3 seconds.
 
 ## 2. Top 10 leaderboard
@@ -58,7 +58,7 @@
 ## 5. Comments and hearts
 
 **CONFIRMED**
-- Comments float directly in the 3D world.
+- Comments float directly over the 2.5D game scene.
 - Comments appear from the bottom and rise sequentially.
 - Exact lifetime, speed, concurrency limit and typography are **TUNABLE**; AI/engineering chooses values that preserve readability and do not obscure gameplay.
 - Hearts float lightly along the left edge.
@@ -107,7 +107,7 @@
 
 ## 10. Acceptance tests
 
-1. 3D world remains the dominant screen area.
+1. 2.5D game scene remains the dominant screen area.
 2. Top 10 remains visible at top-right with all five required fields.
 3. Viewer count and hearts appear at top-left.
 4. Top 1 styling includes gold border, crown and glow.
@@ -115,7 +115,7 @@
 6. Rank movement animates smoothly.
 7. Leaving Top 10 removes rank effect immediately.
 8. Highest-realm title and historical titles obey one-row shrink rules.
-9. Comments rise from bottom over the 3D world.
+9. Comments rise from bottom over the 2.5D game scene.
 10. Hearts float along the left edge.
 11. Center event notification auto-dismisses after 3 seconds.
 12. Boss HUD contains only name and HP bar.

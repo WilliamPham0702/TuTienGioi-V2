@@ -9,7 +9,7 @@
 
 - TikTok LIVE interactive cultivation game in one shared persistent world.
 - Characters are autonomous: AI controls movement, target selection, attacks and skills.
-- Visual direction: Anime 3D characters + realistic cultivation world + cinematic effects.
+- Visual direction hiện hành (PO correction 2026-11-29): game 2.5D; nhân vật chibi/Anime 2.5D, thế giới tu tiên nhiều lớp có chiều sâu/parallax, hiệu ứng điện ảnh.
 - One seamless continent with mountains, forests, rivers, lakes and immortal landscapes.
 - Environment is scenic; no complex terrain interaction, gathering or environmental secrets.
 - No equipment and no pháp bảo.
@@ -134,11 +134,11 @@ Existing pill values remain inherited until a newer PO decision changes them: T�
 
 ## 8. LIVE UI and audio
 
-- 3D world occupies almost the entire screen; minimal HUD.
+- 2.5D game scene occupies almost the entire screen; minimal HUD.
 - Viewer count and total hearts at top-left.
 - Top 10 at top-right.
 - Hearts float lightly along left edge.
-- Comments float over 3D world from bottom to top.
+- Comments float over the 2.5D game scene from bottom to top.
 - Important notices centered for 3 seconds.
 - Boss HUD only Boss name and HP bar.
 - Damage numbers show on Boss/player; multi-target feedback simultaneous.
@@ -167,7 +167,7 @@ Existing pill values remain inherited until a newer PO decision changes them: T�
 ## 11. Superseded legacy rules
 
 The following 2026-11-26 rules are no longer current where they conflict:
-- 2.5D character art direction → replaced by Anime 3D + realistic cultivation world.
+- Bản checkpoint ban đầu ghi 2.5D bị thay bằng Anime 3D; đây là sai lệch đã được PO đính chính ngày 2026-11-29. Định dạng hiện hành: game 2.5D.
 - Offline player-owned BOT and filler BOT population → replaced by pause/save on offline.
 - Boss L1–L7 weighted spawn, 5-minute despawn for L4–L7, old item drop/quality tables and old damage-share formula → replaced by shared Boss rules above.
 - PvP challenge/seat-holding/Trưởng Lão/Trưởng Phái/Tông Chủ combat as core loop → replaced by autonomous random-target 1v1 PvP.
@@ -190,3 +190,8 @@ The following 2026-11-26 rules are no longer current where they conflict:
 - Render population, tick rates, FPS and stress-test target.
 - Economy, guild, NPC, trading and post-Tiên-Cảnh systems: not in current core loop until explicitly reconciled.
 
+
+
+## PO correction — 2026-11-29 (supersedes visual-format wording above)
+
+The Product Owner explicitly reaffirmed that TuTienGioi is a **2.5D game**, not a full 3D game. The earlier 3D wording in this checkpoint was an editorial/design error and is superseded. Current art direction: chibi/Anime 2.5D characters, layered cultivation scenery with depth and parallax, gameplay on a 2D plane, wide fixed camera with only brief approved cinematic focus exceptions. This correction affects visual format and rendering presentation only; all compatible gameplay decisions in this checkpoint remain unchanged.
