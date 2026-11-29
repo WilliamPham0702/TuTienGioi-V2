@@ -240,6 +240,7 @@ Ngưỡng Tu Vi tích lũy cũ đã xác nhận:
 - Khi lên Đại Cảnh mới, kỹ năng cũ không còn là kỹ năng độc lập có thể chọn; chỉ số và hiệu ứng cũ được kế thừa/cộng vào kỹ năng mới.
 - Kỹ năng mới giữ hiệu ứng riêng và mang dấu ấn hình ảnh của toàn bộ kỹ năng cũ.
 - Khi tung kỹ năng, các hiệu ứng kế thừa xuất hiện đồng thời.
+- **CONFIRMED — PO 2026-11-29 (D-048):** hiệu ứng chiêu đa dạng theo Đại Cảnh và bao quanh nhân vật (tụ khí quanh người ra chiêu, nổ quanh mục tiêu); không dùng tia thẳng lên trời, thứ chỉ dành cho đột phá. Cùng Đại Cảnh thì chiêu và hiệu ứng giống nhau.
 - Tăng cấp kỹ năng theo Tiểu Cảnh chỉ tăng sát thương, không tăng hình ảnh hoặc tầm đánh.
 - Kỹ năng chỉ đánh một mục tiêu: người chơi trong PvP hoặc Boss trong trận Boss.
 - Kỹ năng có thể tung từ mọi khoảng cách; không cần áp sát.
@@ -707,6 +708,7 @@ Diễn biến:
 
 ## 19. Lịch sử phiên bản
 
+- **2.8 (2026-11-29 tối):** hiệu ứng kỹ năng riêng cho từng Đại Cảnh, bao quanh nhân vật; tia lên trời chỉ dành cho đột phá (D-048).
 - **2.7 (2026-11-29 tối):** Thiên Kiếp chỉ cho 2 Đại Cảnh cuối (D-047); tia sáng đột phá (cả Tiểu Cảnh) bắn vượt khỏi màn hình; mưa hoa (Đại Cảnh 1-6) hoặc mưa sao (7-10); bỏ vạch nối cặp đấu dưới đất.
 - **2.6 (2026-11-29 tối):** độ Thiên Kiếp xong mới lên Đại Cảnh (D-046, **SUPERSEDED** câu "chỉ cần đạt ngưỡng" ở 4.3); Thiên Kiếp toàn màn hình, cột sáng cao, mưa hoa/sao; PvP đứng đối diện cách nhau, mỗi cặp một màu; thanh máu trên đầu, Top 10 sát mép trên.
 - **1.0 (2026-11-27):** đồng bộ checkpoint 2026-11-26; gameplay 2.5D, offline BOT, Boss L1–L7, challenge/chức vụ.
