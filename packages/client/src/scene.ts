@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { Game, leaderboard, posOf, subStart, realmLabel, REALMS, WORLD, WORLD_CENTER, INVASION, ZONE, ZONE_SEATS, maxHp, sizeMul, SKILLS, type Entity, type Fx } from '@ttg/core';
-import { ARM_LEN, AURA, CHAR_H, makeBossTexture, makeCharTextures, makeFxTextures, makeGearTextures, SHOULDER } from './art';
+import { ARM_LEN, AURA, BEAM_COLORS, CHAR_H, makeBossTexture, makeCharTextures, makeFxTextures, makeGearTextures, SHOULDER } from './art';
 
 interface Meta {
   layers: { name: string }[];
@@ -564,10 +564,16 @@ export class WorldScene extends Phaser.Scene {
 
   /** Dịch chuyển về Khu Tu Luyện: bóng mờ dần ở chỗ cũ, cột sáng ở chỗ mới. */
   private teleportFx(from: { x: number; y: number } | null, to: { x: number; y: number }, id: string) {
-    const pillar = (x: number, y: number, col: number, up: boolean) => {
-      const b = this.add.rectangle(x, y - 70, 30, 150, col, 0.7).setBlendMode(Phaser.BlendModes.ADD).setDepth(7000);
+    // dịch chuyển: vòng sáng nở ra + đốm sáng mờ (không dùng cột sáng, để cột sáng chỉ dành cho đột phá)
+    const pillar = (x: number, y: number, col: number, _up: boolean) => {
+      const r = this.add.image(x, y - 4, 'ring').setTint(col).setBlendMode(Phaser.BlendModes.ADD).setDepth(7000).setScale(0.15, 0.06).setAlpha(0.8);
       this.liveFx++;
-      this.tweens.add({ targets: b, scaleX: 0.1, alpha: 0, y: up ? y - 120 : y - 20, duration: 520, onComplete: () => { b.destroy(); this.liveFx--; } });
+      this.tweens.add({ targets: r, scaleX: 0.7, scaleY: 0.26, alpha: 0, duration: 600, onComplete: () => { r.destroy(); this.liveFx--; } });
+      for (let k = 0; k < 4 && this.liveFx < 160; k++) {
+        const sp = this.add.image(x + (Math.random() - 0.5) * 24, y - 20, 'soft').setTint(col).setBlendMode(Phaser.BlendModes.ADD).setDepth(7000).setScale(0.1);
+        this.liveFx++;
+        this.tweens.add({ targets: sp, y: y - 70 - Math.random() * 30, alpha: 0, duration: 700, onComplete: () => { sp.destroy(); this.liveFx--; } });
+      }
     };
     if (from) pillar(from.x, from.y, 0xff9aa8, true);
     pillar(to.x, to.y, 0x9fe8ff, false);
@@ -582,18 +588,21 @@ export class WorldScene extends Phaser.Scene {
 
   /** Cột sáng bắn thẳng lên trời: Đại Cảnh càng cao càng to, càng lâu. `major` = đột phá Đại Cảnh giới. */
   private lightPillar(x: number, y: number, realm: number, major: boolean) {
-    const col = AURA[realm]!;
+    const col = BEAM_COLORS[realm]!; // mỗi Đại Cảnh một màu cột sáng
     const H = 6000, // cả Đại Cảnh lẫn Tiểu Cảnh: bắn thẳng lên trời, vượt khỏi màn hình
-       hold = major ? 1500 + realm * 220 : 450;
-    const wGlow = major ? 120 + realm * 18 : 52, wCore = major ? 34 + realm * 4 : 16;
-    const mk = (w: number, tint: number, alpha: number) => {
-      const im = this.add.image(x, y, 'beam').setOrigin(0.5, 1).setTint(tint).setBlendMode(Phaser.BlendModes.ADD).setDepth(7999).setAlpha(alpha).setScale(w / 64, 0.02);
+      hold = major ? 1800 + realm * 220 : 1100;
+    const wGlow = major ? 120 + realm * 18 : 64, wCore = major ? 34 + realm * 4 : 20;
+    const mk = (w: number, tint: number, alpha: number, add: boolean) => {
+      const im = this.add.image(x, y, 'beam').setOrigin(0.5, 1).setTint(tint).setDepth(7999).setAlpha(alpha).setScale(w / 64, 0.02);
+      if (add) im.setBlendMode(Phaser.BlendModes.ADD);
       this.liveFx++;
-      this.tweens.add({ targets: im, scaleY: H / 512, duration: major ? 380 : 220, ease: 'Cubic.Out' });
+      this.tweens.add({ targets: im, scaleY: H / 512, duration: major ? 380 : 260, ease: 'Cubic.Out' });
       this.tweens.add({ targets: im, scaleX: (w / 64) * 1.18, duration: 260, yoyo: true, repeat: Math.floor(hold / 520), ease: 'Sine.InOut' });
       this.tweens.add({ targets: im, alpha: 0, scaleX: 0.05, delay: hold, duration: 900, onComplete: () => { im.destroy(); this.liveFx--; } });
     };
-    mk(wGlow, col, 0.85); mk(wCore, 0xffffff, 0.95);
+    mk(wGlow * 1.35, col, 0.6, false); // lớp màu đặc (không cộng sáng) để màu không bị nhạt thành trắng trên nền sáng
+    mk(wGlow, col, 0.95, true);
+    mk(wCore, 0xffffff, 0.95, true);
     // linh quang bay lên dọc cột sáng
     const n = major ? 16 + realm * 3 : 6;
     for (let i = 0; i < n && this.liveFx < 190; i++) {
@@ -609,7 +618,7 @@ export class WorldScene extends Phaser.Scene {
   /** Cảnh đột phá (sau thiên kiếp nếu là Đại Cảnh): vòng sáng, cột sáng cao, chữ nổi, mưa hoa/sao toàn màn hình theo cảnh giới. */
   private breakthroughFx(id: string, realm: number, major: boolean) {
     const p = this.sim.entities.get(id)?.pos; if (!p) return;
-    const col = AURA[realm]!;
+    const col = BEAM_COLORS[realm]!;
     for (let k = 0; k < (major ? 3 : 1); k++) {
       this.time.delayedCall(k * 260, () => {
         const r = this.add.image(p.x, p.y - 4, 'ring').setTint(major ? (k === 1 ? 0xffffff : 0xffd87a) : col).setBlendMode(Phaser.BlendModes.ADD).setDepth(8000).setScale(0.3, 0.12);
