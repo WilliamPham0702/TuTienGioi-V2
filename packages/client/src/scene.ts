@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { sfx } from './audio';
 import { skillImpact, skillCharge, swordVolley } from './skillfx';
 import { Game, OUTFITS, leaderboard, posOf, subStart, realmLabel, REALMS, WORLD, WORLD_CENTER, INVASION, ZONE, ZONE_SEATS, maxHp, sizeMul, SKILLS, type Entity, type Fx } from '@ttg/core';
-import { ARM_LEN, AURA, BEAM_COLORS, CHAR_H, PIX_FEET, PIX_FRAME, PIX_FRAMES, PIX_SCALE, makeBossTexture, makeCharTextures, makeFxTextures, makeGearTextures, SHOULDER } from './art';
+import { ARM_LEN, AURA, BEAM_COLORS, CHAR_H, PIX_CELL_H, PIX_CELL_W, PIX_CHAR, PIX_FEET, PIX_SCALE, pixFrame, makeBossTexture, makeCharTextures, makeFxTextures, makeGearTextures, SHOULDER } from './art';
 
 interface Meta {
   layers: { name: string }[];
@@ -20,7 +20,7 @@ interface View {
   armF: Phaser.GameObjects.Image; armB: Phaser.GameObjects.Image; shadow: Phaser.GameObjects.Image;
   aura: Phaser.GameObjects.Image; name: Phaser.GameObjects.Text; realm: Phaser.GameObjects.Text; hp: Phaser.GameObjects.Graphics;
   gearB: Phaser.GameObjects.Image; gearF: Phaser.GameObjects.Image; sparks: Phaser.GameObjects.Image[]; gearRealm: number;
-  pk?: string; seed: number; cast: { until: number; r: number } | null; sitFx: number; fall: { x: number; y: number; t0: number } | null;
+  pk?: string; dir?: number; seed: number; cast: { until: number; r: number } | null; sitFx: number; fall: { x: number; y: number; t0: number } | null;
   ring: Phaser.GameObjects.Image; motes: Phaser.GameObjects.Image[]; halo: Phaser.GameObjects.Image;
 }
 type Shot = 'wide' | 'mid' | 'close';
@@ -66,7 +66,7 @@ export class WorldScene extends Phaser.Scene {
 
   preload() {
     this.load.json('meta', 'map/meta.json');
-    for (const o of OUTFITS) for (const st of Object.keys(PIX_FRAMES)) this.load.spritesheet(`pix_${o}_${st}`, `pix/${o}_${st}.png`, { frameWidth: PIX_FRAME, frameHeight: PIX_FRAME });
+    this.load.spritesheet('pix_npc', 'pix/npc.png', { frameWidth: PIX_CELL_W, frameHeight: PIX_CELL_H });
     this.load.image('photo', 'map/photo.jpg');
     const names = ['01_sky_far', '02_clouds_back', '03_islands_hall', '03b_cloud_sea', '04_waterfalls_far', '05_plaza_ground', '06_water', '07_structures_mid', '09_foreground', '10_mist_front'];
     for (const n of names) this.load.image('L' + n, `map/layers/${n}.png`);
@@ -79,8 +79,8 @@ export class WorldScene extends Phaser.Scene {
     this.meId = q.get('me') ?? 'bot0'; // nhân vật của người đang xem (mỗi người xem một khác nhau)
     this.speed = Number(q.get('speed') ?? 1);
     this.sim = new Game(Number(q.get('seed') ?? 7));
-    this.hasPix = OUTFITS.every((o) => Object.keys(PIX_FRAMES).every((st) => this.textures.exists(`pix_${o}_${st}`) && this.textures.get(`pix_${o}_${st}`).frameTotal > 1));
-    if (this.hasPix) for (const o of OUTFITS) for (const st of Object.keys(PIX_FRAMES)) this.textures.get(`pix_${o}_${st}`).setFilter(Phaser.Textures.FilterMode.NEAREST);
+    this.hasPix = this.textures.exists('pix_npc') && this.textures.get('pix_npc').frameTotal > 1;
+    if (this.hasPix) this.textures.get('pix_npc').setFilter(Phaser.Textures.FilterMode.NEAREST);
     makeCharTextures(this); makeGearTextures(this); makeFxTextures(this); makeBossTexture(this);
     this.buildMap(this.cache.json.get('meta') as Meta);
     this.fitCamera();
@@ -453,7 +453,7 @@ export class WorldScene extends Phaser.Scene {
     const shadow = this.add.image(0, 2, 'shadow').setOrigin(0.5, 0.5);
     const aura = this.add.image(0, -4, 'aura').setOrigin(0.5, 0.5);
     const armB = this.add.image(-SHOULDER.x, SHOULDER.y, 'arm_' + id).setOrigin(0.5, 0.12).setTint(0xb8b8b8);
-    const body = this.hasPix ? this.add.image(0, 0, `pix_${id}_idle`, 0).setOrigin(0.5, PIX_FEET) : this.add.image(0, 0, 'ch_' + id).setOrigin(0.5, 0.96);
+    const body = this.hasPix ? this.add.image(0, 0, 'pix_npc', pixFrame(PIX_CHAR[id] ?? 0, 0, 1)).setOrigin(0.5, PIX_FEET) : this.add.image(0, 0, 'ch_' + id).setOrigin(0.5, 0.96);
     const armF = this.add.image(SHOULDER.x, SHOULDER.y, 'arm_' + id).setOrigin(0.5, 0.12);
     if (this.hasPix) { armB.setVisible(false); armF.setVisible(false); }
     const gearB = this.add.image(0, 0, 'gb_0').setOrigin(0.5, 0.96);
@@ -535,12 +535,12 @@ export class WorldScene extends Phaser.Scene {
       v.armF.setRotation(0.08 + Math.sin(t * 2 + v.seed) * 0.03); v.armB.setRotation(-0.08);
     }
     if (this.hasPix) {
-      const cs = casting ? 'heal' : moving ? 'run' : 'idle';
-      const n = PIX_FRAMES[cs];
-      const fr = cs === 'heal' ? Math.min(n - 1, Math.floor(((this.time.now - (v.cast!.until - 420)) / 420) * n)) : cs === 'run' ? Math.floor(t * 10) % n : Math.floor(t * (seated ? 4 : 7) + v.seed) % n;
-      const key = `pix_${e.char.outfit}_${cs}`;
-      if (v.pk !== key + fr) { v.pk = key + fr; v.body.setTexture(key, fr); }
-      if (moving && Math.abs(e.target.x - e.pos.x) > 2) v.body.setFlipX(e.target.x < e.pos.x);
+      const dx = e.target.x - e.pos.x, dy = e.target.y - e.pos.y;
+      if (moving && Math.hypot(dx, dy) > 2) v.dir = Math.abs(dy) > Math.abs(dx) ? (dy > 0 ? 0 : 3) : dx < 0 ? 1 : 2;
+      if (casting) v.dir = 0; // niệm chiêu: quay mặt xuống (nhìn người xem)
+      const f = moving ? [0, 1, 2, 1][Math.floor(t * 8) % 4]! : 1;
+      const key = pixFrame(PIX_CHAR[e.char.outfit] ?? 0, v.dir ?? 0, f);
+      if (v.pk !== String(key)) { v.pk = String(key); v.body.setFrame(key); }
       v.body.setAngle(0);
     }
     v.shadow.setAlpha(seated ? 0.35 : 1);
@@ -1048,7 +1048,7 @@ export class WorldScene extends Phaser.Scene {
     const lines = ['TOP 10 TU TIÊN'];
     top.forEach((r, i) => lines.push(`${i + 1}. ${r.name}  ·  ${realmLabel(r.tuvi)}`));
     this.boardRows = lines;
-    this.infoLine = (`Mô phỏng nội bộ · ${this.sim.entities.size} tu sĩ · ${this.sim.duelsFinished} trận PvP · Boss hạ: ${this.sim.bossesKilled} · b11`);
+    this.infoLine = (`Mô phỏng nội bộ · ${this.sim.entities.size} tu sĩ · ${this.sim.duelsFinished} trận PvP · Boss hạ: ${this.sim.bossesKilled} · b12`);
     this.pickFocus();
   }
 }

@@ -12,13 +12,18 @@ export const CHAR_W = 64;
 export const CHAR_H = 104;
 
 /** Nhân vật chibi: đầu to, tóc, mắt, áo choàng. Origin dưới chân (32, 100). */
-/** Nhân vật pixel (Tiny Swords, Pixel Frog): khung 192x192, chân ở y=133. File nằm ở public/pix/<outfit>_<idle|run|heal>.png, KHÔNG có trong git (cấm đăng lại).
- *  Thiếu file thì game tự dùng nhân vật vẽ bằng code. */
-export const PIX_FRAME = 192;
-export const PIX_FEET = 133 / 192;
-export const PIX_SCALE = 1.5;
-export const PIX_FRAMES = { idle: 6, run: 4, heal: 11 } as const;
-export type PixState = keyof typeof PIX_FRAMES;
+/** Nhân vật pixel dân thường Trung Hoa (B.B.Bits, Three Kingdoms NPC part 1): một tờ public/pix/npc.png, 12 cột x 8 hàng, ô 48x96.
+ *  Mỗi nhân vật 3 cột (khung 0,1,2; khung 1 là đứng) và 4 hàng hướng: 0 xuống, 1 trái, 2 phải, 3 lên. 4 nhân vật mỗi hàng khối.
+ *  File KHÔNG có trong git (giấy phép), thiếu thì game dùng nhân vật vẽ bằng code. */
+export const PIX_CELL_W = 48;
+export const PIX_CELL_H = 96;
+export const PIX_FEET = 95 / 96;
+export const PIX_SCALE = 1.4;
+/** Trang phục -> số thứ tự nhân vật trên tờ (0-3 hàng trên, 4-7 hàng dưới). */
+export const PIX_CHAR: Record<string, number> = { tap: 6, song: 4, tam: 2, thien: 0, di: 5, tien: 1 };
+export function pixFrame(charIdx: number, dir: number, f: number) {
+  return (Math.floor(charIdx / 4) * 4 + dir) * 12 + (charIdx % 4) * 3 + f;
+}
 
 export function makeCharTextures(scene: Phaser.Scene) {
   for (const l of OUTFITS.map((id) => ({ id }))) {
