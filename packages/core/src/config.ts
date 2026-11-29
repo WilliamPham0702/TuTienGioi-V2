@@ -110,6 +110,14 @@ export const LINH_KHI_RAIN = {
   cooldownSeconds: 120, // nghỉ sau khi mưa xong
 } as const;
 
+/** [PROPOSED, PO 29/11 cho làm không cần duyệt] Tiên Nhân Ban Phúc (GDD 20.2): ngẫu nhiên một người đang yếu thế được hồi đầy HP. */
+export const BLESS = {
+  meanSpawnSeconds: 420,
+  minSpawnGap: 150,
+  minPlayers: 5,
+  hpBelow: 0.5, // chỉ chọn người đang dưới ngần này HP (đang ngồi hồi ở Khu Tu Luyện không tính)
+} as const;
+
 /** [PROPOSED] Thế giới và di chuyển. Hệ tọa độ 1920x1080 (khớp bản đồ). */
 export const WORLD = {
   width: 1920,

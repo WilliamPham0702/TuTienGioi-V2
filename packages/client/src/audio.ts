@@ -115,6 +115,12 @@ class Sfx {
     this.hiss(0.6, 0.06, 600, 1.2, 'bandpass', 0.2);
   }
 
+  /** Tiên Nhân ban phúc: chuông vàng dịu. */
+  bless() {
+    if (!this.ctx || !this.master || this.muted || this.ctx.state !== 'running') return;
+    [523, 659, 784, 1047].forEach((f, i) => this.tone(f, f, 0.9, 0.07, 'sine', i * 0.13));
+  }
+
   /** Mưa Linh Khí: chuông nhẹ đi lên. */
   rain() {
     if (!this.ctx || !this.master || this.muted || this.ctx.state !== 'running') return;

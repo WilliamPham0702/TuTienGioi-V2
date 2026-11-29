@@ -391,3 +391,17 @@ describe('Mưa Linh Khí', () => {
     expect(g.raining).toBe(false); // đang nghỉ
   });
 });
+
+describe('Tiên Nhân Ban Phúc', () => {
+  it('chọn người đang yếu và hồi đầy HP; không ai yếu thì không ban', () => {
+    const g = new Game(5); g.bossEnabled = false; g.invasionEnabled = false;
+    fill(g, 6);
+    for (const e of g.entities.values()) e.mode = 'wander';
+    expect(g.startBless()).toBe(false);
+    const e = g.entities.get('u2')!; e.char.hp = maxHp(posOf(e.char.tuvi)) * 0.2;
+    expect(g.startBless()).toBe(true);
+    expect(e.char.hp).toBe(maxHp(posOf(e.char.tuvi)));
+    const f = g.fx.find((x) => x.t === 'bless');
+    expect(f && f.t === 'bless' && f.id).toBe('u2');
+  });
+});
